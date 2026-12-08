@@ -557,6 +557,165 @@
     });
   }
 
+  /* ---------- تنزيل منظم: فولدر باسم العميل أو ملف مضغوط واحد ---------- */
+  var dirHandle = null;
+  var DB_NAME = 'zaker-fs';
+
+  function idb() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('h'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+
+  function saveDirHandle(h) {
+    idb().then(function (db) {
+      var tx = db.transaction('h', 'readwrite');
+      tx.objectStore('h').put(h, 'dl');
+    }).catch(function () {});
+  }
+
+  function loadDirHandle() {
+    return idb().then(function (db) {
+      return new Promise(function (res) {
+        var tx = db.transaction('h', 'readonly');
+        var g = tx.objectStore('h').get('dl');
+        g.onsuccess = function () { res(g.result || null); };
+        g.onerror = function () { res(null); };
+      });
+    }).catch(function () { return null; });
+  }
+
+  function folderName() {
+    return String((cust && cust.name) || 'عميل').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 60) || 'عميل';
+  }
+
+  function dirLabel() {
+    if (!dirHandle) {
+      if ($('dirName')) $('dirName').textContent = 'ملف مضغوط واحد باسم العميل';
+      return;
+    }
+    if ($('dirName')) $('dirName').textContent = 'فولدر «' + dirHandle.name + '» ← فولدر باسم العميل';
+  }
+
+  function pickFolder() {
+    if (!window.showDirectoryPicker) {
+      toast('المتصفح ده مابيدعمش اختيار فولدر — هينزلوا في ملف مضغوط واحد');
+      return Promise.resolve(null);
+    }
+    return window.showDirectoryPicker({ mode: 'readwrite', id: 'zaker-dl' })
+      .then(function (h) {
+        dirHandle = h;
+        saveDirHandle(h);
+        dirLabel();
+        toast('تمام، الملفات هتنزل في فولدر باسم العميل جوه «' + h.name + '»');
+        return h;
+      })
+      .catch(function () { return null; });
+  }
+
+  function ensureDirPermission() {
+    if (!dirHandle) return Promise.resolve(false);
+    if (!dirHandle.queryPermission) return Promise.resolve(true);
+    return dirHandle.queryPermission({ mode: 'readwrite' }).then(function (st) {
+      if (st === 'granted') return true;
+      return dirHandle.requestPermission({ mode: 'readwrite' }).then(function (st2) { return st2 === 'granted'; });
+    }).catch(function () { return false; });
+  }
+
+  function writeToFolder(files) {
+    return ensureDirPermission().then(function (ok) {
+      if (!ok || !dirHandle) return false;
+      return dirHandle.getDirectoryHandle(folderName(), { create: true }).then(function (sub) {
+        return files.reduce(function (chain, f) {
+          return chain.then(function () {
+            return sub.getFileHandle(f.name, { create: true })
+              .then(function (fh) { return fh.createWritable(); })
+              .then(function (w) { return w.write(f.blob).then(function () { return w.close(); }); });
+          });
+        }, Promise.resolve());
+      }).then(function () { return true; }).catch(function () { return false; });
+    });
+  }
+
+  /* ZIP بسيط (تخزين بدون ضغط — الـPDF مضغوط أصلاً) عشان الموبايل */
+  var CRC_T = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(u8) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function zipStore(files) {
+    return Promise.all(files.map(function (f) {
+      return f.blob.arrayBuffer().then(function (b) { return { name: f.name, data: new Uint8Array(b) }; });
+    })).then(function (list) {
+      var enc = new TextEncoder();
+      var parts = [];
+      var central = [];
+      var offset = 0;
+      function u16(v) { return [v & 0xFF, (v >>> 8) & 0xFF]; }
+      function u32(v) { return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+      list.forEach(function (f) {
+        var nb = enc.encode(f.name);
+        var crc = crc32(f.data);
+        var head = [0x50, 0x4b, 0x03, 0x04].concat(u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
+          u32(crc), u32(f.data.length), u32(f.data.length), u16(nb.length), u16(0));
+        parts.push(new Uint8Array(head), nb, f.data);
+        central.push({ nb: nb, crc: crc, size: f.data.length, off: offset });
+        offset += head.length + nb.length + f.data.length;
+      });
+      var cdParts = [];
+      var cdLen = 0;
+      central.forEach(function (c) {
+        var rec = [0x50, 0x4b, 0x01, 0x02].concat(u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
+          u32(c.crc), u32(c.size), u32(c.size), u16(c.nb.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(c.off));
+        cdParts.push(new Uint8Array(rec), c.nb);
+        cdLen += rec.length + c.nb.length;
+      });
+      var end = [0x50, 0x4b, 0x05, 0x06].concat(u16(0), u16(0), u16(central.length), u16(central.length),
+        u32(cdLen), u32(offset), u16(0));
+      return new Blob(parts.concat(cdParts, [new Uint8Array(end)]), { type: 'application/zip' });
+    });
+  }
+
+  function saveBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 5000);
+  }
+
+  function deliver(files) {
+    if (!files.length) return Promise.resolve('');
+    if (files.length === 1) {
+      saveBlob(files[0].blob, files[0].name);
+      return Promise.resolve('نزل ملف واحد');
+    }
+    return writeToFolder(files).then(function (ok) {
+      if (ok) return 'اتحفظوا في فولدر «' + folderName() + '» جوه «' + dirHandle.name + '»';
+      return zipStore(files).then(function (zip) {
+        saveBlob(zip, folderName() + ' - ملازم ذاكر.zip');
+        return 'نزلوا في ملف مضغوط واحد باسم العميل';
+      });
+    });
+  }
+
   function generate(orders) {
     if (busy || !orders.length) return;
     setBusy(true);
@@ -574,14 +733,15 @@
         $('progBar').style.width = '100%';
         $('progPct').textContent = '100%';
         job = null;
-        var msg = 'خلصت — ' + done + ' ملف في مجلد التنزيلات';
-        if (made.length) msg += ': ' + made.join(' · ');
-        msg += '.';
-        if (failed.length) msg += ' فشل: ' + failed.join('، ');
-        $('status').textContent = msg;
-        toast('الملفات جاهزة');
-        setBusy(false);
-        renderOrders();
+        var msg = 'خلصت — ' + done + ' ملف';
+        if (failed.length) msg += ' · فشل: ' + failed.join('، ');
+        $('status').textContent = msg + ' · بجهّز التنزيل…';
+        deliver(made.slice()).then(function (note) {
+          $('status').textContent = msg + (note ? ' · ' + note : '');
+          toast(note || 'الملفات جاهزة');
+          setBusy(false);
+          renderOrders();
+        });
         return;
       }
       var o = orders.shift();
@@ -600,8 +760,7 @@
         })
           .then(function (blob) {
             var nm = book.grade + ' - ج' + book.part + ' ' + book.kind;
-            window.ZakerPDF.download(blob, nm);
-            made.push(nm + '.pdf');
+            made.push({ name: nm + '.pdf', blob: blob });
             S.markGenerated(cust.id, o.id);
             done++;
           })
@@ -644,9 +803,8 @@
             phone: cust.phone
           });
           if (job) { job.curPages = 1; job.curPage = 1; }
-          paintProgress('بحفظ ملف ' + label + '…');
-          window.ZakerPDF.download(res.blob, fname);
-          made.push(fname + '.pdf');
+          paintProgress('جهّزت ' + label + '…');
+          made.push({ name: fname + '.pdf', blob: res.blob });
           S.markGenerated(cust.id, o.id);
           done++;
           return new Promise(function (r) { setTimeout(r, 450); });
@@ -672,6 +830,14 @@
       toast('هجهّز ' + fresh.length + ' جديد، و' + (all.length - fresh.length) + ' متجهّزين قبل كده اتخطّوا');
     }
     generate(fresh);
+  });
+
+  if ($('pickDir')) {
+    $('pickDir').addEventListener('click', function () { pickFolder(); });
+  }
+  loadDirHandle().then(function (h) {
+    if (h) { dirHandle = h; }
+    dirLabel();
   });
 
   if ($('prepRedo')) {

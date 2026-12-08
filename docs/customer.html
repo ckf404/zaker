@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f3d3e">
 <title>ملف العميل — ذاكر</title>
-<link rel="stylesheet" href="assets/dash.css?v=2026-12-08-10">
+<link rel="stylesheet" href="assets/dash.css?v=2026-12-08-11">
 </head>
 <body>
 <header class="top">
@@ -80,7 +80,11 @@
         <span class="pct" id="progPct">0%</span>
         <p id="status" class="status"></p>
       </div>
-      <p class="hint">الملفات بتنزل في مجلد التنزيلات على الجهاز، مش بتفتح في تاب. أول مرة Chrome بيسأل «السماح بتنزيل أكتر من ملف» — اختار السماح.</p>
+      <div class="row" style="margin-top:10px;align-items:center">
+        <button id="pickDir" class="btn small" type="button">اختار فولدر التحميل</button>
+        <span class="hint" style="margin:0">هيتعمل جوه فولدر باسم العميل: <span id="dirName">ملف مضغوط واحد باسم العميل</span></span>
+      </div>
+      <p class="hint">على الكمبيوتر: اختار فولدر مرة واحدة، وبعدها كل ملفات العميل بتنزل في فولدر باسمه. على الموبايل (أو لو ماختارتش فولدر): الملفات بتتجمع في ملف مضغوط واحد باسم العميل. الملفات بتنزل في مجلد التنزيلات، مش بتفتح في تاب.</p>
     </section>
 
     <section class="card">
@@ -210,9 +214,9 @@
 
 <div id="toast" class="toast"></div>
 <script>window.ZAKER_API = 'https://zaker-api.zaker-fares.workers.dev'; window.ZAKER_SHOW_SYNC = true;</script>
-<script src="assets/store.js?v=2026-12-08-10"></script>
-<script src="assets/pack.js?v=2026-12-08-10"></script>
-<script src="assets/pdf.js?v=2026-12-08-10"></script>
-<script src="assets/customer.js?v=2026-12-08-10"></script>
+<script src="assets/store.js?v=2026-12-08-11"></script>
+<script src="assets/pack.js?v=2026-12-08-11"></script>
+<script src="assets/pdf.js?v=2026-12-08-11"></script>
+<script src="assets/customer.js?v=2026-12-08-11"></script>
 </body>
 </html>
