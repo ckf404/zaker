@@ -103,6 +103,20 @@
       .sort(function (x, y) { return num(x.addedAt) - num(y.addedAt); });
   }
 
+  function mergeDeletes(a, b) {
+    var out = {};
+    function add(m) {
+      if (!m || typeof m !== 'object') return;
+      Object.keys(m).forEach(function (k) {
+        var t = num(m[k]);
+        if (!k || !t) return;
+        if (!out[k] || t > out[k]) out[k] = t;
+      });
+    }
+    add(a); add(b);
+    return out;
+  }
+
   function mergeCustomer(x, y) {
     var newer = num(y.updatedAt) > num(x.updatedAt) ? y : x;
     var older = newer === x ? y : x;
@@ -113,8 +127,14 @@
       note: newer.note != null ? newer.note : older.note,
       createdAt: Math.min(num(x.createdAt) || Infinity, num(y.createdAt) || Infinity) || num(newer.createdAt),
       updatedAt: Math.max(num(x.updatedAt), num(y.updatedAt)),
-      orders: mergeOrders(x.orders, y.orders)
+      library: (newer.library != null ? newer.library : older.library) || [],
+      orderDeletes: mergeDeletes(x.orderDeletes, y.orderDeletes)
     };
+    var dels = out.orderDeletes;
+    out.orders = mergeOrders(x.orders, y.orders).filter(function (o) {
+      var t = num(dels[o.id]);
+      return !t || t < num(o.addedAt);
+    });
     var del = [x.deletedAt, y.deletedAt].filter(Boolean).sort().pop();
     if (del) {
       out.deletedAt = del;
@@ -352,6 +372,8 @@
     var c = get(id);
     if (!c) return null;
     c.orders = (c.orders || []).filter(function (o) { return o.id !== orderId; });
+    c.orderDeletes = c.orderDeletes || {};
+    c.orderDeletes[orderId] = Date.now();
     return touch(c);
   }
 

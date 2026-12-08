@@ -94,6 +94,38 @@ function mergeOrders(a, b) {
   return [...byId.values()].sort((x, y) => num(x.addedAt) - num(y.addedAt));
 }
 
+function mergeDeletes(a, b) {
+  const out = {};
+  const add = (m) => {
+    if (!m || typeof m !== 'object') return;
+    Object.keys(m).forEach((k) => {
+      const t = num(m[k]);
+      if (!k || !t) return;
+      if (!out[k] || t > out[k]) out[k] = t;
+    });
+  };
+  add(a);
+  add(b);
+  return out;
+}
+
+function dropDeleted(orders, deletes) {
+  return orders.filter((o) => {
+    const t = num(deletes[o.id]);
+    return !t || t < num(o.addedAt);
+  });
+}
+
+function cleanDeletes(m) {
+  const out = {};
+  if (!m || typeof m !== 'object') return out;
+  Object.keys(m).slice(0, 400).forEach((k) => {
+    const t = num(m[k]);
+    if (k && t) out[String(k).slice(0, 60)] = t;
+  });
+  return out;
+}
+
 function mergeCustomer(x, y) {
   const newer = num(y.updatedAt) > num(x.updatedAt) ? y : x;
   const older = newer === x ? y : x;
@@ -104,7 +136,8 @@ function mergeCustomer(x, y) {
     note: newer.note != null ? newer.note : older.note,
     createdAt: Math.min(num(x.createdAt) || Infinity, num(y.createdAt) || Infinity) || num(newer.createdAt),
     updatedAt: Math.max(num(x.updatedAt), num(y.updatedAt)),
-    orders: mergeOrders(x.orders, y.orders),
+    orderDeletes: mergeDeletes(x.orderDeletes, y.orderDeletes),
+    orders: dropDeleted(mergeOrders(x.orders, y.orders), mergeDeletes(x.orderDeletes, y.orderDeletes)),
     // اختيار «الملازم الجاهزة» بيتحفظ مع العميل، والأحدث هو اللي يكسب
     library: (newer.library != null ? newer.library : older.library) || [],
   };
@@ -147,6 +180,7 @@ function cleanCustomers(list) {
       updatedAt: num(c.updatedAt) || Date.now(),
       deletedAt: c.deletedAt ? String(c.deletedAt).slice(0, 40) : undefined,
       deleted: c.deleted ? true : undefined,
+      orderDeletes: cleanDeletes(c.orderDeletes),
       library: (Array.isArray(c.library) ? c.library : [])
         .slice(0, 60)
         .map((x) => String(x || '').slice(0, 40))

@@ -1,6 +1,6 @@
 // اختبار الـWorker بمخزن KV وهمي — node deploy/api/worker.test.mjs
 import assert from 'node:assert/strict';
-import worker, { mergeStores, safeEqual } from './worker.mjs';
+import worker, { mergeStores, safeEqual, cleanCustomers } from './worker.mjs';
 
 function fakeKV() {
   const map = new Map();
@@ -102,4 +102,25 @@ assert.equal(r.headers.get('Access-Control-Allow-Origin'), 'https://ckf404.githu
 r = await worker.fetch(new Request('https://x/api/health', { headers: { Origin: 'https://evil.example' } }), env);
 assert.equal(r.headers.get('Access-Control-Allow-Origin'), null);
 
-console.log('كل الاختبارات نجحت (15)');
+// 16) حذف الطلب بيوصل للسيرفر ومابيرجعش من الأجهزة التانية
+const delStore = mergeStores(
+  [{ id: 'a', updatedAt: 5, orders: [{ id: 'o1', addedAt: 1000 }], orderDeletes: { o1: 2000 } }],
+  [{ id: 'a', updatedAt: 4, orders: [{ id: 'o1', addedAt: 1000 }] }]
+);
+assert.equal(delStore[0].orders.length, 0);
+assert.equal(delStore[0].orderDeletes.o1, 2000);
+
+// 17) لو الطلب اتضاف تاني بعد الحذف، يفضل موجود
+const reAdd = mergeStores(
+  [{ id: 'a', updatedAt: 6, orders: [{ id: 'o1', addedAt: 3000 }], orderDeletes: { o1: 2000 } }],
+  [{ id: 'a', updatedAt: 4, orders: [{ id: 'o1', addedAt: 1000 }] }]
+);
+assert.equal(reAdd[0].orders.length, 1);
+assert.equal(reAdd[0].orders[0].addedAt, 3000);
+
+// 18) الحقول الجديدة بتعدي من التنظيف
+const cleaned = cleanCustomers([{ id: 'a', orderDeletes: { o1: 2000 }, orders: [{ id: 'o1' }] }]);
+assert.equal(cleaned[0].orderDeletes.o1, 2000);
+
+console.log('كل الاختبارات نجحت (18)');
+
