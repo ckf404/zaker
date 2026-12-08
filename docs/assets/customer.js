@@ -103,7 +103,6 @@
     $('fName').value = (cust && cust.name) || '';
     $('fPhone').value = (cust && cust.phone) || '';
     $('fNote').value = (cust && cust.note) || '';
-    if (!$('wmText').value) $('wmText').value = (cust && cust.name) || '';
   }
   paintCustomer();
 
@@ -113,7 +112,6 @@
     if (!name || !phone) { toast('الاسم والرقم مطلوبين'); return; }
     cust = S.update(cust.id, { name: name, phone: phone, note: $('fNote').value });
     $('topName').textContent = cust.name;
-    if (!$('wmText').value.trim()) $('wmText').value = cust.name;
     toast('اتحفظ');
     renderOrders();
   });
@@ -335,7 +333,7 @@
   function paintPreview() {
     if (!window.Zaker || !window.Zaker.paintWatermark) return;
     window.Zaker.paintWatermark($('wmLayer'), {
-      text: ($('wmText').value || (cust && cust.name) || '').trim(),
+      text: ($('wmText').value || '').trim(),
       img: wm.image,
       withText: wm.withText !== false,
       angle: wm.angle,
@@ -797,7 +795,8 @@
         wmCols: opts.wmCols,
         wmRows: opts.wmRows,
         wmWithText: opts.wmWithText !== false,
-        wmImage: opts.wmImage || ''
+        wmImage: opts.wmImage || '',
+        wmText: opts.watermark || ''
       }),
       signal: ctl ? ctl.signal : undefined
     }).then(function (r) {
@@ -881,7 +880,7 @@
       var opts = {
         teacher: cust.name,
         phone: cust.phone,
-        watermark: ($('wmText').value || cust.name || '').trim(),
+        watermark: ($('wmText').value || '').trim(),
         wmImage: wm.image,
         wmWithText: wm.withText !== false,
         wmAngle: wm.angle,

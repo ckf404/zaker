@@ -319,7 +319,10 @@ export default {
       const set = (k, v, max) => { if (v != null && v !== '') u.searchParams.set(k, String(v).slice(0, max || 60)); };
       set('chapter', b.chapter, 40);
       set('t', b.teacher, 90);
-      set('w', b.teacher, 90);
+      /* العلامة المائية بتيجي من الخانة اللي في صفحة العميل، وممكن تكون فاضية
+         (يعني مفيش علامة) — فبنبعتها زي ما هي ومش بنرجع لاسم المدرس. */
+      if (typeof b.wmText === 'string') u.searchParams.set('w', b.wmText.slice(0, 90));
+      else set('w', b.teacher, 90);
       set('p', b.phone, 30);
       set('a', b.wmAngle, 10);
       set('s', b.wmSize, 10);

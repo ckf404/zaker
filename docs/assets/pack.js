@@ -156,7 +156,9 @@
     /* الصورة والاسم مع بعض: مفيش واحدة بتلغي التانية.
        o.withText === false معناها الصورة لوحدها. */
     var imgSrc = o.img || '';
-    var textSrc = (o.text && (o.withText !== false || !imgSrc)) ? wmTextImage(o.text, style) : '';
+    /* علامة فاضية = مفيش علامة خالص. مفيش أي بديل ومفيش مستطيل فاضي. */
+    var wmLabel = String(o.text == null ? '' : o.text).trim();
+    var textSrc = (wmLabel && (o.withText !== false || !imgSrc)) ? wmTextImage(wmLabel, style) : '';
     var layers = [];
     if (imgSrc) layers.push({ src: imgSrc, logo: !!textSrc });
     if (textSrc) layers.push({ src: textSrc, logo: false });
@@ -176,7 +178,7 @@
     el.style.alignItems = pair[0];
     el.style.justifyContent = pair[1];
     el.innerHTML = '';
-    if (!layers.length) return;
+    if (!layers.length) { el.style.display = 'none'; return; }
 
     function tile(maxW, maxH) {
       var wrap = document.createElement('div');

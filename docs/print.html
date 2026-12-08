@@ -40,8 +40,8 @@
 <div id="status">لحظة… بنجهّز الصفحات والخطوط.</div>
 <div id="stage"></div>
 <script>window.ZAKER_API = 'https://zaker-api.zaker-fares.workers.dev';</script>
-<script src="assets/store.js?v=2026-12-09-07"></script>
-<script src="assets/pack.js?v=2026-12-09-07"></script>
+<script src="assets/store.js?v=2026-12-09-08"></script>
+<script src="assets/pack.js?v=2026-12-09-08"></script>
 <script>
 (function () {
   'use strict';
@@ -50,7 +50,9 @@
   var packId = (q.get('pack') || '').replace(/[^a-zA-Z0-9_-]/g, '');
   var teacher = q.get('t') || '';
   var phone = q.get('p') || '';
-  var watermark = q.get('w') || teacher;
+  /* لو الصفحة جالها w فاضي، معناها العميل عايز من غير علامة مائية —
+     مش معناها استخدم اسم المدرس. */
+  var watermark = q.has('w') ? q.get('w') : teacher;
   var autoPrint = q.get('np') !== '1';
 
   var stage = document.getElementById('stage');
