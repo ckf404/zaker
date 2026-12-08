@@ -593,20 +593,33 @@
   var dirHandle = null;
   var DB_NAME = 'zaker-fs';
 
+  /* نسخة 2: بنتأكد إن المخزن موجود، لأن قاعدة قديمة من غير المخزن كانت
+     بتخلي الحفظ يفشل في صمت، والفولدر يضيع بعد كل ريفريش. */
   function idb() {
     return new Promise(function (res, rej) {
-      var r = indexedDB.open(DB_NAME, 1);
-      r.onupgradeneeded = function () { r.result.createObjectStore('h'); };
+      var r = indexedDB.open(DB_NAME, 2);
+      r.onupgradeneeded = function () {
+        var db = r.result;
+        if (!db.objectStoreNames.contains('h')) db.createObjectStore('h');
+      };
       r.onsuccess = function () { res(r.result); };
       r.onerror = function () { rej(r.error); };
+      r.onblocked = function () { rej(new Error('blocked')); };
     });
   }
 
   function saveDirHandle(h) {
-    idb().then(function (db) {
-      var tx = db.transaction('h', 'readwrite');
-      tx.objectStore('h').put(h, 'dl');
-    }).catch(function () {});
+    try { localStorage.setItem('zaker.dir.name', h.name || ''); } catch (e) {}
+    return idb()
+      .then(function (db) {
+        return new Promise(function (res, rej) {
+          var tx = db.transaction('h', 'readwrite');
+          tx.objectStore('h').put(h, 'dl');
+          tx.oncomplete = function () { res(true); };
+          tx.onerror = tx.onabort = function () { rej(tx.error || new Error('tx')); };
+        });
+      })
+      .catch(function () { return false; });
   }
 
   function loadDirHandle() {
@@ -625,11 +638,20 @@
   }
 
   function dirLabel() {
+    if (!$('dirName')) return;
     if (!dirHandle) {
-      if ($('dirName')) $('dirName').textContent = 'ملف مضغوط واحد باسم العميل';
+      $('dirName').textContent = 'ملف مضغوط واحد باسم العميل';
       return;
     }
-    if ($('dirName')) $('dirName').textContent = 'فولدر «' + dirHandle.name + '» ← فولدر باسم العميل';
+    var nm = dirHandle.name || '';
+    if (!nm) { try { nm = localStorage.getItem('zaker.dir.name') || ''; } catch (e) { nm = ''; } }
+    var txt = 'فولدر «' + (nm || 'اللي اخترته') + '» ← فولدر باسم العميل';
+    $('dirName').textContent = txt;
+    if (dirHandle.queryPermission) {
+      dirHandle.queryPermission({ mode: 'readwrite' }).then(function (st) {
+        if (st !== 'granted') $('dirName').textContent = txt + ' · محتاج إذن، هيطلبه أول تنزيل';
+      }).catch(function () {});
+    }
   }
 
   function pickFolder() {
@@ -640,12 +662,21 @@
     return window.showDirectoryPicker({ mode: 'readwrite', id: 'zaker-dl' })
       .then(function (h) {
         dirHandle = h;
-        saveDirHandle(h);
-        dirLabel();
-        toast('تمام، الملفات هتنزل في فولدر باسم العميل جوه «' + h.name + '»');
-        return h;
+        return saveDirHandle(h).then(function (saved) {
+          dirLabel();
+          if (saved) {
+            toast('تمام، الملفات هتنزل في فولدر باسم العميل جوه «' + (h.name || 'الفولدر') + '»');
+          } else {
+            toast('اخترت «' + (h.name || 'الفولدر') + '» — بس المتصفح مش قادر يفتكره بعد الريفريش، هتختاره تاني');
+          }
+          return h;
+        });
       })
-      .catch(function () { return null; });
+      .catch(function (e) {
+        if (e && e.name === 'AbortError') return null;
+        toast('المتصفح مسمحش باختيار الفولدر');
+        return null;
+      });
   }
 
   var permPromise = null;
