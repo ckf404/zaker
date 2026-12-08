@@ -20,6 +20,13 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
 .small { font-size:9.4pt; line-height:1.8; }
 .sec-h { font-size:11.2pt; margin:5mm 0 2.6mm; }
 .note .gb { font-size:9.6pt; line-height:1.8; }
+.voc td { padding:1.2mm 3mm; font-size:9.1pt; line-height:1.55; }
+.lm-wrap { margin-bottom:4.2mm; }
+.lm-h { font-family:"Noto Kufi Arabic"; font-weight:700; font-size:9.6pt; color:#14213d; background:#eef4f8; border:1px solid #dbe6ee; border-radius:3mm; padding:1.6mm 4mm; margin-bottom:2.4mm; text-align:center; }
+.lm-g { display:grid; grid-template-columns:1fr 38mm 1fr; grid-template-rows:auto auto; gap:2.2mm 3.2mm; }
+.lm-c { grid-column:2; grid-row:1 / span 2; background:#1f6f8b; color:#fff; border-radius:4mm; padding:2.4mm 2mm; display:flex; align-items:center; justify-content:center; text-align:center; font-family:"Noto Kufi Arabic"; font-weight:700; font-size:9.2pt; line-height:1.45; }
+.lm-b { background:#f7fafc; border:1px solid #dbe6ee; border-radius:3mm; padding:2mm 3mm; font-size:8.9pt; line-height:1.45; color:#23303d; display:flex; align-items:center; min-height:11mm; }
+.lm-b b { color:#142f4a; }
 </style>
 </head>
 <body>
@@ -81,13 +88,20 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <div class="lesson"><span class="pg">ص ٤٦</span><div class="no">٣-٤</div>أجزاء النبات — الجذور والساق والأوراق ووظيفة كل جزء</div>
   </div>
 
-  <div class="tipbar">ترتيب نمو النبات اللي بييجي في الامتحان: <b>زرع البذور ← تنبت وتخرج النبتة ← تنمو السيقان والأوراق ← تتكون البراعم ← تتفتح الأزهار ← تتكون الثمار ← بذور جديدة</b>.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٨ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">مصطلحات الفصل</div>
+  <table class="cmp voc">
+    <tr><th style="width:38mm">المصطلح</th><th>التعريف</th></tr>
+    <tr><td class="h">الإنبات</td><td>خروج النبتة الصغيرة من البذرة بعد زراعتها والانتظار لفترة.</td></tr>
+    <tr><td class="h">الأوراق البذرية</td><td>أول أوراق تتكوّن للنبتة، وعددها ورقتان في نباتات زي دوار الشمس والبلسم.</td></tr>
+    <tr><td class="h">الأوراق الحقيقية</td><td>الأوراق التي تظهر بعد الأوراق البذرية، وغالبًا شكلها ولونها مختلفين عنها.</td></tr>
+    <tr><td class="h">الجذر</td><td>جزء يثبّت النبات في التربة ويمتص الماء والأملاح المعدنية.</td></tr>
+  </table>
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٢٠ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p19 : 3-1 ===== -->
-<div class="page"><div class="frame">
+<div class="page tight"><div class="frame">
   <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
   <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
   <div class="bar"><div class="ar">٣-١ زراعة البذور</div><div class="en">Lesson 3-1</div></div>
@@ -114,20 +128,28 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <div class="step"><div class="num">٣</div><div class="tx">بعد كده اسقِها <b>بكمية كافية من الماء</b>.</div></div>
   </div>
 
-  <div class="sec-h">نشاط «لنفحص الشكل واللون والحجم»</div>
+  
   <ul class="b">
     <li>استخدم <b>عدسة مكبّرة</b> للنظر عن قرب إلى البذور (دوار الشمس، الفول، الحمص).</li>
     <li>ابحث عن صفات زي: «مستديرة»، «طويلة ورفيعة»، «مخططة»، و<b>قِس الطول</b>.</li>
     <li>سجّل اللي لاحظته في <b>بطاقة الملاحظات</b>، وبعدها ازرع بذور النبات اللي تريده.</li>
   </ul>
 
-  <div class="tipbar">سؤال متوقع: «إيه أول حاجة مهمة بعد تغطية البذور بالتربة؟» — <b>سقايتها بكمية كافية من الماء</b>.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٩ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">أسئلة سريعة على الدرس — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:56mm">الإجابة</th></tr>
+    <tr><td>معظم النباتات بتبدأ نموها من…</td><td>البذور</td></tr>
+    <tr><td>أفضل وقت لزراعة دوار الشمس</td><td>مارس – أبريل</td></tr>
+    <tr><td>أفضل وقت لزراعة الفول</td><td>أكتوبر – نوفمبر</td></tr>
+    <tr><td>عمق الحفرة اللي بتتحط فيها البذرة</td><td>حوالي ١ سم</td></tr>
+  </table>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٢١ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p20 : 3-2 ===== -->
-<div class="page"><div class="frame">
+<div class="page tight"><div class="frame">
   <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
   <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
   <div class="bar"><div class="ar">٣-٢ بعد الإنبات</div><div class="en">Lesson 3-2</div></div>
@@ -150,12 +172,7 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <div class="gb"><b>ارتفاع النبات</b>: المسافة من سطح التربة إلى أعلى نقطة في النبات.</div>
   </div>
 
-  <div class="sec-h">نشاط «لنلاحظ النبتة الصغيرة»</div>
-  <div class="steps">
-    <div class="step"><div class="num">١</div><div class="tx"><b>قارن الأوراق:</b> قارن الشكل واللون والملمس بين الأوراق البذرية الأولى والأوراق الحقيقية اللي بتظهر بعدها.</div></div>
-    <div class="step"><div class="num">٢</div><div class="tx"><b>ارسم صورة للنبات</b> في بطاقة الملاحظات.</div></div>
-    <div class="step"><div class="num">٣</div><div class="tx"><b>قِس الارتفاع:</b> استخدم مسطرة أو شريطًا ورقيًا من <b>سطح التربة</b> حتى <b>أعلى نقطة</b> في النبات.</div></div>
-  </div>
+  
 
   <div class="sec-h">أسئلة «حاول» — وجوابها</div>
   <table class="cmp">
@@ -164,13 +181,20 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <tr><td>الأوراق التي تظهر بعدها تُسمّى…</td><td>الأوراق الحقيقية</td></tr>
   </table>
 
-  <div class="tipbar">الفرق المهم: الأوراق البذرية <b>مستديرة</b> غالبًا، والأوراق الحقيقية ممكن تكون <b>حوافها مسننة</b> — زي دوار الشمس.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٢٠ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">أسئلة سريعة على الدرس — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:56mm">الإجابة</th></tr>
+    <tr><td>ارتفاع النبات هو…</td><td>المسافة من سطح التربة إلى أعلى نقطة في النبات</td></tr>
+    <tr><td>كم ورقة بذرية عند دوار الشمس والبلسم؟</td><td>ورقتان</td></tr>
+    <tr><td>الأوراق الحقيقية بتظهر…</td><td>بعد الأوراق البذرية، وشكلها ولونها مختلفين عنها</td></tr>
+  </table>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٢٢ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p21 : 3-3 ===== -->
-<div class="page tight"><div class="frame">
+<div class="page"><div class="frame">
   <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
   <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
   <div class="bar"><div class="ar">٣-٣ الأزهار والثمار</div><div class="en">Lesson 3-3</div></div>
@@ -203,9 +227,8 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <tr><td>كم بذرة تتكوّن من كل زهرة في دوار الشمس؟</td><td>العديد من البذور (مش بذرة واحدة)</td></tr>
   </table>
 
-  <div class="tipbar">خد بالك من العبارة اللي بتبان صح وهي غلط: «الثمرة موجودة بالفعل داخل البرعم قبل ما الزهرة تتفتح» — <b>غلط</b>، الثمرة بتتكوّن بعد التفتّح.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٢١ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٢٣ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p22 : 3-4 ===== -->
@@ -228,13 +251,7 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <div class="gb">النبات بيتكوّن من <b>٣ أجزاء رئيسية</b>: الجذور، والساق، والأوراق — ولكل جزء <b>وظيفة</b>، زي أعضاء جسم الإنسان.</div>
   </div>
 
-  <div class="sec-h">نشاط «لنلاحظ أجزاء النبات»</div>
-  <div class="steps">
-    <div class="step"><div class="num">١</div><div class="tx"><b>التحضير:</b> أخرج النبات من الأصيص، واغسل التربة العالقة بالجذور برفق باستخدام الماء.</div></div>
-    <div class="step"><div class="num">٢</div><div class="tx"><b>ملاحظة النبات كاملًا:</b> لاحظ أماكن خروج الأوراق، وكيف ينمو الساق، وكيف تنتشر الجذور.</div></div>
-    <div class="step"><div class="num">٣</div><div class="tx"><b>ارسم النبات</b> في بطاقة الملاحظات، وانتبه لكيفية اتصال الجذور والساق والأوراق ببعضها.</div></div>
-    <div class="step"><div class="num">٤</div><div class="tx"><b>بعد الانتهاء:</b> ازرع النبات تاني في حوض زراعة أو أصيص كبير.</div></div>
-  </div>
+  
 
   <div class="sec-h">أسئلة «حاول» — وجوابها</div>
   <table class="cmp">
@@ -244,12 +261,70 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <tr><td>يوجد تحت سطح الأرض ويُثبّت النبات</td><td>الجذور</td></tr>
   </table>
 
-  <div class="tipbar">لو السؤال سأل «إزاي الماء يوصل للأوراق؟» — <b>الجذور بتمتصه، والساق بتنقله</b> زي الممَر. الوظيفة دي بتتكرر في كل امتحان.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٢٢ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">أسئلة «تدرب» — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:56mm">الإجابة</th></tr>
+    <tr><td>إيه وظيفة الجذور؟</td><td>تثبيت النبات في التربة وامتصاص الماء</td></tr>
+    <tr><td>الجزء اللي بيدعم النبات ويعمل كممر لنقل الماء</td><td>الساق</td></tr>
+    <tr><td>أجزاء النبات الرئيسية</td><td>الجذور والساق والأوراق</td></tr>
+  </table>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٢٤ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p23 : chapter 3 review ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
+  <div class="bar"><div class="ar">خرائط الفصل الثالث الذهنية</div><div class="en">Chapter 3 mind maps</div></div>
+
+  <div class="lm-wrap" style="margin-top:6mm">
+    <div class="lm-h">خريطة الدرس ٣-١ — زراعة البذور</div>
+    <div class="lm-g">
+      <div class="lm-b">البذور بأشكال وألوان وأحجام مختلفة</div>
+      <div class="lm-b">أفضل وقت للزراعة حسب النبات: دوار الشمس مارس–أبريل، الفول أكتوبر–نوفمبر</div>
+      <div class="lm-c">زراعة البذور</div>
+      <div class="lm-b">حفرة بعمق ١ سم ← ضع البذرة ← غطّها بالتربة</div>
+      <div class="lm-b">بعد التغطية: سقاية بكمية كافية من الماء</div>
+    </div>
+  </div>
+  <div class="lm-wrap">
+    <div class="lm-h">خريطة الدرس ٣-٢ — بعد الإنبات</div>
+    <div class="lm-g">
+      <div class="lm-b">البذور بتنبت وتظهر نبتة صغيرة</div>
+      <div class="lm-b"><b>الأوراق البذرية</b>: أول أوراق، وعددها ورقتان</div>
+      <div class="lm-c">بعد الإنبات</div>
+      <div class="lm-b"><b>الأوراق الحقيقية</b> بتظهر بعدها وشكلها مختلف</div>
+      <div class="lm-b"><b>ارتفاع النبات</b>: من سطح التربة لأعلى نقطة</div>
+    </div>
+  </div>
+  <div class="lm-wrap">
+    <div class="lm-h">خريطة الدرس ٣-٣ — الأزهار والثمار</div>
+    <div class="lm-g">
+      <div class="lm-b">النباتات بتزهر لما تنمو</div>
+      <div class="lm-b">بعد التفتّح الجزء القاعدي بينتفخ وتتكوّن ثمرة</div>
+      <div class="lm-c">الأزهار والثمار</div>
+      <div class="lm-b">جوه الثمرة بتتكوّن بذور جديدة</div>
+      <div class="lm-b">بعد ذبول النبات تنتقل الحياة للجيل التالي</div>
+    </div>
+  </div>
+  <div class="lm-wrap">
+    <div class="lm-h">خريطة الدرس ٣-٤ — أجزاء النبات</div>
+    <div class="lm-g">
+      <div class="lm-b"><b>الجذور</b>: تثبيت النبات وامتصاص الماء</div>
+      <div class="lm-b"><b>الساق</b>: دعم النبات ونقل الماء</div>
+      <div class="lm-c">أجزاء النبات</div>
+      <div class="lm-b"><b>الأوراق</b>: مسطحة وتلتقط ضوء الشمس</div>
+      <div class="lm-b">٣ أجزاء رئيسية، ولكل جزء وظيفته</div>
+    </div>
+  </div>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٢٥ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
+</div></div>
+
+</body>
+</html>
 <div class="page"><div class="frame">
   <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
   <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
@@ -276,9 +351,15 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <div class="def"><div class="t">الإنبات</div><div class="d">خروج النبتة الصغيرة من البذرة بعد زراعتها والانتظار لفترة.</div></div>
   </div>
 
-  <div class="tipbar">راجع الفصل ده كويس قبل الاختبار الثاني، لأنه بيعتمد على ترتيب المراحل — والترتيب هو أكتر حاجة بيتلخبط فيها التلاميذ.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٢٣ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">أسئلة سريعة على الفصل — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:56mm">الإجابة</th></tr>
+    <tr><td>البذور بتختلف في…</td><td>الشكل واللون والحجم</td></tr>
+    <tr><td>إيه اللي بيحصل للجزء القاعدي بعد تفتّح الزهرة؟</td><td>بينتفخ غالبًا وتتكوّن ثمرة</td></tr>
+  </table>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٢٦ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 </body>

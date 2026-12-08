@@ -59,7 +59,7 @@
 }
 
 /* ===== العلامة المائية: كبيرة وباهتة بعرض الصفحة ===== */
-.wm { transform: rotate(-18deg); opacity: 1; align-items: center; justify-content: center; }
+.wm { transform: rotate(-18deg) scale(.93); opacity: 1; align-items: center; justify-content: center; }
 .wm span { display: none; }
 .wm span:first-child {
   display: block; font-family: "Noto Kufi Arabic", sans-serif; font-weight: 900;

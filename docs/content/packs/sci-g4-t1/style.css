@@ -143,6 +143,7 @@ table.cmp td.h { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; 
 .kv .k { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; color: #14213d; font-size: 8.6pt; }
 .cover-t { font-family: "Cairo", sans-serif; font-weight: 900; font-size: 30pt; color: #14213d; line-height: 1.15; margin: 0; }
 
+/* ===== zaker-additions (من tools/pack-additions.css) ===== */
 /* ===== بلوك الخطوات المرقّمة (كان ناقص من style.css) ===== */
 .steps { margin: 2.4mm 0 0; }
 .step { display: flex; gap: 3mm; align-items: flex-start; margin-bottom: 2mm; }
@@ -204,7 +205,7 @@ table.cmp td.h { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; 
 }
 
 /* ===== العلامة المائية: كبيرة وباهتة بعرض الصفحة ===== */
-.wm { transform: rotate(-18deg); opacity: 1; align-items: center; justify-content: center; }
+.wm { transform: rotate(-18deg) scale(.93); opacity: 1; align-items: center; justify-content: center; }
 .wm span { display: none; }
 .wm span:first-child {
   display: block; font-family: "Noto Kufi Arabic", sans-serif; font-weight: 900;

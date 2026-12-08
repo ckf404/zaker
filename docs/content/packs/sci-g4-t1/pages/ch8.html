@@ -15,6 +15,13 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
 .small { font-size:9.4pt; line-height:1.8; }
 .sec-h { font-size:11.2pt; margin:5mm 0 2.6mm; }
 .note .gb { font-size:9.6pt; line-height:1.8; }
+.voc td { padding:1.2mm 3mm; font-size:9.1pt; line-height:1.55; }
+.lm-wrap { margin-bottom:4.2mm; }
+.lm-h { font-family:"Noto Kufi Arabic"; font-weight:700; font-size:9.6pt; color:#14213d; background:#eef4f8; border:1px solid #dbe6ee; border-radius:3mm; padding:1.6mm 4mm; margin-bottom:2.4mm; text-align:center; }
+.lm-g { display:grid; grid-template-columns:1fr 38mm 1fr; grid-template-rows:auto auto; gap:2.2mm 3.2mm; }
+.lm-c { grid-column:2; grid-row:1 / span 2; background:#1f6f8b; color:#fff; border-radius:4mm; padding:2.4mm 2mm; display:flex; align-items:center; justify-content:center; text-align:center; font-family:"Noto Kufi Arabic"; font-weight:700; font-size:9.2pt; line-height:1.45; }
+.lm-b { background:#f7fafc; border:1px solid #dbe6ee; border-radius:3mm; padding:2mm 3mm; font-size:8.9pt; line-height:1.45; color:#23303d; display:flex; align-items:center; min-height:11mm; }
+.lm-b b { color:#142f4a; }
 </style>
 </head>
 <body>
@@ -76,12 +83,18 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
   <div class="sec-h">الفصل في فقرة واحدة</div>
   <div class="small" style="line-height:1.95">سرعة تسرب الماء في التربة بتعتمد على <b>حجم الحبيبات</b>: الرمل حبيباته كبيرة وفراغاته واسعة فالماء بيتسرب بسرعة، والطين والطمي حبيباته صغيرة وفراغاته ضيقة فالماء بيتسرب ببطء. وعشان كده <b>طمي النيل</b> بيحتفظ بالماء والعناصر الغذائية ويناسب الزراعة. والمصري القديم نقل التماثيل الضخمة بـ<b>تجميع القوى</b> و<b>جعل السطح أكثر انزلاقًا</b>.</div>
 
-  <div class="tipbar">الفصل ده آخر فصل في المنهج، وأسئلته بتيجي كتير على <b>المقارنة بين الرمل والطمي</b> و<b>ليه بيرشّوا ماء على الرمل</b>.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٤٤ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">مصطلحات الفصل</div>
+  <table class="cmp voc">
+    <tr><th style="width:38mm">المصطلح</th><th>التعريف</th></tr>
+    <tr><td class="h">التربة الرملية</td><td>تربة حبيباتها كبيرة وفراغاتها واسعة، يمر الماء خلالها بسهولة ويتسرب بسرعة.</td></tr>
+    <tr><td class="h">التربة الطينية (الطمي)</td><td>تربة حبيباتها صغيرة وفراغاتها ضيقة، يتسرب الماء خلالها ببطء وتحتجز الماء والعناصر الغذائية.</td></tr>
+    <tr><td class="h">تجميع القوى</td><td>اجتماع قوى صغيرة في نفس الاتجاه لتكوين قوة كبيرة.</td></tr>
+  </table>
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٥١ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
-<div class="page tight tighter"><div class="frame">
+<div class="page tight"><div class="frame">
   <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
   <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
   <div class="bar"><div class="ar">٨-١ العلاقة بين اليابسة والماء</div><div class="en">Lesson 8-1</div></div>
@@ -115,12 +128,10 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <tr><td>كيف تتغير سرعة تسرب الماء عندما تكون حبيبات التربة أكبر؟</td><td>يزداد التسرب (يتسرب بسرعة)</td></tr>
     <tr><td>ما خصائص الطمي الناعم على طول نهر النيل؟</td><td>حبيباته صغيرة، ويتسرب الماء خلاله ببطء</td></tr>
     <tr><td>عندما تهطل أمطار غزيرة في الصحراء، لماذا تجف الأرض بسرعة؟</td><td>لأن حبيبات الرمل كبيرة والفراغات بينها واسعة، فالماء يمر ويتسرب بسرعة</td></tr>
-    <tr><td>التربة ذات الحبيبات الصغيرة مثل الطين يتجمع عليها الماء بسهولة</td><td><b>صح</b></td></tr>
-  </table>
+      </table>
 
-  <div class="tipbar">لو السؤال عن <b>السرعة</b> فالإجابة مربوطة بالحبيبات والفراغات. ولو عن <b>الزراعة</b> فالإجابة الطمي، لأنه بيحتفظ بالماء والعناصر الغذائية.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٤٥ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٥٢ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <div class="page"><div class="frame">
@@ -156,9 +167,40 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
   <div class="sec-h">ربط مع الفصل السابع</div>
   <div class="small" style="line-height:1.9">«تجميع القوى» هو نفس المبدأ اللي شفناه في <b>الأشرطة المطاطية</b>: قوى صغيرة كتير في نفس الاتجاه بتتجمع وتكوّن قوة كبيرة. والفرق إن هنا القوى جاية من <b>الأشخاص</b>، وهناك من <b>الأشرطة</b>.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٤٦ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٥٣ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
+  <div class="bar"><div class="ar">خرائط الفصل الثامن الذهنية</div><div class="en">Chapter 8 mind maps</div></div>
+
+  <div class="lm-wrap" style="margin-top:34mm">
+    <div class="lm-h">خريطة الدرس ٨-١ — العلاقة بين اليابسة والماء</div>
+    <div class="lm-g">
+      <div class="lm-b">سرعة تسرب الماء بتعتمد على حجم الحبيبات</div>
+      <div class="lm-b">رملية: حبيبات كبيرة وفراغات واسعة ← تسرب سريع</div>
+      <div class="lm-c">العلاقة بين اليابسة والماء</div>
+      <div class="lm-b">طينية: حبيبات صغيرة وفراغات ضيقة ← تسرب بطيء</div>
+      <div class="lm-b">الطمي بيحتفظ بالماء والعناصر الغذائية</div>
+    </div>
+  </div>
+  <div class="lm-wrap">
+    <div class="lm-h">خريطة الدرس ٨-٢ — نقل التماثيل الحجرية الضخمة</div>
+    <div class="lm-g">
+      <div class="lm-b"><b>تجميع القوى</b>: شد الحبال في نفس الاتجاه</div>
+      <div class="lm-b">قوى صغيرة تتجمع ← قوة كبيرة</div>
+      <div class="lm-c">نقل التماثيل الحجرية الضخمة</div>
+      <div class="lm-b">أفكار تجعل الأرض أكثر انزلاقًا</div>
+      <div class="lm-b">رش الماء على الرمال بيقلل القوة اللازمة</div>
+    </div>
+  </div>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٥٤ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
+</div></div>
+
+</body>
+</html>
 <div class="page tight"><div class="frame">
   <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
   <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
@@ -192,7 +234,7 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <tr><td>طمي نهر النيل يحتفظ بالماء والعناصر الغذائية لفترة طويلة</td><td><b>صح</b></td></tr>
   </table>
 
-<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٤٧ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٥٥ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 </body>

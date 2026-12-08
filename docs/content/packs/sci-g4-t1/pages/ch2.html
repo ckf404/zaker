@@ -22,6 +22,13 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
 .small { font-size:9.4pt; line-height:1.8; }
 .sec-h { font-size:11.2pt; margin:5mm 0 2.6mm; }
 .note .gb { font-size:9.6pt; line-height:1.8; }
+.voc td { padding:1.2mm 3mm; font-size:9.1pt; line-height:1.55; }
+.lm-wrap { margin-bottom:4.2mm; }
+.lm-h { font-family:"Noto Kufi Arabic"; font-weight:700; font-size:9.6pt; color:#14213d; background:#eef4f8; border:1px solid #dbe6ee; border-radius:3mm; padding:1.6mm 4mm; margin-bottom:2.4mm; text-align:center; }
+.lm-g { display:grid; grid-template-columns:1fr 38mm 1fr; grid-template-rows:auto auto; gap:2.2mm 3.2mm; }
+.lm-c { grid-column:2; grid-row:1 / span 2; background:#1f6f8b; color:#fff; border-radius:4mm; padding:2.4mm 2mm; display:flex; align-items:center; justify-content:center; text-align:center; font-family:"Noto Kufi Arabic"; font-weight:700; font-size:9.2pt; line-height:1.45; }
+.lm-b { background:#f7fafc; border:1px solid #dbe6ee; border-radius:3mm; padding:2mm 3mm; font-size:8.9pt; line-height:1.45; color:#23303d; display:flex; align-items:center; min-height:11mm; }
+.lm-b b { color:#142f4a; }
 </style>
 </head>
 <body>
@@ -83,9 +90,16 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <div class="lesson"><span class="pg">ص ٣٤</span><div class="no">تدرب</div>أسئلة «حاول» و«تدرب» في نهاية كل درس</div>
   </div>
 
-  <div class="tipbar">الترتيب اللي بييجي في كل اختبار: <b>بيضة ← يرقة ← شرنقة ← حشرة بالغة</b>. احفظه بالترتيب ده ومن غير ما تنقل مرحلة مكان مرحلة.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٣ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">مصطلحات الفصل</div>
+  <table class="cmp voc">
+    <tr><th style="width:38mm">المصطلح</th><th>التعريف</th></tr>
+    <tr><td class="h">اليرقة</td><td>المرحلة اللي بتطلع من البيضة، بتأكل وتنمو وتنسلخ من جلدها عدة مرات.</td></tr>
+    <tr><td class="h">الشرنقة</td><td>مرحلة لا تتحرك فيها الحشرة، لكن بيحصل جواها تغيرات تحوّلها لحشرة بالغة.</td></tr>
+    <tr><td class="h">الحشرة البالغة</td><td>الشكل المكتمل النمو من الحشرة، وبتضع البيض لتبدأ دورة حياة جديدة.</td></tr>
+    <tr><td class="h">قرون الاستشعار</td><td>زوج واحد موجود على رأس الحشرة، بيساعدها على الإحساس بالبيئة حوالينها.</td></tr>
+  </table>
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٤ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p14 : 2-1 ===== -->
@@ -114,16 +128,24 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <div class="gb">اليرقة <b>مش</b> حشرة صغيرة: شكلها مختلف، ومفيهاش أجنحة. هي <b>مرحلة</b> من مراحل النمو، واللي بتتحول بعد كده لشرنقة ثم حشرة بالغة.</div>
   </div>
 
-  <div class="sec-h">نشاط «لنلاحظ» — إزاي نتابع؟</div>
-  <div class="steps">
-    <div class="step"><div class="num">١</div><div class="tx"><b>نبص على السطح السفلي للأوراق:</b> هناك بنلاقي البيض.</div></div>
-    <div class="step"><div class="num">٢</div><div class="tx"><b>نلاحظ اليرقة:</b> بنسجّل شكلها ولونها وحجمها، ونرسمها في بطاقة الملاحظات.</div></div>
-    <div class="step"><div class="num">٣</div><div class="tx"><b>نتابع التغيير:</b> اليرقة بتكبر وتنسلخ، وبعدها بتتحول لشرنقة.</div></div>
-  </div>
+  
 
-  <div class="tipbar">سؤال متوقع: «ليه الفراشة بتحط البيض على السطح السفلي للورقة؟» — عشان تحمي البيض، وتخلي اليرقات الصغيرة تلاقي <b>غذاء</b> قريب منها بمجرد ما تفقس.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٤ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">الفرق بين اليرقة والحشرة البالغة</div>
+  <table class="cmp">
+    <tr><th style="width:34mm">وجه المقارنة</th><th>اليرقة</th><th>الحشرة البالغة</th></tr>
+    <tr><td class="h">الشكل</td><td>مختلف تمامًا عن الحشرة البالغة</td><td>الشكل المكتمل النمو</td></tr>
+    <tr><td class="h">الأجنحة</td><td>ليس لها أجنحة</td><td>لها أجنحة</td></tr>
+  </table>
+
+  <div class="sec-h">أسئلة «حاول» — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:52mm">الإجابة</th></tr>
+    <tr><td>تبدأ حياة الفراشات من…</td><td>البيض</td></tr>
+    <tr><td>المرحلة التي تلي البيضة تُسمّى…</td><td>اليرقة</td></tr>
+  </table>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٥ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p15 : 2-2 ===== -->
@@ -159,9 +181,8 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <tr><td>اليرقات بتكبر إزاي؟</td><td>بتنسلخ من جلدها عدة مرات</td></tr>
   </table>
 
-  <div class="tipbar">أهم جملة: <b>الشرنقة لا تتحرك، لكن جواها تغيرات مهمة</b>. لو السؤال قال «هل الشرنقة مرحلة سكون تام؟» الإجابة: لا، هي هادية من بره وبتتغير من جوه.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٥ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٦ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p16 : 2-3 ===== -->
@@ -194,17 +215,60 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <tr><td class="h">العنكبوت</td><td>٨</td><td>لا — عنده ٨ أرجل، فمش حشرة</td></tr>
   </table>
 
-  <div class="sec-h">نشاط «لنلاحظ أجسام الحشرات»</div>
-  <div class="steps">
-    <div class="step"><div class="num">١</div><div class="tx"><b>حدّد أجزاء الجسم:</b> لاحظ الأماكن اللي بينقسم عندها الجسم إلى أجزاء.</div></div>
-    <div class="step"><div class="num">٢</div><div class="tx"><b>افحص موضع اتصال الأرجل:</b> استخدم عدسة مكبّرة عشان تتأكد من الجزء اللي بتتصل بيه الأرجل (الصدر).</div></div>
-    <div class="step"><div class="num">٣</div><div class="tx"><b>قارنها بحيوانات تانية:</b> هل العناكب عندها نفس التركيب؟ اذكر عدد أرجلها للمقارنة.</div></div>
-  </div>
+  
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٦ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">أسئلة «حاول» و«تدرب» — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:52mm">الإجابة</th></tr>
+    <tr><td>اذكر أجزاء جسم الحشرة</td><td>الرأس والصدر والبطن</td></tr>
+    <tr><td>ما الأجزاء الطويلة الشبيهة بالعصي على رأس الحشرة؟</td><td>قرون الاستشعار</td></tr>
+  </table>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٧ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p17 : chapter 2 review ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
+  <div class="bar"><div class="ar">خرائط الفصل الثاني الذهنية</div><div class="en">Chapter 2 mind maps</div></div>
+
+  <div class="lm-wrap" style="margin-top:16mm">
+    <div class="lm-h">خريطة الدرس ٢-١ — البيض واليرقات</div>
+    <div class="lm-g">
+      <div class="lm-b">حياة الحشرات بتبدأ من <b>البيض</b></div>
+      <div class="lm-b">البيض على السطح السفلي لأوراق النباتات</div>
+      <div class="lm-c">البيض واليرقات</div>
+      <div class="lm-b">البيضة بتفقس ويطلع منها <b>اليرقة</b></div>
+      <div class="lm-b">اليرقة بتأكل وتكبر وبتنسلخ من جلدها عدة مرات</div>
+    </div>
+  </div>
+  <div class="lm-wrap">
+    <div class="lm-h">خريطة الدرس ٢-٢ — الشرنقة والحشرات البالغة</div>
+    <div class="lm-g">
+      <div class="lm-b">الترتيب: بيضة ← يرقة ← شرنقة ← حشرة بالغة</div>
+      <div class="lm-b"><b>الشرنقة</b> لا تتحرك، لكن جواها تغيرات مهمة</div>
+      <div class="lm-c">الشرنقة والحشرات البالغة</div>
+      <div class="lm-b"><b>الحشرة البالغة</b> هي الشكل المكتمل النمو</div>
+      <div class="lm-b">بتضع البيض لتبدأ دورة حياة جديدة</div>
+    </div>
+  </div>
+  <div class="lm-wrap">
+    <div class="lm-h">خريطة الدرس ٢-٣ — تركيب جسم الحشرات البالغة</div>
+    <div class="lm-g">
+      <div class="lm-b">٣ أجزاء: الرأس والصدر والبطن</div>
+      <div class="lm-b">٦ أرجل، كلها متصلة بالصدر</div>
+      <div class="lm-c">تركيب جسم الحشرات البالغة</div>
+      <div class="lm-b">على الرأس: عينان وفم وزوج من قرون الاستشعار</div>
+      <div class="lm-b">لها أجنحة، على عكس اليرقات</div>
+    </div>
+  </div>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٨ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
+</div></div>
+
+</body>
+</html>
 <div class="page"><div class="frame">
   <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
   <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
@@ -230,9 +294,15 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <div class="def"><div class="t">قرون الاستشعار</div><div class="d">زوج واحد موجود على رأس الحشرة، بيساعدها على الإحساس بالبيئة حوالينها.</div></div>
   </div>
 
-  <div class="tipbar">بعد الفصل الأول والتاني، انت جاهز للاختبار الأول في ملف الاختبارات (بيغطي الفصلين). راجع الجدولين دول قبل ما تبدأ تحل.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٧ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">أسئلة سريعة على الفصل — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:56mm">الإجابة</th></tr>
+    <tr><td>هل الشرنقة بتتحرك؟</td><td>لا، لكن جواها تغيرات بتحوّلها لحشرة بالغة</td></tr>
+    <tr><td>جسم الحشرة البالغة بيتكوّن من كام جزء؟</td><td>٣ أجزاء: الرأس والصدر والبطن</td></tr>
+  </table>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٩ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 </body>

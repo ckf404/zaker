@@ -16,6 +16,13 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
 .small { font-size:9.4pt; line-height:1.8; }
 .sec-h { font-size:11.2pt; margin:5mm 0 2.6mm; }
 .note .gb { font-size:9.6pt; line-height:1.8; }
+.voc td { padding:1.2mm 3mm; font-size:9.1pt; line-height:1.55; }
+.lm-wrap { margin-bottom:4.2mm; }
+.lm-h { font-family:"Noto Kufi Arabic"; font-weight:700; font-size:9.6pt; color:#14213d; background:#eef4f8; border:1px solid #dbe6ee; border-radius:3mm; padding:1.6mm 4mm; margin-bottom:2.4mm; text-align:center; }
+.lm-g { display:grid; grid-template-columns:1fr 38mm 1fr; grid-template-rows:auto auto; gap:2.2mm 3.2mm; }
+.lm-c { grid-column:2; grid-row:1 / span 2; background:#1f6f8b; color:#fff; border-radius:4mm; padding:2.4mm 2mm; display:flex; align-items:center; justify-content:center; text-align:center; font-family:"Noto Kufi Arabic"; font-weight:700; font-size:9.2pt; line-height:1.45; }
+.lm-b { background:#f7fafc; border:1px solid #dbe6ee; border-radius:3mm; padding:2mm 3mm; font-size:8.9pt; line-height:1.45; color:#23303d; display:flex; align-items:center; min-height:11mm; }
+.lm-b b { color:#142f4a; }
 </style>
 </head>
 <body>
@@ -77,9 +84,14 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
   <div class="sec-h">الفصل في فقرة واحدة</div>
   <div class="small" style="line-height:1.95">الرياح مش بنشوفها، لكنها <b>ليها قوة</b> بتقدر تحرّك الأجسام. وكل ما الرياح تبقى أقوى، المسافة اللي بتقطعها السيارة تبقى أطول. ولو قوة الرياح ثابتة، فكل ما <b>مساحة السطح اللي بيلتقط الرياح</b> (الشراع) تكبر، القوة اللي الرياح بتأثر بيها تزيد، والمسافة تبقى أطول.</div>
 
-  <div class="tipbar">الفصل ده كله مقارنات: <b>رياح قوية ↔ ضعيفة</b>، و<b>شراع كبير ↔ صغير</b>. المفتاح إن كل مقارنة بتعملها بقوة رياح ثابتة عشان تكون عادلة.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٣٧ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">مصطلحات الفصل</div>
+  <table class="cmp voc">
+    <tr><th style="width:38mm">المصطلح</th><th>التعريف</th></tr>
+    <tr><td class="h">قوة الرياح</td><td>القوة التي تؤثر بها الرياح على الأجسام عندما تصطدم بها.</td></tr>
+    <tr><td class="h">الشراع</td><td>السطح الذي يلتقط الرياح؛ وكلما زادت مساحته زادت القوة الناتجة عن الرياح.</td></tr>
+  </table>
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٤٢ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <div class="page"><div class="frame">
@@ -117,9 +129,40 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <tr><td>في السيارة التي تعمل بقوة الرياح، المسافة لا تتغير لو تغيرت قوة الرياح</td><td><b>غلط</b> — بتتغير</td></tr>
   </table>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٣٨ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٤٣ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
+  <div class="bar"><div class="ar">خرائط الفصل السادس الذهنية</div><div class="en">Chapter 6 mind maps</div></div>
+
+  <div class="lm-wrap" style="margin-top:34mm">
+    <div class="lm-h">خريطة الدرس ٦-١ — السيارات التي تعمل بقوة الرياح</div>
+    <div class="lm-g">
+      <div class="lm-b">الرياح مش بنشوفها لكن ليها قوة</div>
+      <div class="lm-b">رياح أقوى ← مسافة أطول</div>
+      <div class="lm-c">السيارات التي تعمل بقوة الرياح</div>
+      <div class="lm-b">رياح أضعف ← مسافة أقصر</div>
+      <div class="lm-b">شرط المقارنة: نفس قوة الرياح ونفس اتجاه الحركة</div>
+    </div>
+  </div>
+  <div class="lm-wrap">
+    <div class="lm-h">خريطة الدرس ٦-٢ — حجم الشراع</div>
+    <div class="lm-g">
+      <div class="lm-b"><b>الشراع</b>: السطح اللي بيلتقط الرياح</div>
+      <div class="lm-b">شراع أكبر ← قوة أكبر ← مسافة أطول</div>
+      <div class="lm-c">حجم الشراع</div>
+      <div class="lm-b">شراع أصغر ← قوة أصغر ← مسافة أقصر</div>
+      <div class="lm-b">لو قوة الرياح ثابتة، المتغير الوحيد هو حجم الشراع</div>
+    </div>
+  </div>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٤٤ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
+</div></div>
+
+</body>
+</html>
 <div class="page"><div class="frame">
   <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
   <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
@@ -141,7 +184,6 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <div class="def"><div class="t">الشراع</div><div class="d">السطح الذي يلتقط الرياح؛ وكلما زادت مساحته زادت القوة الناتجة عن الرياح.</div></div>
   </div>
 
-  <div class="tipbar">لو السؤال قال «بقوة رياح نفسها»، فالمتغير الوحيد هو <b>حجم الشراع</b>. ولو قال «نفس الشراع»، فالمتغير هو <b>قوة الرياح</b>. اقرأ السؤال كويس قبل ما تختار.</div>
 
     <div class="sec-h">أسئلة «تدرب» — وجوابها</div>
   <table class="cmp">
@@ -152,7 +194,7 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <tr><td>سيارة بشراع كبير بتقطع مسافة أبعد من سيارة بشراع صغير (بنفس قوة الرياح)</td><td><b>صح</b></td></tr>
   </table>
 
-<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٣٩ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٤٥ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 </body>

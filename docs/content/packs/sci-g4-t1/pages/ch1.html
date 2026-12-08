@@ -22,6 +22,13 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
 .small { font-size:9.4pt; line-height:1.8; }
 .sec-h { font-size:11.2pt; margin:5mm 0 2.6mm; }
 .note .gb { font-size:9.6pt; line-height:1.8; }
+.voc td { padding:1.2mm 3mm; font-size:9.1pt; line-height:1.55; }
+.lm-wrap { margin-bottom:4.2mm; }
+.lm-h { font-family:"Noto Kufi Arabic"; font-weight:700; font-size:9.6pt; color:#14213d; background:#eef4f8; border:1px solid #dbe6ee; border-radius:3mm; padding:1.6mm 4mm; margin-bottom:2.4mm; text-align:center; }
+.lm-g { display:grid; grid-template-columns:1fr 38mm 1fr; grid-template-rows:auto auto; gap:2.2mm 3.2mm; }
+.lm-c { grid-column:2; grid-row:1 / span 2; background:#1f6f8b; color:#fff; border-radius:4mm; padding:2.4mm 2mm; display:flex; align-items:center; justify-content:center; text-align:center; font-family:"Noto Kufi Arabic"; font-weight:700; font-size:9.2pt; line-height:1.45; }
+.lm-b { background:#f7fafc; border:1px solid #dbe6ee; border-radius:3mm; padding:2mm 3mm; font-size:8.9pt; line-height:1.45; color:#23303d; display:flex; align-items:center; min-height:11mm; }
+.lm-b b { color:#142f4a; }
 </style>
 </head>
 <body>
@@ -85,12 +92,59 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <div class="lesson"><span class="pg">ص ٢٤</span><div class="no">ركن إثرائي</div>الجعران.. منظف الصحراء</div>
   </div>
 
-  <div class="tipbar">الفصل الأول هو أساس الترم: المواطن والتكيف بيرجعوا تاني في الفصل الثامن (التربة والماء والحياة في مصر)، فمتعديهوش بسرعة.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٤ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">مصطلحات الفصل</div>
+  <table class="cmp voc">
+    <tr><th style="width:38mm">المصطلح</th><th>التعريف</th></tr>
+    <tr><td class="h">المواطن</td><td>المكان الذي يعيش فيه الكائن الحي.</td></tr>
+    <tr><td class="h">التكيف</td><td>تغيّر في أجزاء الجسم أو السلوك يساعد الكائن الحي على البقاء في مكان ما.</td></tr>
+  </table>
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٤ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p5 : 1-1 ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
+  <div class="bar"><div class="ar">١-١ لنبحث عن الكائنات الحية</div><div class="en">Lesson 1-1</div></div>
+  <div class="stamp">ص ٦ – ٧</div>
+
+  <div class="sec-h">إيه الفرق بين الكائن الحي والشيء غير الحي؟</div>
+  <ul class="b">
+    <li>الكائنات الحية — الحيوانات والنباتات — بتتغذى وبتتنفس وبتنمو.</li>
+    <li>الأشياء غير الحية زي <b>الصخور والماء والهواء</b> مش بتتغذى ولا بتتنفس ولا بتنمو.</li>
+    <li>كتير من الكائنات الحية بتعيش في أماكن قريبة مننا، زي فناء المدرسة والمناطق المحيطة بيها.</li>
+  </ul>
+
+  <div class="sec-h">أين تُوجد الكائنات الحية؟</div>
+  <table class="cmp">
+    <tr><th style="width:52mm">المكان</th><th>ليه الكائنات بتعيش فيه؟</th></tr>
+    <tr><td class="h">قرب الحشائش والأشجار</td><td>أماكن متوافر فيها <b>الغذاء</b>، ويسهل <b>الاختباء</b> فيها</td></tr>
+    <tr><td class="h">أسفل الأحجار وفي ظلال الصخور</td><td>أماكن <b>رطبة</b> (فيها ماء) أو أماكن <b>باردة</b> بعيدة عن أشعة الشمس</td></tr>
+  </table>
+
+  <div class="note">
+    <div class="gh">تعريف</div>
+    <div class="gb"><b>المواطن</b>: المكان الذي يعيش فيه الكائن الحي.</div>
+  </div>
+
+  <div class="sec-h">العيش بما يتناسب مع البيئة</div>
+  <ul class="b">
+    <li>حتى في الأماكن الحارة والجافة زي <b>الصحراء</b>، الكائنات الحية بتقدر تعيش في ظلال الصخور أو تحت سطح الأرض.</li>
+    <li>يعني الكائن الحي بيدبّر على المكان اللي يقدر يعيش فيه، وده اللي بنسميه <b>موطنه</b>.</li>
+  </ul>
+
+
+    <div class="sec-h">أسئلة «حاول» — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:52mm">الإجابة</th></tr>
+    <tr><td>إيه اللي بيميّز الكائن الحي عن الشيء غير الحي؟</td><td>يتغذى ويتنفس وينمو</td></tr>
+    <tr><td>إيه اسم المكان اللي بيعيش فيه الكائن الحي؟</td><td>المواطن</td></tr>
+  </table>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٥ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
+</div></div>
+
 <div class="page"><div class="frame">
   <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
   <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
@@ -124,58 +178,61 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
 
   
 
-  <div class="tipbar">أهم جملة في الدرس: الكائنات الحية <b>تتغذى وتتنفس وتنمو</b> — لو السؤال قال «إزاي نعرف إن ده كائن حي؟» الإجابة هي الثلاثة دول.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٥ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
-</div></div>
-
-<!-- ===== p6 : 1-2 ===== -->
-<div class="page tight"><div class="frame">
-  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
-  <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
-  <div class="bar"><div class="ar">١-٢ كيف نلاحظ؟</div><div class="en">Lesson 1-2</div></div>
-  <div class="stamp">ص ٨ – ١١</div>
-
-  <div class="sec-h">إيه معنى الملاحظة؟</div>
-  <ul class="b">
-    <li><b>الملاحظة</b> هي النظر إلى الكائن الحي عن قرب والانتباه إلى <b>شكله</b> و<b>لونه</b> و<b>حجمه</b>.</li>
-    <li>الملاحظة مش «نظرة سريعة»: لازم تكون <b>منظمة</b>، وبتسجّل اللي شفته.</li>
-  </ul>
-
-  <div class="sec-h">إيه اللي بنلاحظه في الكائن الحي؟</div>
-  <table class="cmp">
-    <tr><th style="width:34mm">وجه الملاحظة</th><th>أمثلة</th></tr>
-    <tr><td class="h">الشكل</td><td>أجنحة الفراشة، أرجل الحشرة، أوراق النبات</td></tr>
-    <tr><td class="h">اللون</td><td>لون الجسم، لون الأوراق، العلامات المميزة</td></tr>
-    <tr><td class="h">الحجم</td><td>الطول والحجم مقارنة بغيره من الكائنات</td></tr>
-    <tr><td class="h">السلوك</td><td>حركة الكائن وطريقة تغذيه</td></tr>
-  </table>
-
-  <div class="sec-h">العدسة المكبّرة — بتعمل إيه؟</div>
-  <ul class="b">
-    <li>العدسة المكبّرة <b>أداة بتكبّر صورة الأشياء الصغيرة</b>، فبتورينا تفاصيل مش باينة بالعين المجردة.</li>
-    <li>بنستخدمها لما نبصّ للكائنات الحية عن قرب عشان نشوف تفاصيل صغيرة زي أجزاء الفم أو الأرجل.</li>
-  </ul>
-
-  <div class="sec-h">أسئلة «حاول» — وجوابها</div>
+    <div class="sec-h">أسئلة «تدرب» — وجوابها</div>
   <table class="cmp">
     <tr><th>السؤال</th><th style="width:56mm">الإجابة</th></tr>
-    <tr><td>إيه اللي بنستخدمه عشان نشوف تفاصيل صغيرة في الكائن الحي؟</td><td>العدسة المكبّرة</td></tr>
-    <tr><td>الملاحظة تعني نظرة سريعة للكائن الحي</td><td><b>غلط</b> — لازم تكون منظمة ومسجّلة</td></tr>
+    <tr><td>لون وشكل الكائنات الحية عبارة عن…</td><td>تكيفات تساعدها على البقاء في موطنها</td></tr>
+    <tr><td>ليه النباتات الصحراوية أوراقها صغيرة؟</td><td>لتقليل فقد الماء</td></tr>
   </table>
 
-  <div class="sec-h">مصطلحات الدرس</div>
-  <div class="defs">
-    <div class="def"><div class="t">الملاحظة</div><div class="d">النظر إلى الكائن الحي عن قرب والانتباه إلى شكله ولونه وحجمه.</div></div>
-    <div class="def"><div class="t">الرسم التوضيحي</div><div class="d">رسم بسيط بيسجّل شكل الكائن الحي في بطاقة الملاحظات.</div></div>
-  </div>
-
-  
-
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٦ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٦ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p7 : 1-3 ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
+  <div class="bar"><div class="ar">١-٣ ألوان وأشكال الكائنات الحية</div><div class="en">Lesson 1-3</div></div>
+  <div class="stamp">ص ١٢ – ١٥</div>
+
+  <div class="sec-h">التصنيف: كيف نكوّن مجموعات؟</div>
+  <ul class="b">
+    <li>نقدر نصنّف الكائنات الحية من خلال <b>ملاحظة صفاتها</b>، زي ألوانها وأشكالها.</li>
+    <li><b>البحث عن أوجه التشابه:</b> صفات متشابهة زي «لها أرجل»، «لها أجنحة»، «ألوانها متشابهة».</li>
+    <li><b>البحث عن أوجه الاختلاف:</b> صفات مختلفة زي «الشكل مختلف»، «الحجم مختلف».</li>
+    <li><b>التصنيف:</b> نجمع الكائنات الحية اللي لها صفات متشابهة، ونحطها في مجموعات.</li>
+  </ul>
+
+  <div class="note">
+    <div class="gh">تعريف</div>
+    <div class="gb"><b>التصنيف</b>: تجميع الكائنات الحية التي لها صفات متشابهة في مجموعات.</div>
+  </div>
+
+  <div class="sec-h">٣ طرق لتصنيف نفس الكائنات</div>
+  <table class="cmp">
+    <tr><th style="width:34mm">حسب إيه؟</th><th>المجموعات</th></tr>
+    <tr><td class="h">اللون</td><td>مجموعة بنية، مجموعة خضراء… إلخ</td></tr>
+    <tr><td class="h">الشكل</td><td>مجموعة لها ٦ أرجل، مجموعة لها أجنحة… إلخ</td></tr>
+    <tr><td class="h">الحجم</td><td>مجموعة أكبر من العصفور، مجموعة أصغر من العصفور… إلخ</td></tr>
+  </table>
+
+  <div class="sec-h">خلّي بالك</div>
+  <ul class="b">
+    <li>نفس الكائنات ممكن تتحط في <b>أكتر من مجموعة</b>، حسب الصفة اللي بنصنّف بيها.</li>
+    <li>الصفة لازم تكون <b>واضحة ومتشابهة</b>، مش «شكلها حلو» أو «حاجة أنا بحبها».</li>
+  </ul>
+
+
+    <div class="sec-h">أسئلة «حاول» — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:52mm">الإجابة</th></tr>
+    <tr><td>إزاي بنصنّف الكائنات الحية؟</td><td>بملاحظة صفاتها المتشابهة والمختلفة</td></tr>
+  </table>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٧ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
+</div></div>
+
 <div class="page"><div class="frame">
   <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
   <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
@@ -209,48 +266,14 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <li>الصفة لازم تكون <b>واضحة ومتشابهة</b>، مش «حاجة شكلها حلو» أو «حاجة أنا بحبها».</li>
   </ul>
 
-  <div class="tipbar">لو السؤال قال «صنّف الكائنات حسب الشكل» اكتب المجموعات بالأرجل والأجنحة، ولو قال «حسب الحجم» استخدم المقارنة (أكبر من / أصغر من).</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٧ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
-</div></div>
-
-<!-- ===== p8 : 1-4 ===== -->
-<div class="page"><div class="frame">
-  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
-  <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
-  <div class="bar"><div class="ar">١-٤ أماكن مختلفة.. كائنات حية مختلفة</div><div class="en">Lesson 1-4</div></div>
-  <div class="stamp">ص ١٦ – ١٩</div>
-
-  <div class="sec-h">العلاقة بين المواطن والكائنات الحية</div>
-  <ul class="b">
-    <li>أنواع الكائنات الحية اللي بتعيش في مكان ما <b>بتعتمد على موطنها</b>.</li>
-    <li>المواطن = المكان اللي بيعيش فيه الكائن الحي.</li>
-    <li>التكيف = تغيّر في أجزاء الجسم أو السلوك بيساعد الكائن الحي على البقاء في مكانه.</li>
-  </ul>
-
-  <div class="sec-h">اختلاف المواطن: نهر النيل × الصحراء</div>
+    <div class="sec-h">أسئلة «حاول» — وجوابها</div>
   <table class="cmp">
-    <tr><th style="width:28mm">وجه المقارنة</th><th>ضفاف نهر النيل</th><th>الصحراء</th></tr>
-    <tr><td class="h">خصائص البيئة</td><td>مياه وفيرة، وتربة رطبة</td><td>مياه قليلة جدًا، وتربة جافة</td></tr>
-    <tr><td class="h">النباتات</td><td>اللوف، البرتقال، اللوتس</td><td>السنط، الحنظل</td></tr>
-    <tr><td class="h">الحيوانات</td><td>الضفدع، النحل، الطائر المائي</td><td>ثعلب الفنك، اليربوع، السحلية</td></tr>
-  </table>
+    <tr><th>السؤال</th><th style="width:56mm">الإجابة</th></tr>
+    <tr><td>إيه أول خطوة في التصنيف؟</td><td>ملاحظة صفات الكائنات الحية (اللون والشكل)</td></tr>
+      </table>
 
-  <div class="sec-h">ليه نباتات الصحراء شكلها مختلف؟</div>
-  <ul class="b">
-    <li>نباتات الصحراء زي <b>السنط</b> لها <b>أوراق صغيرة</b> عشان <b>تقلل فقد الماء</b>.</li>
-    <li>و<b>جذورها بتنمو عميقًا تحت الأرض</b> عشان توصل للماء.</li>
-  </ul>
-
-  <div class="sec-h">سؤال بيتكرر — وجوابه</div>
-  <div class="note">
-    <div class="gh">ماذا يحدث إذا نقلنا ضفدعًا من نهر النيل إلى الصحراء؟</div>
-    <div class="gb">الضفدع <b>مش هيعرف يعيش</b> في الصحراء، لأن جسمه متكيف مع بيئة فيها <b>مياه وفيرة</b> وتربة رطبة، والصحراء مياهها قليلة جدًا وتربتها جافة. يعني الكائن الحي محتاج <b>تكيف مناسب</b> لبيئته عشان يقدر يعيش فيها.</div>
-  </div>
-
-  <div class="tipbar">قاعدة عامة للفصل كله: <b>البيئة بتحدد الكائنات</b> — مياه قليلة معناها نباتات أوراقها صغيرة وجذور عميقة وحيوانات بتشرب أقل.</div>
-
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٨ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٨ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p9 : 1-5 ===== -->
@@ -294,9 +317,14 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <tr><td>لماذا لا تكون الحيوانات نشطة كثيرًا خلال النهار؟</td><td>لأن أشعة الشمس قوية والجو شديد الحرارة، فبتستريح في جحور باردة أو ظلال الصخور</td></tr>
   </table>
 
-  <div class="tipbar">الفرق اللي بيلخبط: <b>أذنان الفنك</b> = تبريد الجسم. <b>فرو باطن القدمين</b> = حماية من حرارة الرمل. <b>أرجل اليربوع</b> = قفز وتقليل ملامسة الأرض.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٩ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">أسئلة «تدرب» — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:56mm">الإجابة</th></tr>
+    <tr><td>لماذا تكون أذنا ثعلب الفنك كبيرتين؟</td><td>للسماح بخروج حرارة الجسم إلى الخارج والحفاظ على برودة الجسم</td></tr>
+  </table>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ٩ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p10 : chapter 1 glossary ===== -->
@@ -329,9 +357,8 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <div class="def"><div class="t">الصحراء</div><div class="d">السنط • الحنظل • ثعلب الفنك • اليربوع • السحلية</div></div>
   </div>
 
-  <div class="tipbar">قبل ما تخلص الفصل: غطّي التعريفات بإيدك وحاول تقولها بنفسك. لو عرفت الأربعة دول + التكيفات الأربعة، انت جاهز للاختبار الأول.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٠ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٠ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p11 : enrichment ===== -->
@@ -372,13 +399,53 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <tr><td class="h">فايدة تانية</td><td>الوقاية من الأمراض الناتجة عن بقايا الروث على سطح الأرض</td></tr>
   </table>
 
-  <div class="tipbar">معلومة حلوة تحكيها: الجعران من أشهر الحشرات في تاريخ مصر، والمصريون القدماء عاملوه باهتمام كبير واعتبروه مرتبطًا بالشمس.</div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١١ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١١ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 <!-- ===== p12 : chapter 1 in 10 points ===== -->
 <div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
+  <div class="bar"><div class="ar">خرائط الفصل الأول الذهنية</div><div class="en">Chapter 1 mind maps</div></div>
+
+  <div class="lm-wrap" style="margin-top:16mm">
+    <div class="lm-h">خريطة الدرس ١-١ — لنبحث عن الكائنات الحية</div>
+    <div class="lm-g">
+      <div class="lm-b">الكائنات الحية (حيوانات ونباتات) بتتغذى وبتتنفس وبتنمو</div>
+      <div class="lm-b">غير الحية (صخور وماء وهواء) مش بتتغذى ولا بتتنفس ولا بتنمو</div>
+      <div class="lm-c">لنبحث عن الكائنات الحية</div>
+      <div class="lm-b">بتعيش قرب الحشائش والأشجار: غذاء واختباء</div>
+      <div class="lm-b"><b>المواطن</b>: المكان الذي يعيش فيه الكائن الحي</div>
+    </div>
+  </div>
+  <div class="lm-wrap">
+    <div class="lm-h">خريطة الدرس ١-٣ — ألوان وأشكال الكائنات الحية</div>
+    <div class="lm-g">
+      <div class="lm-b">بنلاحظ الصفات: اللون والشكل والحجم</div>
+      <div class="lm-b">أوجه التشابه: «لها أرجل»، «لها أجنحة»</div>
+      <div class="lm-c">ألوان وأشكال الكائنات الحية</div>
+      <div class="lm-b">أوجه الاختلاف: الشكل مختلف، الحجم مختلف</div>
+      <div class="lm-b"><b>التصنيف</b>: تجميع المتشابه في مجموعات</div>
+    </div>
+  </div>
+  <div class="lm-wrap">
+    <div class="lm-h">خريطة الدرس ١-٥ — الكائنات الحية الصحراوية</div>
+    <div class="lm-g">
+      <div class="lm-b">ثعلب الفنك: أذنان كبيرتان لتبريد الجسم + فرو في باطن القدمين</div>
+      <div class="lm-b">اليربوع: أرجل خلفية طويلة للقفز</div>
+      <div class="lm-c">الكائنات الحية الصحراوية</div>
+      <div class="lm-b">نشاط ليلي وجحور باردة</div>
+      <div class="lm-b">نباتات الصحراء: أوراق صغيرة وجذور عميقة</div>
+    </div>
+  </div>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٢ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
+</div></div>
+
+</body>
+</html>
+<div class="page tight"><div class="frame">
   <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
   <div class="meta"><div class="brandline">ذاكر — العلوم — رابعة ابتدائي — الترم الأول</div><div class="filetag">ملف الملخص</div></div>
   <div class="bar"><div class="ar">الفصل الأول في ١٠ نقاط</div><div class="en">10 key points</div></div>
@@ -402,7 +469,15 @@ table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
     <div class="gb">الاختبار الأول في ملف الاختبارات بيغطي الفصل الأول والفصل الثاني. لو عرفت العشر نقاط دي + التعريفات الأربعة، تقدر تحل السؤال الأول والثاني بسهولة.</div>
   </div>
 
-  <div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٢ من ٥٠</div><div class="f-phone">{{PHONE}}</div></div>
+    <div class="sec-h">أسئلة «تدرب» على الفصل — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:56mm">الإجابة</th></tr>
+    <tr><td>لون وشكل الكائنات الحية…</td><td>تكيفات تساعدها على البقاء في موطنها</td></tr>
+    <tr><td>ليه النباتات الصحراوية أوراقها صغيرة؟</td><td>لتقليل فقد الماء، وجذورها تنمو عميقًا للوصول للماء</td></tr>
+    <tr><td>ماذا يُسمّى المكان الذي يعيش فيه الكائن الحي؟</td><td>المواطن</td></tr>
+  </table>
+
+<div class="foot"><div class="f-name">{{TEACHER}}</div><div class="f-page">صفحة ١٣ من ٥٨</div><div class="f-phone">{{PHONE}}</div></div>
 </div></div>
 
 </body>

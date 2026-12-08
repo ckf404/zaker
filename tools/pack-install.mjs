@@ -75,7 +75,8 @@ pages.sort((a, b) => a.order - b.order);
 // 2) الستايل + إضافاتنا + الخطوط
 const upstreamCss = await readFile(join(tpl, 'style.css'), 'utf8');
 const additions = await readFile(join(root, 'tools/pack-additions.css'), 'utf8');
-await writeFile(join(packDir, 'style.css'), upstreamCss.trimEnd() + '\n\n' + additions, 'utf8');
+const MARKER = '/* ===== zaker-additions (من tools/pack-additions.css) ===== */';
+await writeFile(join(packDir, 'style.css'), upstreamCss.trimEnd() + '\n\n' + MARKER + '\n' + additions, 'utf8');
 
 const fontSrc = join(tpl, 'fonts');
 if (existsSync(fontSrc)) {
