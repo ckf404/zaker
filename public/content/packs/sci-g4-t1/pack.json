@@ -1,0 +1,16 @@
+{
+  "id": "sci-g4-t1",
+  "grade": "g4",
+  "gradeName": "الصف الرابع الابتدائي",
+  "subject": "sci",
+  "subjectName": "العلوم",
+  "term": 1,
+  "title": "العلوم — رابعة ابتدائي — الترم الأول",
+  "files": [
+    "pages/summary.html",
+    "pages/chapter1.html",
+    "pages/test.html",
+    "pages/key.html"
+  ],
+  "notes": "نموذج تجريبي: المحتوى عيّنة من الفصل الأول، مش المنهج كامل."
+}

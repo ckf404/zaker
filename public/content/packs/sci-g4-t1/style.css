@@ -1,0 +1,151 @@
+/* ذاكر — shared styles for booklet sample pages (A4, one page per file) */
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "Noto Sans Arabic", "Noto Kufi Arabic", sans-serif;
+  color: #1b2430;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.page { position: relative; width: 210mm; height: 297mm; padding: 9mm 10mm; overflow: hidden; background: #fff; }
+.frame {
+  position: relative; height: 100%;
+  border: 1.2px solid #c9d3de; border-radius: 6mm;
+  padding: 8mm 8mm 14mm; overflow: hidden;
+}
+.wm {
+  position: absolute; inset: 0; pointer-events: none;
+  display: flex; flex-wrap: wrap; align-content: center; justify-content: center;
+  gap: 26mm 10mm; opacity: .055; transform: rotate(-24deg) scale(1.5);
+}
+.wm span { font-family: "Noto Kufi Arabic", sans-serif; font-size: 13pt; font-weight: 800; white-space: nowrap; color: #14213d; }
+
+.meta { display: flex; justify-content: space-between; align-items: center; font-size: 8.4pt; color: #4a5866; }
+.meta b { color: #14213d; font-weight: 700; }
+
+.bar {
+  background: linear-gradient(90deg, #1f6f8b 0%, #2e7d5b 100%); color: #fff; border-radius: 20mm;
+  padding: 3mm 7mm; display: flex; justify-content: space-between; align-items: center; margin: 4mm 0 3mm;
+}
+.bar .ar { font-family: "Noto Kufi Arabic", sans-serif; font-size: 13pt; font-weight: 700; }
+.bar .en { font-family: "DejaVu Sans", sans-serif; font-size: 8.6pt; direction: ltr; opacity: .95; }
+
+.src { font-size: 8.2pt; color: #5b6a78; text-align: left; direction: rtl; margin-bottom: 3mm; }
+.src b { color: #2e7d5b; font-weight: 700; }
+
+.sec-h {
+  font-family: "Noto Kufi Arabic", sans-serif; font-size: 10.4pt; font-weight: 700; color: #14213d;
+  border-right: 3.2px solid #2e7d5b; padding-right: 3mm; margin: 4mm 0 2.4mm;
+}
+.sec-h .hint { font-family: "Noto Sans Arabic", sans-serif; font-size: 8.4pt; font-weight: 400; color: #5b6a78; }
+
+/* letter shapes */
+.tiles { display: flex; gap: 4mm; justify-content: center; }
+.tile {
+  flex: 1; border: 1.3px solid #c9d3de; border-radius: 3mm; padding: 1.4mm 2mm 1.8mm;
+  text-align: center; background: #f8fafc;
+}
+.tile .g { font-family: "Noto Naskh Arabic", serif; font-size: 27pt; line-height: 1.2; color: #14213d; }
+.tile .w { font-family: "Noto Naskh Arabic", serif; font-size: 13pt; color: #1f6f8b; margin-top: .6mm; }
+.tile .c { font-size: 7.6pt; color: #6b7887; }
+
+/* word chips */
+.chips { display: flex; flex-wrap: wrap; gap: 3mm; justify-content: center; }
+.chip {
+  border: 1.2px solid #cfe0d6; background: #f4faf6; border-radius: 20mm; padding: 1.6mm 6mm;
+  font-family: "Noto Naskh Arabic", serif; font-size: 15pt; color: #14213d;
+}
+
+/* writing practice */
+.write { border: 1.2px solid #dfe6ee; border-radius: 3mm; padding: 1.6mm 4mm; background: #fcfdfe; }
+.write .row { display: flex; align-items: center; gap: 10mm; border-bottom: 1px dotted #b9c6d3; height: 13mm; padding: 0 2mm; }
+.write .row:last-child { border-bottom: 0; }
+.write .g { font-family: "Noto Naskh Arabic", serif; font-size: 24pt; color: #c3ced9; line-height: 1; }
+.write .lab { font-family: "Noto Naskh Arabic", serif; font-size: 12pt; color: #5b6a78; min-width: 10mm; text-align: center; }
+
+/* note box */
+.note { border: 1.1px solid #cfe0d6; border-radius: 3mm; overflow: hidden; margin-top: 3mm; }
+.note .gh { background: #eaf3ee; color: #1c5a42; font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; font-size: 9.4pt; padding: 2mm 4mm; border-bottom: 1px solid #cfe0d6; }
+.note .gb { padding: 2.6mm 4mm; font-size: 9pt; line-height: 1.55; color: #23303d; }
+
+/* question list */
+ol.qs { margin: 0; padding-right: 7mm; font-size: 9.8pt; line-height: 1.6; list-style: arabic-indic; }
+ol.qs li { margin-bottom: 2.2mm; }
+ol.qs .words { font-family: "Noto Naskh Arabic", serif; font-size: 11.5pt; color: #14213d; }
+ol.qs .dash { color: #8b98a6; }
+
+/* two column question grid */
+.qgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm 4mm; }
+.q { border: 1.1px solid #dfe6ee; border-radius: 2.6mm; padding: 2.6mm 3.2mm; font-size: 9.2pt; line-height: 1.5; }
+.q .n {
+  display: inline-block; min-width: 5.6mm; height: 5.6mm; border-radius: 50%;
+  background: #1f6f8b; color: #fff; font-family: "Noto Sans Arabic", sans-serif; font-size: 8pt;
+  text-align: center; line-height: 5.4mm; margin-left: 1.6mm;
+}
+.q .t { font-weight: 700; color: #14213d; }
+.q .words { font-family: "Noto Naskh Arabic", serif; font-size: 11.6pt; color: #14213d; }
+.q .blank { border-bottom: 1px dotted #8b98a6; display: inline-block; min-width: 14mm; }
+
+/* summary table */
+table { width: 100%; border-collapse: collapse; font-size: 9.6pt; }
+th { background: #14213d; color: #fff; font-family: "Noto Kufi Arabic", sans-serif; font-weight: 600; padding: 2.2mm 3mm; text-align: right; }
+td { padding: 2mm 3mm; border-bottom: 1px solid #dfe6ee; }
+tr:nth-child(even) td { background: #f6f8fa; }
+td.g { font-family: "Noto Naskh Arabic", serif; font-size: 14pt; text-align: center; color: #14213d; }
+td.w { font-family: "Noto Naskh Arabic", serif; font-size: 12pt; color: #14213d; }
+
+.foot {
+  position: absolute; left: 8mm; right: 8mm; bottom: 6mm;
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 8pt; color: #5b6a78; border-top: 1px solid #dfe6ee; padding-top: 2mm;
+}
+.foot .brand { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; color: #14213d; }
+.foot .srcf { font-size: 7.4pt; }
+.pgnum { font-family: "Noto Sans Arabic", sans-serif; font-weight: 700; color: #14213d; }
+
+.nameline { display: flex; gap: 8mm; align-items: baseline; font-size: 9.6pt; color: #23303d; margin: 0 0 3mm; }
+.nameline .f { flex: 1; border-bottom: 1px dotted #8b98a6; height: 1px; }
+.nameline .k { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; color: #14213d; font-size: 9pt; }
+
+/* ===== science package additions ===== */
+.mm svg { width: 100%; height: auto; display: block; }
+.defs { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6mm 3mm; }
+.def { border: 1.1px solid #dfe6ee; border-radius: 2.6mm; padding: 2.2mm 3mm; background: #fbfcfd; }
+.def .t { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; font-size: 8.8pt; color: #1f6f8b; }
+.def .d { font-size: 8.6pt; line-height: 1.5; margin-top: .8mm; color: #23303d; }
+table.cmp th, table.cmp td { font-size: 8.6pt; padding: 1.7mm 2.6mm; }
+table.cmp td.h { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; color: #14213d; background: #eef3f7; }
+.exhead { display: flex; gap: 3mm; align-items: stretch; margin: 0 0 3mm; }
+.exhead .cell { flex: 1; border: 1.1px solid #dfe6ee; border-radius: 2.4mm; padding: 1.6mm 2.4mm; text-align: center; background: #fbfcfd; }
+.exhead .cell .k { font-size: 7.4pt; color: #6b7887; }
+.exhead .cell .v { font-family: "Noto Kufi Arabic", sans-serif; font-size: 9.2pt; font-weight: 700; color: #14213d; margin-top: .4mm; }
+.qh { font-family: "Noto Kufi Arabic", sans-serif; font-size: 9.4pt; font-weight: 700; color: #14213d; margin: 3mm 0 1.6mm; border-right: 3px solid #1f6f8b; padding-right: 2.6mm; }
+.qh .mk { float: left; font-family: "Noto Sans Arabic", sans-serif; font-size: 7.8pt; font-weight: 700; color: #1f6f8b; }
+.stem { font-size: 9.2pt; line-height: 1.5; margin-bottom: 1.2mm; }
+.stem .n { display: inline-block; min-width: 5.2mm; height: 5.2mm; border-radius: 50%; background: #1f6f8b; color: #fff; font-size: 7.6pt; text-align: center; line-height: 5.1mm; margin-left: 1.4mm; }
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: .6mm 4mm; font-size: 8.8pt; color: #23303d; margin: 0 6mm 2mm 0; }
+.opts.c3 { grid-template-columns: 1fr 1fr 1fr; }
+.tf { display: grid; grid-template-columns: 1fr auto; gap: .8mm 3mm; font-size: 9pt; }
+.tf .a { color: #1c5a42; font-weight: 700; font-family: "Noto Sans Arabic", sans-serif; }
+.fill { font-size: 9.2pt; line-height: 2.1; }
+.bl { border-bottom: 1px dotted #8b98a6; display: inline-block; min-width: 26mm; }
+.ans { color: #1c5a42; font-weight: 700; border-bottom: 1.4px solid #9ed3b8; padding-bottom: .2mm; }
+.why { font-size: 8.4pt; color: #4a5866; line-height: 1.45; margin: 0 0 1.6mm 6mm; }
+.why b { color: #2e7d5b; }
+.tipbar { margin-top: 3mm; border: 1px dashed #cfe0d6; border-radius: 2.6mm; padding: 2.2mm 3.4mm; font-size: 8.6pt; color: #1c5a42; background: #f6fbf8; }
+.cont { position: absolute; left: 12mm; bottom: 16mm; font-size: 8pt; color: #6b7887; }
+.cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+.card { border: 1.2px solid #c9d3de; border-radius: 3mm; padding: 2.6mm 3.2mm; background: #fbfcfd; }
+.card .no { font-family: "Noto Kufi Arabic", sans-serif; font-size: 8pt; font-weight: 700; color: #1f6f8b; }
+.card .tt { font-family: "Noto Kufi Arabic", sans-serif; font-size: 9.6pt; font-weight: 700; color: #14213d; margin: .6mm 0 1mm; }
+.card ul { margin: 0; padding-right: 4mm; font-size: 8.5pt; line-height: 1.55; color: #23303d; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 1.4mm 3mm; font-size: 9pt; }
+.kv .k { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; color: #14213d; font-size: 8.6pt; }
+.cover-t { font-family: "Cairo", sans-serif; font-weight: 900; font-size: 30pt; color: #14213d; line-height: 1.15; margin: 0; }
+
+/* ===== خطوط مرفقة مع القالب (نسخة محمولة) ===== */
+@font-face { font-family: "Noto Sans Arabic"; src: url("fonts/NotoSansArabic-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Noto Sans Arabic"; src: url("fonts/NotoSansArabic-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Noto Kufi Arabic"; src: url("fonts/NotoKufiArabic-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Noto Kufi Arabic"; src: url("fonts/NotoKufiArabic-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
+@font-face { font-family: "Cairo"; src: url("fonts/Cairo.ttf") format("truetype"); font-weight: 100 900; font-display: block; }

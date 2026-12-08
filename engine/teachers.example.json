@@ -1,0 +1,14 @@
+[
+  {
+    "teacher": "أ/ محمد عبد الرحمن",
+    "phone": "01012345678",
+    "watermark": "ذاكر",
+    "out": "out/mohamed-abdelrahman.pdf"
+  },
+  {
+    "teacher": "أ/ سارة أحمد",
+    "phone": "01198765432",
+    "watermark": "ذاكر",
+    "out": "out/sara-ahmed.pdf"
+  }
+]

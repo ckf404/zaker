@@ -1,0 +1,5 @@
+node_modules/
+.wrangler/
+out/
+*.pdf
+.DS_Store

@@ -1,0 +1,3 @@
+# مفيش مكتبات Python مطلوبة للتصدير الأساسي.
+# لو مفيش pdfunite عندك (poppler-utils) نستخدم pypdf بدلًا منه:
+pypdf>=3.0

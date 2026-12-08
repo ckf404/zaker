@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تحضير الملزمة…</title>
+<style>
+  html,body{margin:0;padding:0;background:#e9eef0;}
+  #bar{
+    position:sticky;top:0;z-index:10;display:flex;gap:10px;align-items:center;justify-content:space-between;
+    padding:10px 14px;background:#0f3d3e;color:#fff;
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,sans-serif;font-size:14px;
+  }
+  #bar .txt{line-height:1.5}
+  #bar button{
+    border:0;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;
+    background:#2e7d5b;color:#fff;cursor:pointer;white-space:nowrap;
+  }
+  #stage{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px 0 40px;}
+  #stage .page{box-shadow:0 2px 10px rgba(16,42,40,.16);}
+  #status{
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,sans-serif;
+    text-align:center;padding:28px 16px;color:#3d5a57;font-size:14px;
+  }
+  @media print{
+    #bar,#status{display:none !important;}
+    html,body{background:#fff;}
+    #stage{display:block;padding:0;gap:0;}
+    #stage .page{box-shadow:none;margin:0;}
+  }
+</style>
+</head>
+<body>
+<div id="bar">
+  <div class="txt" id="barTxt">بنجهّز الملزمة…</div>
+  <button id="printBtn" type="button" hidden>طباعة / حفظ PDF</button>
+</div>
+<div id="status">لحظة… بنجهّز الصفحات والخطوط.</div>
+<div id="stage"></div>
+<script>
+(function () {
+  'use strict';
+
+  var q = new URLSearchParams(location.search);
+  var packId = (q.get('pack') || '').replace(/[^a-zA-Z0-9_-]/g, '');
+  var teacher = q.get('t') || '';
+  var phone = q.get('p') || '';
+  var watermark = q.get('w') || '';
+
+  var stage = document.getElementById('stage');
+  var statusEl = document.getElementById('status');
+  var barTxt = document.getElementById('barTxt');
+  var printBtn = document.getElementById('printBtn');
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function substitute(html) {
+    return html
+      .split('{{TEACHER}}').join(esc(teacher))
+      .split('{{PHONE}}').join(esc(phone))
+      .split('{{WATERMARK}}').join(esc(watermark));
+  }
+
+  function fail(msg) {
+    statusEl.textContent = msg;
+    barTxt.textContent = 'مشكلة في التحضير';
+  }
+
+  function addStylesheet(href) {
+    return new Promise(function (resolve) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.href = href;
+      l.onload = resolve;
+      l.onerror = resolve;
+      document.head.appendChild(l);
+    });
+  }
+
+  function bodyOf(html) {
+    var d = new DOMParser().parseFromString(html, 'text/html');
+    d.querySelectorAll('script').forEach(function (s) { s.remove(); });
+    return d.body ? d.body.innerHTML : html;
+  }
+
+  function waitForAssets() {
+    var fonts = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    var imgs = [].slice.call(document.images).filter(function (im) { return !im.complete; });
+    var imgWait = imgs.map(function (im) {
+      return new Promise(function (res) { im.onload = im.onerror = res; });
+    });
+    return Promise.all([fonts].concat(imgWait)).then(function () {
+      return new Promise(function (res) { setTimeout(res, 120); });
+    });
+  }
+
+  if (!packId) {
+    fail('رابط غير مكتمل.');
+    return;
+  }
+
+  var base = '/content/packs/' + packId + '/';
+
+  fetch(base + 'pack.json', { cache: 'no-cache' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('pack.json HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (pack) {
+      document.title = 'ملزمة ' + pack.subjectName + ' — ' + (teacher || 'بدون اسم');
+      return addStylesheet(base + 'style.css').then(function () {
+        return Promise.all(pack.files.map(function (f) {
+          return fetch(base + f, { cache: 'no-cache' }).then(function (r) {
+            if (!r.ok) throw new Error(f + ' HTTP ' + r.status);
+            return r.text();
+          });
+        }));
+      });
+    })
+    .then(function (files) {
+      var html = files.map(function (f) { return bodyOf(substitute(f)); }).join('\n');
+      stage.innerHTML = html;
+
+      if (!watermark) {
+        stage.querySelectorAll('.wm').forEach(function (el) { el.remove(); });
+      }
+
+      var pageCount = stage.querySelectorAll('.page').length;
+      statusEl.textContent = pageCount + ' صفحة جاهزة.';
+
+      return waitForAssets().then(function () {
+        barTxt.textContent = pageCount + ' صفحة — ' + (teacher || '');
+        printBtn.hidden = false;
+        printBtn.onclick = function () { window.print(); };
+        window.print();
+      });
+    })
+    .catch(function (e) {
+      fail('مش قادر أجهّز الصفحات: ' + e.message);
+    });
+})();
+</script>
+</body>
+</html>
