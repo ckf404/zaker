@@ -209,7 +209,7 @@ table.cmp td.h { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; 
 .wm span { display: none; }
 .wm span:first-child {
   display: block; font-family: "Noto Kufi Arabic", sans-serif; font-weight: 900;
-  font-size: 56pt; color: #14213d; opacity: .055; white-space: nowrap; letter-spacing: 1px;
+  font-size: 56pt; color: #14213d; opacity: .055; white-space: nowrap; letter-spacing: 0;
 }
 .wm img.wmi { display: block; max-width: 82%; max-height: 58%; opacity: .085; filter: grayscale(1) contrast(.9); }
 

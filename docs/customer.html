@@ -78,6 +78,9 @@
       <h2>العلامة المائية</h2>
       <p class="sub">بتتطبق على كل الملازم اللي بتتجهز من هنا، وعلى صفحة الطباعة كمان.</p>
 
+      <div class="wm-layout">
+      <div class="wm-controls">
+
       <label class="field">
         <span>نص العلامة</span>
         <input id="wmText" type="text" placeholder="اسم المدرس">
@@ -95,6 +98,12 @@
         <span class="val" id="wmSizeVal">90%</span>
       </div>
 
+      <div class="slider-row">
+        <span style="font-size:13px;font-weight:700">الشفافية</span>
+        <input id="wmOpacity" type="range" min="2" max="60" step="1">
+        <span class="val" id="wmOpacityVal">7%</span>
+      </div>
+
       <div style="margin:14px 0 6px;font-size:13px;font-weight:700">المكان</div>
       <div class="wm-grid" id="wmGrid">
         <button type="button" data-pos="tl">↖</button>
@@ -106,6 +115,22 @@
         <button type="button" data-pos="bl">↙</button>
         <button type="button" data-pos="bottom">↓</button>
         <button type="button" data-pos="br">↘</button>
+      </div>
+
+      </div>
+
+      <aside class="wm-side">
+        <div class="wm-page">
+          <div class="wm-mock">
+            <span class="l w70"></span><span class="l"></span><span class="l w90"></span>
+            <span class="l"></span><span class="l w60"></span><span class="l"></span>
+            <span class="l w90"></span><span class="l w70"></span><span class="l"></span>
+            <span class="l w80"></span><span class="l"></span><span class="l w60"></span>
+          </div>
+          <div class="wm-layer" id="wmLayer"></div>
+        </div>
+        <p class="hint">معاينة مباشرة — أي تغيير بيبان هنا على طول</p>
+      </aside>
       </div>
 
       <label class="pick" style="margin-top:16px">

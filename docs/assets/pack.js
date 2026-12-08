@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var DEFAULT_WM = { angle: -18, size: 90, pos: 'center' };
+  var DEFAULT_WM = { angle: -18, size: 90, pos: 'center', opacity: 7 };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -89,14 +89,27 @@
     });
   }
 
-  function watermarkSvg(text) {
-    return (
-      '<svg viewBox="0 0 1000 220" preserveAspectRatio="xMidYMid meet">' +
-      '<text x="500" y="158" text-anchor="middle" textLength="900" lengthAdjust="spacingAndGlyphs"' +
-      ' font-family="Noto Kufi Arabic, sans-serif" font-weight="900" font-size="168"' +
-      ' fill="#14213d" opacity="0.062">' + esc(text) + '</text>' +
-      '</svg>'
-    );
+  /* بنرسم نص العلامة المائية مرة واحدة على canvas وبنحطه كصورة:
+     الرسم على canvas بيشكّل الحروف العربية صح، والصورة بتطلع في الـPDF
+     زي ما هي. أما نص DOM كبير أو SVG فكان بيتقطّع وقت التصدير. */
+  function wmTextImage(text) {
+    var FS = 200, PAD = 28;
+    var c = document.createElement('canvas');
+    var g = c.getContext('2d');
+    var font = '900 ' + FS + 'px "Noto Kufi Arabic", "Noto Sans Arabic", sans-serif';
+    g.font = font;
+    var w = Math.ceil(g.measureText(text).width) + PAD * 2;
+    var h = Math.ceil(FS * 1.7);
+    c.width = Math.max(40, w);
+    c.height = h;
+    g = c.getContext('2d');
+    g.font = font;
+    g.fillStyle = '#14213d';
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    try { g.direction = 'rtl'; } catch (e) {}
+    g.fillText(text, c.width / 2, h / 2);
+    return c.toDataURL('image/png');
   }
 
   /* مكان العلامة المائية: الشاشة RTL، فـ flex-start في المحور الأفقي = يمين */
@@ -112,41 +125,55 @@
     bl: ['flex-end', 'flex-end']
   };
 
+  /* بيرسم العلامة المائية جوه أي عنصر (صفحة الملزمة أو بانل المعاينة) */
+  function paintWatermark(el, o) {
+    if (!el) return;
+    var pos = POS[o.pos] ? o.pos : DEFAULT_WM.pos;
+    var pair = POS[pos];
+    var angle = typeof o.angle === 'number' ? o.angle : DEFAULT_WM.angle;
+    var size = typeof o.size === 'number' ? o.size : DEFAULT_WM.size;
+    var pct = typeof o.opacity === 'number' ? o.opacity : DEFAULT_WM.opacity;
+    var alpha = Math.max(0.01, Math.min(1, pct / 100));
+
+    el.style.transform = 'none';
+    el.style.alignItems = pair[0];
+    el.style.justifyContent = pair[1];
+    el.innerHTML = '';
+    if (o.img) {
+      var im = document.createElement('img');
+      im.className = 'wmi';
+      im.alt = '';
+      im.src = o.img;
+      im.style.maxWidth = size + '%';
+      im.style.maxHeight = 'none';
+      im.style.transform = 'rotate(' + angle + 'deg)';
+      im.style.opacity = String(alpha);
+      el.appendChild(im);
+    } else if (o.text) {
+      var ti = document.createElement('img');
+      ti.className = 'wmi';
+      ti.alt = '';
+      ti.src = wmTextImage(o.text);
+      ti.style.maxWidth = size + '%';
+      ti.style.maxHeight = 'none';
+      ti.style.transform = 'rotate(' + angle + 'deg)';
+      ti.style.opacity = String(alpha);
+      el.appendChild(ti);
+    }
+  }
+
   function applyWatermark(root, opts) {
-    var wm = opts.watermark || '';
-    var img = opts.wmImage || '';
     var o = {
+      text: opts.watermark || '',
+      img: opts.wmImage || '',
       angle: typeof opts.wmAngle === 'number' ? opts.wmAngle : DEFAULT_WM.angle,
       size: typeof opts.wmSize === 'number' ? opts.wmSize : DEFAULT_WM.size,
-      pos: POS[opts.wmPos] ? opts.wmPos : DEFAULT_WM.pos
+      pos: POS[opts.wmPos] ? opts.wmPos : DEFAULT_WM.pos,
+      opacity: typeof opts.wmOpacity === 'number' ? opts.wmOpacity : DEFAULT_WM.opacity
     };
-    var pair = POS[o.pos];
-
     root.querySelectorAll('.wm').forEach(function (el) {
-      if (!wm && !img) { el.remove(); return; }
-      el.style.transform = 'none';
-      el.style.alignItems = pair[0];
-      el.style.justifyContent = pair[1];
-      el.innerHTML = '';
-      if (img) {
-        var im = document.createElement('img');
-        im.className = 'wmi';
-        im.alt = '';
-        im.src = img;
-        im.style.maxWidth = o.size + '%';
-        im.style.maxHeight = 'none';
-        im.style.transform = 'rotate(' + o.angle + 'deg)';
-        el.appendChild(im);
-      } else {
-        var box = document.createElement('div');
-        box.style.width = o.size + '%';
-        box.style.transform = 'rotate(' + o.angle + 'deg)';
-        box.style.transformOrigin = 'center center';
-        box.innerHTML = watermarkSvg(wm);
-        var svg = box.querySelector('svg');
-        if (svg) { svg.setAttribute('width', '100%'); svg.setAttribute('height', 'auto'); }
-        el.appendChild(box);
-      }
+      if (!o.text && !o.img) { el.remove(); return; }
+      paintWatermark(el, o);
     });
   }
 
@@ -202,6 +229,7 @@
   }
 
   window.Zaker = {
+    paintWatermark: paintWatermark,
     build: build,
     waitForAssets: waitForAssets,
     esc: esc,

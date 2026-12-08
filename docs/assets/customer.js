@@ -162,15 +162,30 @@
   /* ---------- العلامة المائية ---------- */
   var wm = S.getWm();
 
+  function paintPreview() {
+    if (!window.Zaker || !window.Zaker.paintWatermark) return;
+    window.Zaker.paintWatermark($('wmLayer'), {
+      text: ($('wmText').value || (cust && cust.name) || '').trim(),
+      img: wm.image,
+      angle: wm.angle,
+      size: wm.size,
+      pos: wm.pos,
+      opacity: wm.opacity
+    });
+  }
+
   function paintWm() {
     $('wmAngle').value = wm.angle;
     $('wmAngleVal').textContent = wm.angle + '°';
     $('wmSize').value = wm.size;
     $('wmSizeVal').textContent = wm.size + '%';
+    $('wmOpacity').value = wm.opacity;
+    $('wmOpacityVal').textContent = wm.opacity + '%';
     [].forEach.call($('wmGrid').querySelectorAll('button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-pos') === wm.pos);
     });
     $('wmAscii').checked = !!wm.ascii;
+    paintPreview();
     if (wm.image) {
       $('wmPreview').hidden = false;
       $('wmPreviewImg').src = wm.image;
@@ -188,6 +203,13 @@
     wm = S.setWm({ size: Number(this.value) });
     paintWm();
   });
+
+  $('wmOpacity').addEventListener('input', function () {
+    wm = S.setWm({ opacity: Number(this.value) });
+    paintWm();
+  });
+
+  $('wmText').addEventListener('input', paintPreview);
   $('wmGrid').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-pos]');
     if (!b) return;
@@ -320,7 +342,8 @@
         wmImage: wm.image,
         wmAngle: wm.angle,
         wmSize: wm.size,
-        wmPos: wm.pos
+        wmPos: wm.pos,
+        wmOpacity: wm.opacity
       };
       window.ZakerPDF.build(o.packId, opts, function (i, n) {
         progress(done, total, 'بجهّز ' + label + '…', i, n);

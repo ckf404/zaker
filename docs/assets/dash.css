@@ -145,3 +145,21 @@ textarea{min-height:70px;resize:vertical}
   border-radius:10px; background:#fff; color:var(--ink);
 }
 .login-card .err{margin:0;min-height:18px;font-size:13px;color:#c0392b}
+
+/* ---------- معاينة العلامة المائية ---------- */
+.wm-layout{display:grid;grid-template-columns:1fr 210px;gap:16px;align-items:start}
+@media (max-width:700px){.wm-layout{grid-template-columns:1fr}.wm-side{order:-1;max-width:220px;margin:0 auto}}
+.wm-side{position:sticky;top:12px}
+.wm-page{
+  position:relative;aspect-ratio:210/297;background:#fff;border:1px solid var(--line);
+  border-radius:8px;overflow:hidden;box-shadow:0 6px 18px rgba(15,61,62,.10)
+}
+.wm-mock{position:absolute;inset:16px;display:flex;flex-direction:column;gap:8px}
+.wm-mock .l{display:block;height:6px;background:#e9eff2;border-radius:3px}
+.wm-mock .l.w60{width:60%}.wm-mock .l.w70{width:70%}.wm-mock .l.w80{width:80%}.wm-mock .l.w90{width:90%}
+.wm-layer{position:absolute;inset:0;display:flex;padding:6px;pointer-events:none}
+.wm-side .hint{margin:8px 0 0;font-size:12px;color:var(--muted);text-align:center}
+
+/* العلامة المائية النصية (نص DOM، عشان التصدير يطلع الحروف موصولة) */
+.wm-box{max-width:100%}
+.wm-text{font-family:"Noto Kufi Arabic",sans-serif;font-weight:900;line-height:1.05;white-space:nowrap;color:#14213d;text-align:center;direction:rtl}
