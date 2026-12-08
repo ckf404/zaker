@@ -17,7 +17,7 @@
 ## الشكل
 
 ```
-public/
+docs/
   index.html            فورم المدرس (اسم، رقم، علامة مائية، صف، مادة)
   print.html            بيجمّع صفحات الحزمة ويطبع
   assets/app.css|app.js
@@ -34,7 +34,7 @@ tools/scan-packs.mjs    بيبني content/index.json من الحزم
 
 ## إضافة حزمة محتوى (صف/مادة/ترم جديد)
 
-1. اعمل فولدر `public/content/packs/<pack-id>/`.
+1. اعمل فولدر `docs/content/packs/<pack-id>/`.
 2. حط جواه `pack.json` على نفس شكل الموجود، و`style.css` + `fonts/` (أو انسخهم من حزمة موجودة)، وصفحاتك في `pages/`.
 3. شغّل `node tools/scan-packs.mjs` عشان يتحدّث الفهرس.
 4. خلاص — الفورم هيقرا الحزمة من غير أي تعديل في الكود.
@@ -66,12 +66,12 @@ cd public && python3 -m http.server 8080
 الموقع كله ستاتيك وكل مساراته نسبية، فبيشتغل من جوه فولدر على Pages
 (`https://<user>.github.io/zaker/`) زي ما بيشتغل من الجذر.
 
-- الريبو بيتبني على Pages تلقائي: `.github/workflows/pages.yml` بيرفع `public/` على Pages
+- الريبو بيتبني على Pages تلقائي: `.github/workflows/pages.yml` بيرفع `docs/` على Pages
   مع كل push على `main` (وبيشغّل `node tools/scan-packs.mjs` قبل الرفع عشان الفهرس يتحدّث).
 - إعداد لمرة واحدة في الريبو: Settings → Pages → Source = **GitHub Actions**.
 - مفيش سيرفر ومفيش خدمة مدفوعة؛ التصدير بيحصل في متصفح المدرس.
 
-لو عايز تنشر يدوي من غير Actions: ارفع محتوى `public/` نفسه كجذر للـPages
+لو عايز تنشر يدوي من غير Actions: ارفع محتوى `docs/` نفسه كجذر للـPages
 (فرع `gh-pages`)، أو فعّل Pages على فولدر `/docs` بعد نسخ `public` له.
 
 ## المحرّك الأصلي (engine/)
@@ -87,7 +87,7 @@ python3 engine/build.py --teacher "أ/ اسم المدرس" --phone "010xxxxxxxx
 ## ملاحظات على حزمة القوالب (نسخة 4d67bae0)
 
 - الـ`@font-face` اتشال من `style.css` في النسخة الأخيرة، والخطوط لسه في `tpl/fonts/`.
-  رجّعناه في `public/content/packs/*/style.css` و`engine/tpl/style.css`، عشان الشكل مايتغيّرش
+  رجّعناه في `docs/content/packs/*/style.css` و`engine/tpl/style.css`، عشان الشكل مايتغيّرش
   على جهاز مش متسطّب عليه الخطوط.
 - `style.css` بيستخدم `"Noto Naskh Arabic"` في ٩ أماكن (`.tile`, `.write`, `ol.qs .words`)،
   والخط ده مش موجود في `fonts/`، فبيرجع لخط تاني على الأجهزة اللي مش متسطّب عليها.

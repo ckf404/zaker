@@ -5,7 +5,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const packsDir = join(root, 'public/content/packs');
+const packsDir = join(root, 'docs/content/packs');
 
 const dirs = (await readdir(packsDir, { withFileTypes: true }))
   .filter((d) => d.isDirectory())
@@ -42,5 +42,5 @@ const out = {
   packs,
 };
 
-await writeFile(join(root, 'public/content/index.json'), JSON.stringify(out, null, 2) + '\n', 'utf8');
+await writeFile(join(root, 'docs/content/index.json'), JSON.stringify(out, null, 2) + '\n', 'utf8');
 console.log(`wrote index.json — ${packs.length} pack(s), ${out.grades.length} grade(s)`);
