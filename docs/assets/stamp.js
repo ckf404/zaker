@@ -58,44 +58,59 @@
         jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#1f4e8c' })) : Promise.resolve(null));
         var wmImgSrc = o.wmImage || '';
         var wmTxtSrc = (o.wmText && (o.withText !== false || !wmImgSrc)) ? textPng(o.wmText, { size: 200, color: '#14213d' }) : '';
+        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#ffffff' })) : Promise.resolve(null));
+        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#ffffff' })) : Promise.resolve(null));
         jobs.push(wmImgSrc ? doc.embedPng(wmImgSrc) : Promise.resolve(null));
         jobs.push(wmTxtSrc ? doc.embedPng(wmTxtSrc) : Promise.resolve(null));
         return Promise.all(jobs).then(function (imgs) {
-          var namePng = imgs[0], phonePng = imgs[1], wmImgPng = imgs[2], wmTxtPng = imgs[3];
+          var namePng = imgs[0], phonePng = imgs[1], coverNamePng = imgs[2], coverPhonePng = imgs[3], wmImgPng = imgs[4], wmTxtPng = imgs[5];
           var angle = typeof o.wmAngle === 'number' ? o.wmAngle : -18;
           var sizePct = typeof o.wmSize === 'number' ? o.wmSize : 70;
           var alpha = Math.max(0.02, Math.min(1, (typeof o.wmOpacity === 'number' ? o.wmOpacity : 8) / 100));
           var rad = angle * Math.PI / 180;
-          doc.getPages().forEach(function (page) {
+          doc.getPages().forEach(function (page, pageIdx) {
             var w = page.getWidth();
             var h = page.getHeight();
-            /* الفوتر فيه خانتين مرسومتين: شمال للرقم ويمين للاسم.
-               بنفضّي اللي جوّاهم من غير ما نلمس الإطار، وبعدين بنحط بيانات العميل
-               في نفس الخانة بنفس اللون والستايل — مش فوق النص القديم. */
+            /* الخانتين في الفوتر فاضيين في الملفات النضيفة، فبنكتب فيهم على طول
+               من غير أي طمس: شمال الرقم ويمين الاسم، نفس المكان اللي كان فيه القديم. */
             var pills = [
-              { x0: 0.0384, x1: 0.2843, png: phonePng, cap: 0.0142 },
-              { x0: 0.5620, x1: 0.9594, png: namePng, cap: 0.0145, dy: 0.0004 }
+              { x0: 0.0384, x1: 0.2843, png: phonePng, cap: 0.0128 },
+              { x0: 0.5620, x1: 0.9594, png: namePng, cap: 0.0145 }
             ];
             pills.forEach(function (pl) {
-              var px0 = w * pl.x0, px1 = w * pl.x1;
-              var py0 = h * 0.0186, py1 = h * 0.0606;
-              var insetX = ((py1 - py0) / 2) * 1.02;   /* نسيب أقواس الخانة المستديرة سليمة */
-              page.drawRectangle({
-                x: px0 + insetX, y: py0 + 2,
-                width: (px1 - px0) - insetX * 2, height: (py1 - py0) - 4,
-                color: PDFLib.rgb(1, 1, 1)
-              });
               if (!pl.png) return;
+              var px0 = w * pl.x0, px1 = w * pl.x1;
               var ih = h * pl.cap * 2.22;
               var iw = ih * (pl.png.width / pl.png.height);
-              var maxW = (px1 - px0) - insetX * 2 - 12;
+              var maxW = (px1 - px0) - 14;
               if (iw > maxW) { ih = ih * (maxW / iw); iw = maxW; }
               page.drawImage(pl.png, {
                 x: (px0 + px1) / 2 - iw / 2,
-                y: h * (0.0396 + (pl.dy || 0)) - ih / 2,
+                y: h * 0.0393 - ih / 2,
                 width: iw, height: ih
               });
             });
+            /* الغلاف: خانة اسم المعلم فوق وخانة سطر التواصل تحت — فاضيين في الأصل */
+            if (pageIdx === 0) {
+              if (coverNamePng) {
+                var cvh = h * 0.030 * 2.22;
+                var cvw = cvh * (coverNamePng.width / coverNamePng.height);
+                var cvMax = w * 0.31;
+                if (cvw > cvMax) { cvh = cvh * (cvMax / cvw); cvw = cvMax; }
+                page.drawImage(coverNamePng, {
+                  x: w * 0.5007 - cvw / 2, y: h * 0.7565 - cvh / 2, width: cvw, height: cvh
+                });
+              }
+              if (coverPhonePng) {
+                var phh = h * 0.016 * 2.22;
+                var phw = phh * (coverPhonePng.width / coverPhonePng.height);
+                var phMax = w * 0.23;
+                if (phw > phMax) { phh = phh * (phMax / phw); phw = phMax; }
+                page.drawImage(coverPhonePng, {
+                  x: w * 0.5007 - phw / 2, y: h * 0.3218 - phh / 2, width: phw, height: phh
+                });
+              }
+            }
             /* العلامة المائية: الاسم والصورة مع بعض لو الاتنين موجودين */
             var marks = [];
             if (wmTxtPng) marks.push({ png: wmTxtPng, scale: 1 });
