@@ -245,6 +245,27 @@ export default {
       return json({ ok: true, token: await tokenFor(env.ZAKER_PASS) }, 200, origin);
     }
 
+    /* صورة العلامة المائية: بتتحفظ في KV وقت طلب الـPDF، والـprint.html
+       بيجيبها من هنا. المفتاح عشوائي وبينتهي بعد ساعة. */
+    if (path === '/api/wmimg' && request.method === 'GET') {
+      const id = (url.searchParams.get('id') || '').replace(/[^a-zA-Z0-9]/g, '');
+      if (!id) return json({ ok: false, error: 'bad_id' }, 400, origin);
+      let v = null;
+      try {
+        v = await env.ZAKER_KV.get('wmimg:' + id);
+      } catch (e) {
+        v = null;
+      }
+      if (!v) return json({ ok: false, error: 'not_found' }, 404, origin);
+      const m = /^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=]+)$/.exec(v);
+      if (!m) return json({ ok: false, error: 'bad_image' }, 400, origin);
+      const bytes = Uint8Array.from(atob(m[2]), (c) => c.charCodeAt(0));
+      return new Response(bytes, {
+        status: 200,
+        headers: { ...corsHeaders(origin), 'Content-Type': m[1], 'Cache-Control': 'public, max-age=3600' },
+      });
+    }
+
     // باقي المسارات محتاجة توكن
     const auth = request.headers.get('Authorization') || '';
     const got = auth.replace(/^Bearer\s+/i, '').trim();
@@ -305,6 +326,18 @@ export default {
       set('rp', b.wmRepeat, 20);
       set('c', b.wmCols, 4);
       set('rw', b.wmRows, 4);
+      set('pos', b.wmPos, 10);
+      if (b.wmWithText === false) set('wt', '0', 2);
+      const wmImg = typeof b.wmImage === 'string' ? b.wmImage : '';
+      if (/^data:image\//.test(wmImg) && wmImg.length < 3000000 && env.ZAKER_KV) {
+        const imgId = [...crypto.getRandomValues(new Uint8Array(12))]
+          .map((x) => x.toString(16).padStart(2, '0'))
+          .join('');
+        try {
+          await env.ZAKER_KV.put('wmimg:' + imgId, wmImg, { expirationTtl: 3600 });
+          set('img', imgId, 40);
+        } catch (e) {}
+      }
       let br = null;
       try {
         br = await fetch(

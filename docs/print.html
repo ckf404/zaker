@@ -39,8 +39,8 @@
 </div>
 <div id="status">لحظة… بنجهّز الصفحات والخطوط.</div>
 <div id="stage"></div>
-<script src="assets/store.js?v=2026-12-08-17"></script>
-<script src="assets/pack.js?v=2026-12-08-17"></script>
+<script src="assets/store.js?v=2026-12-09-01"></script>
+<script src="assets/pack.js?v=2026-12-09-01"></script>
 <script>
 (function () {
   'use strict';
@@ -81,6 +81,13 @@
     var v = parseFloat(q.get(pair[1]) || '');
     if (!isNaN(v)) wm[pair[0]] = v;
   });
+  /* صورة العلامة المائية مش ممكن تتحط في الرابط، فالسيرفر بيحفظها في KV
+     وبيبعت مفتاحها هنا، والصفحة بتجيبها من الـAPI. */
+  var imgKey = (q.get('img') || '').replace(/[^a-zA-Z0-9]/g, '');
+  if (imgKey && window.ZakerStore && window.ZakerStore.apiBase) {
+    wm.image = window.ZakerStore.apiBase + '/api/wmimg?id=' + imgKey;
+  }
+  if (q.get('wt') === '0') wm.withText = false;
 
   window.Zaker.build(stage, packId, {
     teacher: teacher,

@@ -636,13 +636,31 @@
       .catch(function () { return null; });
   }
 
+  var permPromise = null;
+
+  /* طلب الإذن لازم يحصل جوه ضغطة المستخدم نفسها. لو استنينا لحد ما الملف
+     يخلص، المتصفح بيرفض الطلب من غير ما يظهر أي رسالة، والملفات تنزل في
+     التنزيلات بدل فولدر العميل. */
+  function primeDirPermission() {
+    if (!dirHandle || !dirHandle.requestPermission) return;
+    try {
+      permPromise = dirHandle.requestPermission({ mode: 'readwrite' })
+        .then(function (st) { return st === 'granted'; })
+        .catch(function () { return false; });
+    } catch (e) { permPromise = null; }
+  }
+
   function ensureDirPermission() {
     if (!dirHandle) return Promise.resolve(false);
     if (!dirHandle.queryPermission) return Promise.resolve(true);
-    return dirHandle.queryPermission({ mode: 'readwrite' }).then(function (st) {
-      if (st === 'granted') return true;
-      return dirHandle.requestPermission({ mode: 'readwrite' }).then(function (st2) { return st2 === 'granted'; });
-    }).catch(function () { return false; });
+    var first = permPromise || Promise.resolve(null);
+    return first
+      .then(function () { return dirHandle.queryPermission({ mode: 'readwrite' }); })
+      .then(function (st) {
+        if (st === 'granted') return true;
+        return dirHandle.requestPermission({ mode: 'readwrite' }).then(function (st2) { return st2 === 'granted'; });
+      })
+      .catch(function () { return false; });
   }
 
   function writeToFolder(files) {
@@ -723,15 +741,28 @@
 
   function deliver(files) {
     if (!files.length) return Promise.resolve('');
-    if (files.length === 1) {
-      saveBlob(files[0].blob, files[0].name);
-      return Promise.resolve('نزل ملف واحد');
-    }
-    return writeToFolder(files).then(function (ok) {
-      if (ok) return 'اتحفظوا في فولدر «' + folderName() + '» جوه «' + dirHandle.name + '»';
+    if (!dirHandle) {
+      if (files.length === 1) {
+        saveBlob(files[0].blob, files[0].name);
+        return Promise.resolve('نزل ملف واحد');
+      }
       return zipStore(files).then(function (zip) {
         saveBlob(zip, folderName() + ' - ملازم ذاكر.zip');
         return 'نزلوا في ملف مضغوط واحد باسم العميل';
+      });
+    }
+    /* الفولدر المختار بيلزم حتى لو الملف واحد — قبل كده كان الملف الواحد
+       بينزل في التنزيلات ويتجاهل الفولدر. */
+    return writeToFolder(files).then(function (ok) {
+      if (ok) return 'اتحفظوا في فولدر «' + folderName() + '» جوه «' + dirHandle.name + '»';
+      var back = 'مقدرتش أكتب في فولدر «' + dirHandle.name + '» — دوس «اختار فولدر التحميل» تاني';
+      if (files.length === 1) {
+        saveBlob(files[0].blob, files[0].name);
+        return back + ' · نزل ملف واحد في التنزيلات';
+      }
+      return zipStore(files).then(function (zip) {
+        saveBlob(zip, folderName() + ' - ملازم ذاكر.zip');
+        return back + ' · نزلوا في ملف مضغوط';
       });
     });
   }
@@ -756,11 +787,14 @@
         phone: opts.phone,
         wmAngle: opts.wmAngle,
         wmSize: opts.wmSize,
+        wmPos: opts.wmPos,
         wmOpacity: opts.wmOpacity,
         wmStyle: opts.wmStyle,
         wmRepeat: opts.wmRepeat,
         wmCols: opts.wmCols,
-        wmRows: opts.wmRows
+        wmRows: opts.wmRows,
+        wmWithText: opts.wmWithText !== false,
+        wmImage: opts.wmImage || ''
       }),
       signal: ctl ? ctl.signal : undefined
     }).then(function (r) {
@@ -781,6 +815,7 @@
 
   function generate(orders) {
     if (busy || !orders.length) return;
+    primeDirPermission();
     setBusy(true);
     var total = orders.length;
     var done = 0;
