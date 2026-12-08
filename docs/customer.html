@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f3d3e">
 <title>ملف العميل — ذاكر</title>
-<link rel="stylesheet" href="assets/dash.css?v=2026-12-08-4">
+<link rel="stylesheet" href="assets/dash.css?v=2026-12-08-6">
 </head>
 <body>
 <header class="top">
@@ -16,7 +16,23 @@
   <a href="customers.html">كل العملاء</a>
 </header>
 
-<div class="wrap">
+<div class="custbar" id="custBar" hidden>
+  <select id="custPick" aria-label="اختار العميل"></select>
+  <a href="customers.html">إدارة العملاء</a>
+</div>
+
+<div class="wrap hasSide">
+
+  <aside class="side" id="custSide" hidden>
+    <div class="sideHead">
+      <strong>العملاء <span id="sideCount" class="pill gray">0</span></strong>
+      <a href="customers.html">إدارة</a>
+    </div>
+    <input id="sideSearch" type="search" placeholder="دوّر بالاسم أو الرقم">
+    <div id="sideList" class="sideList"></div>
+  </aside>
+
+  <div class="maincol">
 
   <section id="missing" class="card" hidden>
     <h2>العميل مش موجود</h2>
@@ -189,15 +205,16 @@
     </section>
 
   </div>
+  </div>
 </div>
 
 <div id="toast" class="toast"></div>
 <script>window.ZAKER_API = 'https://zaker-api.zaker-fares.workers.dev'; window.ZAKER_SHOW_SYNC = true;</script>
-<script src="assets/store.js?v=2026-12-08-4"></script>
-<script src="assets/pack.js?v=2026-12-08-4"></script>
-<script src="assets/vendor/html2canvas.min.js?v=2026-12-08-4"></script>
-<script src="assets/vendor/jspdf.umd.min.js?v=2026-12-08-4"></script>
-<script src="assets/pdf.js?v=2026-12-08-4"></script>
-<script src="assets/customer.js?v=2026-12-08-4"></script>
+<script src="assets/store.js?v=2026-12-08-6"></script>
+<script src="assets/pack.js?v=2026-12-08-6"></script>
+<script src="assets/vendor/html2canvas.min.js?v=2026-12-08-6"></script>
+<script src="assets/vendor/jspdf.umd.min.js?v=2026-12-08-6"></script>
+<script src="assets/pdf.js?v=2026-12-08-6"></script>
+<script src="assets/customer.js?v=2026-12-08-6"></script>
 </body>
 </html>

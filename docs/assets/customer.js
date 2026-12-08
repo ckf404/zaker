@@ -32,8 +32,68 @@
     return p.subjectName + ' — ' + p.gradeName + ' — الترم ' + termName(p.term);
   }
 
+  /* ---------- قايمة العملاء (سايد بار + منسدلة على الموبايل) ---------- */
+  function custList() {
+    return (S.list ? S.list() : [])
+      .filter(function (c) { return c && c.id && !c.deleted; })
+      .sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  }
+
+  function renderSide() {
+    var all = custList();
+    var q = ($('sideSearch').value || '').trim();
+    var shown = q ? all.filter(function (c) {
+      return (String(c.name || '') + ' ' + String(c.phone || '')).indexOf(q) >= 0;
+    }) : all;
+    $('sideCount').textContent = all.length;
+    $('sideList').innerHTML = shown.length
+      ? shown.map(function (c) {
+          var n = (c.orders || []).length;
+          return '<button class="sideItem' + (c.id === cid ? ' on' : '') + '" type="button" data-go="' + esc(c.id) + '">' +
+            '<span class="nm">' + esc(c.name || 'بدون اسم') + '</span>' +
+            '<span class="mt">' + esc(c.phone || '') + (n ? ' · ' + n + ' طلب' : '') + '</span>' +
+            '</button>';
+        }).join('')
+      : '<p class="empty">مفيش عميل بالاسم ده.</p>';
+    [].forEach.call($('sideList').querySelectorAll('[data-go]'), function (b) {
+      b.addEventListener('click', function () { openCustomer(b.getAttribute('data-go')); });
+    });
+    $('custPick').innerHTML = all.map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(c.name || 'بدون اسم') +
+        (c.phone ? ' — ' + esc(c.phone) : '') + '</option>';
+    }).join('');
+    if (cid) $('custPick').value = cid;
+    $('custBar').hidden = !all.length;
+    $('custSide').hidden = !all.length;
+  }
+
+  function openCustomer(id) {
+    if (!id || id === cid) { renderSide(); return; }
+    var c = S.get(id);
+    if (!c) { toast('العميل مش موجود'); return; }
+    cid = id;
+    cust = c;
+    selected = {};
+    try { history.replaceState(null, '', 'customer.html?id=' + encodeURIComponent(id)); } catch (e) {}
+    $('missing').hidden = true;
+    $('page').hidden = false;
+    paintCustomer();
+    $('wmText').value = c.name || '';
+    renderOrders();
+    renderPicker();
+    paintWm();
+    renderSide();
+    window.scrollTo(0, 0);
+  }
+
+  $('custPick').addEventListener('change', function () { openCustomer($('custPick').value); });
+  $('sideSearch').addEventListener('input', renderSide);
+
+  renderSide();
+
   if (!cust) {
     $('missing').hidden = false;
+    $('sideList') && renderSide();
     return;
   }
   $('page').hidden = false;
@@ -622,6 +682,7 @@
   /* ---------- مزامنة + دخول ---------- */
   S.init().then(function (s) {
     cust = cid ? S.get(cid) : null;
+    renderSide();
     if (cust) {
       paintCustomer();
       renderOrders();
@@ -630,6 +691,7 @@
       S.showLogin(function () {
         S.init().then(function () {
           cust = cid ? S.get(cid) : null;
+          renderSide();
           if (cust) {
             paintCustomer();
             renderOrders();
