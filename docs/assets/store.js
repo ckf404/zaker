@@ -336,6 +336,7 @@
         packId: p.packId,
         chapter: p.chapter || '',
         chapterTitle: p.chapterTitle || '',
+        libraryId: p.libraryId || '',
         grade: p.grade || '',
         subject: p.subject || '',
         term: p.term || '',
