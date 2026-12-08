@@ -577,7 +577,7 @@
         return window.ZakerStamp.stampPdf(buf, {
           name: (cust && cust.name) || '',
           phone: (cust && cust.phone) || '',
-          wmText: ($('wmText').value || (cust && cust.name) || '').trim(),
+          wmText: ($('wmText').value || '').trim(),
           wmImage: wm.image,
           withText: wm.withText !== false,
           wmAngle: wm.angle,
