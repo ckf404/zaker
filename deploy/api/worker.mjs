@@ -275,6 +275,70 @@ export default {
       return json({ ok: true, rev: next.rev, updatedAt: next.updatedAt, customers: merged }, 200, origin);
     }
 
+
+    /* بناء PDF على السيرفر (Browser Rendering). لو مش متظبط أو فشل،
+       المتصفح بيكمّل على الجهاز — السيرفر مش أساسي. */
+    if (path === '/api/pdf' && request.method === 'POST') {
+      if (!env.CF_ACCOUNT_ID || !env.CF_API_TOKEN) {
+        return json({ ok: false, error: 'not_configured' }, 503, origin);
+      }
+      let body = null;
+      try {
+        body = await request.json();
+      } catch (e) {
+        return json({ ok: false, error: 'bad_json' }, 400, origin);
+      }
+      const b = body || {};
+      const packId = String(b.packId || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60);
+      if (!packId) return json({ ok: false, error: 'bad_pack' }, 400, origin);
+      const u = new URL('https://ckf404.github.io/zaker/print.html');
+      u.searchParams.set('pack', packId);
+      const set = (k, v, max) => { if (v != null && v !== '') u.searchParams.set(k, String(v).slice(0, max || 60)); };
+      set('chapter', b.chapter, 40);
+      set('w', b.teacher, 90);
+      set('p', b.phone, 30);
+      set('a', b.wmAngle, 10);
+      set('s', b.wmSize, 10);
+      set('o', b.wmOpacity, 10);
+      set('st', b.wmStyle, 20);
+      set('rp', b.wmRepeat, 20);
+      set('c', b.wmCols, 4);
+      set('rw', b.wmRows, 4);
+      let br = null;
+      try {
+        br = await fetch(
+          'https://api.cloudflare.com/client/v4/accounts/' + env.CF_ACCOUNT_ID + '/browser-rendering/pdf',
+          {
+            method: 'POST',
+            headers: {
+              Authorization: 'Bearer ' + env.CF_API_TOKEN,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              url: u.toString(),
+              printBackground: true,
+              preferCSSPageSize: true,
+              gotoOptions: { waitUntil: 'networkidle0', timeout: 45000 },
+            }),
+          }
+        );
+      } catch (e) {
+        return json({ ok: false, error: 'render_unreachable' }, 502, origin);
+      }
+      if (!br.ok) {
+        let detail = '';
+        try {
+          detail = (await br.text()).slice(0, 200);
+        } catch (e) {}
+        return json({ ok: false, error: 'render_failed', status: br.status, detail }, 502, origin);
+      }
+      const buf = await br.arrayBuffer();
+      return new Response(buf, {
+        status: 200,
+        headers: { ...corsHeaders(origin), 'Content-Type': 'application/pdf', 'Cache-Control': 'no-store' },
+      });
+    }
+
     return json({ ok: false, error: 'not_found' }, 404, origin);
   },
 };

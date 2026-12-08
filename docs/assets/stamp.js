@@ -54,8 +54,8 @@
       var PDFLib = window.PDFLib;
       return PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true }).then(function (doc) {
         var jobs = [];
-        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#0f3d3e' })) : Promise.resolve(null));
-        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#0f3d3e' })) : Promise.resolve(null));
+        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#1f4e8c' })) : Promise.resolve(null));
+        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#1f4e8c' })) : Promise.resolve(null));
         var wmImgSrc = o.wmImage || '';
         var wmTxtSrc = (o.wmText && (o.withText !== false || !wmImgSrc)) ? textPng(o.wmText, { size: 200, color: '#14213d' }) : '';
         jobs.push(wmImgSrc ? doc.embedPng(wmImgSrc) : Promise.resolve(null));
@@ -69,19 +69,33 @@
           doc.getPages().forEach(function (page) {
             var w = page.getWidth();
             var h = page.getHeight();
-            /* امسح الاسم القديم والرقم القديم من شريط الفوتر (بنسيب رقم الصفحة في النص) */
-            page.drawRectangle({ x: w * 0.52, y: h * 0.016, width: w * 0.45, height: h * 0.048, color: PDFLib.rgb(1, 1, 1) });
-            page.drawRectangle({ x: w * 0.02, y: h * 0.016, width: w * 0.33, height: h * 0.048, color: PDFLib.rgb(1, 1, 1) });
-            if (namePng) {
-              var nh = h * 0.024;
-              var nw = nh * (namePng.width / namePng.height);
-              page.drawImage(namePng, { x: w * 0.95 - nw, y: h * 0.027, width: nw, height: nh });
-            }
-            if (phonePng) {
-              var ph = h * 0.021;
-              var pw = ph * (phonePng.width / phonePng.height);
-              page.drawImage(phonePng, { x: w * 0.05, y: h * 0.029, width: pw, height: ph });
-            }
+            /* الفوتر فيه خانتين مرسومتين: شمال للرقم ويمين للاسم.
+               بنفضّي اللي جوّاهم من غير ما نلمس الإطار، وبعدين بنحط بيانات العميل
+               في نفس الخانة بنفس اللون والستايل — مش فوق النص القديم. */
+            var pills = [
+              { x0: 0.0384, x1: 0.2843, png: phonePng, cap: 0.0142 },
+              { x0: 0.5620, x1: 0.9594, png: namePng, cap: 0.0145, dy: 0.0004 }
+            ];
+            pills.forEach(function (pl) {
+              var px0 = w * pl.x0, px1 = w * pl.x1;
+              var py0 = h * 0.0186, py1 = h * 0.0606;
+              var insetX = ((py1 - py0) / 2) * 1.02;   /* نسيب أقواس الخانة المستديرة سليمة */
+              page.drawRectangle({
+                x: px0 + insetX, y: py0 + 2,
+                width: (px1 - px0) - insetX * 2, height: (py1 - py0) - 4,
+                color: PDFLib.rgb(1, 1, 1)
+              });
+              if (!pl.png) return;
+              var ih = h * pl.cap * 2.22;
+              var iw = ih * (pl.png.width / pl.png.height);
+              var maxW = (px1 - px0) - insetX * 2 - 12;
+              if (iw > maxW) { ih = ih * (maxW / iw); iw = maxW; }
+              page.drawImage(pl.png, {
+                x: (px0 + px1) / 2 - iw / 2,
+                y: h * (0.0396 + (pl.dy || 0)) - ih / 2,
+                width: iw, height: ih
+              });
+            });
             /* العلامة المائية: الاسم والصورة مع بعض لو الاتنين موجودين */
             var marks = [];
             if (wmTxtPng) marks.push({ png: wmTxtPng, scale: 1 });

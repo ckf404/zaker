@@ -569,6 +569,7 @@
     logout: logout,
     showLogin: showLogin,
     apiBase: API,
+    token: getToken,
     list: list,
     get: get,
     add: add,

@@ -736,6 +736,49 @@
     });
   }
 
+  /* السيرفر بيعمل الـPDF الأول؛ لو وقع أو الرصيد خلص بيكمّل على الجهاز في نفس اللحظة.
+     كل تجهيز بيجرّب السيرفر من جديد، فبيرجع له لوحده أول ما يرجع شغال. */
+  var srv = { fails: 0, down: false };
+
+  function tryServerPdf(o, opts, label) {
+    if (srv.down) return Promise.reject(new Error('server_off'));
+    if (!S.token || !S.token() || !S.apiBase) return Promise.reject(new Error('no_token'));
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 60000) : null;
+    paintProgress('بنجهّز ' + label + ' على السيرفر…');
+    return fetch(S.apiBase + '/api/pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token() },
+      body: JSON.stringify({
+        packId: o.packId,
+        chapter: o.chapter || '',
+        teacher: opts.teacher,
+        phone: opts.phone,
+        wmAngle: opts.wmAngle,
+        wmSize: opts.wmSize,
+        wmOpacity: opts.wmOpacity,
+        wmStyle: opts.wmStyle,
+        wmRepeat: opts.wmRepeat,
+        wmCols: opts.wmCols,
+        wmRows: opts.wmRows
+      }),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      if (!r.ok) throw new Error('server_' + r.status);
+      return r.blob();
+    }).then(function (b) {
+      if (!b || b.size < 2000) throw new Error('server_empty');
+      if (timer) clearTimeout(timer);
+      srv.fails = 0;
+      return b;
+    }).catch(function (e) {
+      if (timer) clearTimeout(timer);
+      srv.fails++;
+      if (srv.fails >= 2) srv.down = true;
+      throw e;
+    });
+  }
+
   function generate(orders) {
     if (busy || !orders.length) return;
     setBusy(true);
@@ -744,6 +787,8 @@
     var failed = [];
     var made = [];
     job = { startedAt: Date.now(), totalFiles: total, doneFiles: 0, curPages: 0, curPage: 0 };
+    srv.down = false;
+    srv.fails = 0;
     $('progBar').style.width = '0%';
     $('progPct').textContent = '0%';
     $('status').textContent = 'ببدأ…';
@@ -811,9 +856,17 @@
         wmRows: wm.rows,
         chapter: o.chapter || ''
       };
-      window.ZakerPDF.build(o.packId, opts, function (i, n) {
-        progress(done, total, 'بجهّز ' + label + '…', i, n);
-      })
+      tryServerPdf(o, opts, label)
+        .then(function (blob) {
+          return { blob: blob, viaServer: true };
+        })
+        .catch(function () {
+          return window.ZakerPDF.build(o.packId, opts, function (i, n) {
+            progress(done, total, 'بجهّز ' + label + '…', i, n);
+          }).then(function (res) {
+            return { blob: res.blob, viaServer: false };
+          });
+        })
         .then(function (res) {
           var fname = window.ZakerPDF.fileName({
             teacher: cust.name,
