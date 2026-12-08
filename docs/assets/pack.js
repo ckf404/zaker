@@ -162,8 +162,16 @@
     if (imgSrc) layers.push({ src: imgSrc, logo: !!textSrc });
     if (textSrc) layers.push({ src: textSrc, logo: false });
 
+    /* ستايل الحزمة بيحط على .wm دوران ثابت و opacity .055 و flex-wrap،
+       وده كان بيلغي اختيار المستخدم: المكان مبيتحركش، والشفافية بتتضرب في نفسها
+       فالعلامة تطلع باهتة أوي. بنصفّر كل ده هنا عشان الاختيارات تشتغل زي ما هي. */
     el.style.transform = 'none';
     el.style.display = 'flex';
+    el.style.flexDirection = 'row';
+    el.style.flexWrap = 'nowrap';
+    el.style.alignContent = 'normal';
+    el.style.gap = '0';
+    el.style.opacity = '1';
     el.style.alignItems = pair[0];
     el.style.justifyContent = pair[1];
     el.innerHTML = '';

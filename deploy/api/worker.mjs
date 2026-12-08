@@ -314,6 +314,8 @@ export default {
       if (!packId) return json({ ok: false, error: 'bad_pack' }, 400, origin);
       const u = new URL('https://ckf404.github.io/zaker/print.html');
       u.searchParams.set('pack', packId);
+      /* كسر كاش: متصفح Browser Rendering بيكاش صفحة الطباعة، فلازم رابط جديد كل مرة */
+      u.searchParams.set('z', String(Date.now()));
       const set = (k, v, max) => { if (v != null && v !== '') u.searchParams.set(k, String(v).slice(0, max || 60)); };
       set('chapter', b.chapter, 40);
       set('t', b.teacher, 90);
