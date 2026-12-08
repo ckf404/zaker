@@ -211,3 +211,20 @@ table.cmp td.h { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; 
   font-size: 56pt; color: #14213d; opacity: .055; white-space: nowrap; letter-spacing: 1px;
 }
 .wm img.wmi { display: block; max-width: 82%; max-height: 58%; opacity: .085; filter: grayscale(1) contrast(.9); }
+
+/* ===== الغلاف: اسم الملزمة واسم المدرس كبار في الزوايا تحت ===== */
+.cover-names {
+  position: absolute; left: 8mm; right: 8mm; bottom: 8mm;
+  display: flex; justify-content: space-between; align-items: flex-end;
+}
+.cover-names .cn-book {
+  background: #14213d; color: #fff; font-family: "Noto Kufi Arabic", sans-serif;
+  font-weight: 900; font-size: 26pt; line-height: 1.1;
+  padding: 3.6mm 9mm 3.2mm; border-radius: 3.5mm; box-shadow: 0 1mm 3mm rgba(20,33,61,.18);
+}
+.cover-names .cn-teacher {
+  background: #fff; color: #14213d; font-family: "Noto Kufi Arabic", sans-serif;
+  font-weight: 800; font-size: 17pt; line-height: 1.15;
+  padding: 3.4mm 8mm; border-radius: 3.5mm; border: 0.7mm solid #1f6f8b;
+  box-shadow: 0 1mm 3mm rgba(20,33,61,.10);
+}

@@ -50,24 +50,22 @@ for (const rel of pack.files) {
     .replace(/(واتساب\s*:)\s*[.…·]{2,}/g, '$1 {{PHONE}}');
   if (html !== beforeCover) total.cover = (total.cover || 0) + 1;
 
-  // بلوك «إعداد / واتساب» بيتشال من الغلاف، وبيتحوّل لعَلامة فيها اسم الملزمة واسم المدرس
+  // الغلاف: بلوك «إعداد / واتساب» بيتشال خالص، واسم الملزمة واسم المدرس بيكبروا في الزوايا تحت
   if (rel === pack.files[0]) {
-    const plate =
-      '<div style="margin-top:20mm;text-align:center">' +
-      '<div class="nameplate">' +
-      `<div class="np-book">${pack.brandName || 'ذاكر'}</div>` +
-      '<div class="np-teacher">أ/ {{TEACHER}}</div>' +
-      '</div></div>';
     const block = /<div style="[^"]*text-align:center">\s*<div class="small"[^>]*>إعداد<\/div>[\s\S]*?<\/div>\s*<\/div>/;
     if (block.test(html)) {
-      html = html.replace(block, plate);
+      html = html.replace(block, '');
       total.plate = (total.plate || 0) + 1;
-    } else if (!html.includes('class="nameplate"')) {
-      const at = html.indexOf('<div class="foot">');
-      if (at > 0) {
-        html = html.slice(0, at) + plate + '\n  ' + html.slice(at);
-        total.plate = (total.plate || 0) + 1;
-      }
+    }
+    const footRe = /<div class="foot"><div class="f-name">[\s\S]*?<div class="f-phone">[^<]*<\/div><\/div>/;
+    const names =
+      '<div class="cover-names">' +
+      `<div class="cn-book">${pack.brandName || 'ذاكر'}</div>` +
+      '<div class="cn-teacher">أ/ {{TEACHER}}</div>' +
+      '</div>';
+    if (footRe.test(html) && !html.includes('cover-names')) {
+      html = html.replace(footRe, names);
+      total.plate = (total.plate || 0) + 1;
     }
   }
 
@@ -90,5 +88,5 @@ for (const rel of pack.files) {
 }
 
 console.log(`restyled pack ${packId}`);
-console.log(`  footers: ${total.foot} | top bars: ${total.meta} | source stamps: ${total.stamp} | files cleaned: ${total.ministry} | cover: ${total.cover} | nameplate: ${total.plate}`);
+console.log(`  footers: ${total.foot} | top bars: ${total.meta} | source stamps: ${total.stamp} | files cleaned: ${total.ministry} | cover: ${total.cover} | cover-names: ${total.plate}`);
 console.log(`  brand line: ${brandLine}`);
