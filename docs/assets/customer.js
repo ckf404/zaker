@@ -337,6 +337,7 @@
     window.Zaker.paintWatermark($('wmLayer'), {
       text: ($('wmText').value || (cust && cust.name) || '').trim(),
       img: wm.image,
+      withText: wm.withText !== false,
       angle: wm.angle,
       size: wm.size,
       pos: wm.pos,
@@ -368,6 +369,7 @@
     $('wmRows').value = wm.rows;
     $('wmRepeatBox').hidden = wm.repeat !== 'grid';
     $('wmAscii').checked = !!wm.ascii;
+    if ($('wmWithText')) $('wmWithText').checked = wm.withText !== false;
     paintPreview();
     if (wm.image) {
       $('wmPreview').hidden = false;
@@ -393,6 +395,13 @@
   });
 
   $('wmText').addEventListener('input', paintPreview);
+
+  if ($('wmWithText')) {
+    $('wmWithText').addEventListener('change', function () {
+      wm = S.setWm({ withText: !!this.checked });
+      paintWm();
+    });
+  }
 
   $('wmStyleGrid').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-style]');
@@ -585,6 +594,7 @@
         phone: cust.phone,
         watermark: ($('wmText').value || cust.name || '').trim(),
         wmImage: wm.image,
+        wmWithText: wm.withText !== false,
         wmAngle: wm.angle,
         wmSize: wm.size,
         wmPos: wm.pos,

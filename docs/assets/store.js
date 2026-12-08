@@ -409,7 +409,7 @@
 
   /* ---------- العلامة المائية ---------- */
   function getWm() {
-    var def = { angle: -18, size: 90, pos: 'center', image: '', ascii: false, opacity: 7, style: 'solid', repeat: 'once', cols: 3, rows: 4 };
+    var def = { angle: -18, size: 90, pos: 'center', image: '', withText: true, ascii: false, opacity: 7, style: 'solid', repeat: 'once', cols: 3, rows: 4 };
     try {
       var raw = localStorage.getItem(WM_KEY);
       if (!raw) return def;
@@ -419,6 +419,7 @@
         size: typeof o.size === 'number' ? o.size : def.size,
         pos: o.pos || def.pos,
         image: o.image || '',
+        withText: o.withText === false ? false : true,
         ascii: !!o.ascii,
         opacity: typeof o.opacity === 'number' ? o.opacity : def.opacity,
         style: o.style || def.style,
@@ -438,6 +439,7 @@
       size: typeof patch.size === 'number' ? patch.size : cur.size,
       pos: patch.pos || cur.pos,
       image: typeof patch.image === 'string' ? patch.image : cur.image,
+      withText: typeof patch.withText === 'boolean' ? patch.withText : cur.withText,
       ascii: typeof patch.ascii === 'boolean' ? patch.ascii : cur.ascii,
       opacity: typeof patch.opacity === 'number' ? patch.opacity : cur.opacity,
       style: patch.style || cur.style,

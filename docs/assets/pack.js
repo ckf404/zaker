@@ -154,30 +154,48 @@
     var tiled = o.repeat === 'grid';
     var cols = Math.max(1, Math.min(6, Math.round(o.cols || DEFAULT_WM.cols)));
     var rows = Math.max(1, Math.min(8, Math.round(o.rows || DEFAULT_WM.rows)));
-    var src = o.img || (o.text ? wmTextImage(o.text, style) : '');
+    /* الصورة والاسم مع بعض: مفيش واحدة بتلغي التانية.
+       o.withText === false معناها الصورة لوحدها. */
+    var imgSrc = o.img || '';
+    var textSrc = (o.text && (o.withText !== false || !imgSrc)) ? wmTextImage(o.text, style) : '';
+    var layers = [];
+    if (imgSrc) layers.push({ src: imgSrc, logo: !!textSrc });
+    if (textSrc) layers.push({ src: textSrc, logo: false });
 
     el.style.transform = 'none';
     el.style.display = 'flex';
     el.style.alignItems = pair[0];
     el.style.justifyContent = pair[1];
     el.innerHTML = '';
-    if (!src) return;
+    if (!layers.length) return;
 
-    function tile() {
-      var im = document.createElement('img');
-      im.className = 'wmi';
-      im.alt = '';
-      im.src = src;
-      im.style.opacity = String(alpha);
-      im.style.transform = 'rotate(' + angle + 'deg)';
-      im.style.maxHeight = 'none';
-      return im;
+    function tile(maxW, maxH) {
+      var wrap = document.createElement('div');
+      wrap.className = 'wmblock';
+      wrap.style.display = 'flex';
+      wrap.style.flexDirection = 'column';
+      wrap.style.alignItems = 'center';
+      wrap.style.justifyContent = 'center';
+      wrap.style.gap = '0.35em';
+      wrap.style.transform = 'rotate(' + angle + 'deg)';
+      if (maxW) wrap.style.maxWidth = maxW;
+      if (maxH) wrap.style.maxHeight = maxH;
+      layers.forEach(function (L) {
+        var im = document.createElement('img');
+        im.className = 'wmi' + (L.logo ? ' wmlogo' : '');
+        im.alt = '';
+        im.src = L.src;
+        im.style.display = 'block';
+        im.style.opacity = String(alpha);
+        im.style.height = 'auto';
+        im.style.width = L.logo ? '40%' : '100%';
+        wrap.appendChild(im);
+      });
+      return wrap;
     }
 
     if (!tiled) {
-      var one = tile();
-      one.style.maxWidth = size + '%';
-      el.appendChild(one);
+      el.appendChild(tile(size + '%', null));
       return;
     }
     var g = document.createElement('div');
@@ -185,10 +203,7 @@
     g.style.cssText = 'position:absolute;inset:2%;display:grid;gap:1%;align-items:center;justify-items:center;' +
       'grid-template-columns:repeat(' + cols + ',1fr);grid-template-rows:repeat(' + rows + ',1fr);';
     for (var i = 0; i < cols * rows; i++) {
-      var t = tile();
-      t.style.maxWidth = '100%';
-      t.style.maxHeight = '100%';
-      g.appendChild(t);
+      g.appendChild(tile('100%', '100%'));
     }
     el.appendChild(g);
   }
@@ -197,6 +212,7 @@
     var o = {
       text: opts.watermark || '',
       img: opts.wmImage || '',
+      withText: opts.wmWithText !== false,
       angle: typeof opts.wmAngle === 'number' ? opts.wmAngle : DEFAULT_WM.angle,
       size: typeof opts.wmSize === 'number' ? opts.wmSize : DEFAULT_WM.size,
       pos: POS[opts.wmPos] ? opts.wmPos : DEFAULT_WM.pos,

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f3d3e">
 <title>ملف العميل — ذاكر</title>
-<link rel="stylesheet" href="assets/dash.css?v=2026-12-08-8">
+<link rel="stylesheet" href="assets/dash.css?v=2026-12-08-9">
 </head>
 <body>
 <header class="top">
@@ -189,13 +189,18 @@
         <span class="meta">لو المتصفح عندك بيحفظ الملفات باسم download بدل الاسم العربي، فعّل ده: الاسم يبقى zaker + كود الملزمة + تليفون العميل.</span></span>
       </label>
 
-      <div style="margin:16px 0 6px;font-size:13px;font-weight:700">أو صورة علامة مائية</div>
+      <div style="margin:16px 0 6px;font-size:13px;font-weight:700">صورة علامة مائية (اختياري)</div>
       <input id="wmImg" type="file" accept="image/*">
       <div id="wmPreview" class="wm-preview" hidden style="margin-top:10px">
         <img id="wmPreviewImg" alt="العلامة المائية">
         <div><button id="wmClear" class="btn small ghost" type="button">شيل الصورة</button></div>
       </div>
-      <p class="hint">لو فيه صورة، بتحل مكان النص وبتاخد نفس الميل والحجم والمكان.</p>
+      <label class="pick" style="margin-top:12px">
+        <input id="wmWithText" type="checkbox">
+        <span class="info"><span class="nm">اعرض الاسم مع الصورة</span>
+        <span class="meta">مفعّل: الصورة والاسم بيطلعوا مع بعض (الصورة فوق والاسم تحتها). مقفول: الصورة لوحدها.</span></span>
+      </label>
+      <p class="hint">الصورة والاسم بياخدوا نفس الميل والحجم والمكان ونفس التكرار.</p>
     </section>
 
   </div>
@@ -204,11 +209,11 @@
 
 <div id="toast" class="toast"></div>
 <script>window.ZAKER_API = 'https://zaker-api.zaker-fares.workers.dev'; window.ZAKER_SHOW_SYNC = true;</script>
-<script src="assets/store.js?v=2026-12-08-8"></script>
-<script src="assets/pack.js?v=2026-12-08-8"></script>
-<script src="assets/vendor/html2canvas.min.js?v=2026-12-08-8"></script>
-<script src="assets/vendor/jspdf.umd.min.js?v=2026-12-08-8"></script>
-<script src="assets/pdf.js?v=2026-12-08-8"></script>
-<script src="assets/customer.js?v=2026-12-08-8"></script>
+<script src="assets/store.js?v=2026-12-08-9"></script>
+<script src="assets/pack.js?v=2026-12-08-9"></script>
+<script src="assets/vendor/html2canvas.min.js?v=2026-12-08-9"></script>
+<script src="assets/vendor/jspdf.umd.min.js?v=2026-12-08-9"></script>
+<script src="assets/pdf.js?v=2026-12-08-9"></script>
+<script src="assets/customer.js?v=2026-12-08-9"></script>
 </body>
 </html>
