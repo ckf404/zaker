@@ -49,9 +49,14 @@
       .replace(/[\\/:*?"<>|]+/g, '-')
       .replace(/[\u0000-\u001f\u007f]+/g, ' ')
       .replace(/\s+/g, ' ')
-      .trim()
-      .slice(0, 80)
-      .replace(/[. ]+$/, '');
+      .trim();
+    /* لو الاسم طويل بنقطع عند آخر كلمة بدل ما نقطع نص كلمة */
+    if (s.length > 80) {
+      var cut = s.slice(0, 80);
+      var sp = cut.lastIndexOf(' ');
+      s = (sp > 40 ? cut.slice(0, sp) : cut).replace(/[. \-]+$/, '');
+    }
+    s = s.replace(/[. ]+$/, '');
     if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(s)) s = 'ملزمة ' + s;
     return s || 'ملزمة';
   }
