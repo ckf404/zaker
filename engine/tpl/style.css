@@ -153,6 +153,25 @@ table.cmp td.h { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; 
 }
 .step .tx { flex: 1; font-size: 9.4pt; line-height: 1.7; color: #23303d; }
 
+/* ===== صفحة مضغوطة: بتتحدد بكلاس tight على .page عشان محتواها يطلع جوه الإطار ===== */
+.page.tight table.cmp th, .page.tight table.cmp td { padding: 1.7mm 2.8mm; }
+.page.tight .sec-h { margin: 3.4mm 0 2.2mm; }
+.page.tight .note .gb { padding: 2.2mm 4mm; }
+.page.tight .tipbar { margin-top: 2.4mm; }
+
+/* ===== صفحة مضغوطة أكتر: لما tight مش كفاية ===== */
+.page.tighter .frame { padding-top: 6.5mm; }
+.page.tighter table { font-size: 9.1pt; }
+.page.tighter table th, .page.tighter table td { padding: 1.3mm 2.6mm; }
+.page.tighter .sec-h { margin: 2.8mm 0 1.8mm; font-size: 10.6pt; }
+.page.tighter ul.b { font-size: 9.2pt; line-height: 1.62; }
+.page.tighter ul.b li { margin-bottom: .7mm; }
+.page.tighter .note .gh { padding: 1.6mm 4mm; font-size: 9pt; }
+.page.tighter .note .gb { padding: 1.8mm 3.6mm; font-size: 9pt; line-height: 1.6; }
+.page.tighter .tipbar { margin-top: 2mm; padding: 2mm 3mm; font-size: 8.8pt; line-height: 1.6; }
+.page.tighter .bar { margin: 3mm 0 2mm; padding: 2.4mm 7mm; }
+.page.tighter .src { margin-bottom: 2mm; }
+
 /* ===== الخطوط المرفقة (مش موجودة في نسخة القوالب، لازم تتحمل مع الصفحة) ===== */
 @font-face { font-family: "Noto Sans Arabic"; src: url("fonts/NotoSansArabic-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
 @font-face { font-family: "Noto Sans Arabic"; src: url("fonts/NotoSansArabic-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
