@@ -41,7 +41,7 @@
 CF_TOKEN=... ZAKER_PASS=... ./deploy/api/deploy.sh
 ```
 السكربت بيعمل: KV namespace باسم `ZAKER_KV` → رفع `worker.mjs` → ضبط السر → تفعيل
-`zaker-api.farsmstfyfars056.workers.dev` → فحص `/api/health`.
+`zaker-api.zaker-fares.workers.dev` → فحص `/api/health`.
 
 ## تغيير الباسورد بعدين
 ```bash

@@ -10,7 +10,7 @@ set -euo pipefail
 
 ACCT="${CF_ACCOUNT:-a06181452f688b474a3c1f5acecfcca0}"
 NAME="${CF_WORKER:-zaker-api}"
-SUBDOMAIN="${CF_SUBDOMAIN:-farsmstfyfars056}"
+SUBDOMAIN="${CF_SUBDOMAIN:-zaker-fares}"
 DIR="$(cd "$(dirname "$0")" && pwd)"
 API="https://api.cloudflare.com/client/v4/accounts/$ACCT"
 
