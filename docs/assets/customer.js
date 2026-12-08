@@ -907,7 +907,13 @@
           paintProgress('بنزّل ' + label + '… ' + Math.round(f * 100) + '%');
         })
           .then(function (blob) {
-            var nm = book.grade + ' - ج' + book.part + ' ' + book.kind;
+            var nm = window.ZakerPDF.fileName({
+              teacher: cust.name,
+              subject: book.subject,
+              grade: book.grade,
+              term: '',
+              chapter: 'ج' + book.part + ' ' + book.kind
+            });
             paintProgress('بختم بيانات العميل على ' + label + '…');
             return stampBlob(blob).then(function (out) {
               made.push({ name: nm + '.pdf', blob: out });

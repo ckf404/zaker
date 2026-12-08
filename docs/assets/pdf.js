@@ -42,12 +42,18 @@
     return jsPDFCtor;
   }
 
+  /* اسم ملف يعدّي على ويندوز: ممنوع \ / : * ? " < > | والتحكم،
+     وممنوع ينتهي بنقطة أو مسافة، وممنوع أسماء زي CON و LPT1. */
   function sanitize(name) {
-    return String(name || '')
+    var s = String(name || '')
       .replace(/[\\/:*?"<>|]+/g, '-')
+      .replace(/[\u0000-\u001f\u007f]+/g, ' ')
       .replace(/\s+/g, ' ')
       .trim()
-      .slice(0, 80) || 'ملزمة';
+      .slice(0, 80)
+      .replace(/[. ]+$/, '');
+    if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(s)) s = 'ملزمة ' + s;
+    return s || 'ملزمة';
   }
 
   /* opts: teacher, phone, watermark, wmImage, wmAngle, wmSize, wmPos, scale, quality */
