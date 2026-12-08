@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ذاكر — الملازم الجاهزة</title>
+<link rel="stylesheet" href="assets/dash.css">
+<style>
+  .lib-grade{margin:18px 0 8px;font-size:15px;font-weight:800;color:#14213d}
+  .lib-card{display:flex;align-items:center;gap:12px;justify-content:space-between;
+    border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
+  .lib-card .nm{font-weight:700;font-size:14px}
+  .lib-card .meta{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .lib-card a.btn{flex:none}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">ذاكر</div>
+    <p class="tag">الملازم الجاهزة</p>
+  </div>
+  <a href="customers.html">العملاء</a>
+</header>
+
+<div class="wrap">
+  <section class="card">
+    <h2>ملازم اللغة العربية الجاهزة</h2>
+    <p class="sub">كل ملزمة بتنزل على طول من هنا (ملف PDF كامل)، ومش محتاجة تجهيز. تقدر كمان تختارها لعميل من صفحته فتنزل مع باقي ملفاته.</p>
+    <div id="list"></div>
+    <p id="msg" class="empty">بتجيب القائمة…</p>
+  </section>
+</div>
+
+<script>
+(function () {
+  var GRADES = {
+    p4: 'الصف الرابع الابتدائي',
+    p5: 'الصف الخامس الابتدائي',
+    p6: 'الصف السادس الابتدائي',
+    s1: 'الصف الأول الإعدادي',
+    s2: 'الصف الثاني الإعدادي',
+    s3: 'الصف الثالث الإعدادي'
+  };
+  var ORDER = ['p4', 'p5', 'p6', 's1', 's2', 's3'];
+  var list = document.getElementById('list');
+  var msg = document.getElementById('msg');
+
+  fetch('library/index.json', { cache: 'no-cache' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var items = (d && d.booklets) || [];
+      if (!items.length) { msg.textContent = 'مفيش ملازم متاحة.'; return; }
+      msg.hidden = true;
+      ORDER.forEach(function (g) {
+        var group = items.filter(function (b) { return b.gradeKey === g; });
+        if (!group.length) return;
+        var h = document.createElement('div');
+        h.className = 'lib-grade';
+        h.textContent = GRADES[g] || g;
+        list.appendChild(h);
+        group.sort(function (a, b) { return a.part - b.part; }).forEach(function (b) {
+          var card = document.createElement('div');
+          card.className = 'lib-card';
+          var info = document.createElement('div');
+          var nm = document.createElement('div');
+          nm.className = 'nm';
+          nm.textContent = 'الجزء ' + b.part + ' — ' + b.kind;
+          var meta = document.createElement('span');
+          meta.className = 'meta';
+          meta.textContent = b.pages + ' صفحة · ' + (b.bytes / 1048576).toFixed(1) + ' ميجا';
+          info.appendChild(nm);
+          info.appendChild(meta);
+          var a = document.createElement('a');
+          a.className = 'btn teal';
+          a.href = b.file;
+          a.setAttribute('download', '');
+          a.textContent = 'نزّل';
+          card.appendChild(info);
+          card.appendChild(a);
+          list.appendChild(card);
+        });
+      });
+    })
+    .catch(function () { msg.textContent = 'مش قادر أجيب قائمة الملازم.'; });
+})();
+</script>
+</body>
+</html>

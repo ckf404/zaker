@@ -293,6 +293,90 @@
     toast('اتشالت الصورة');
   });
 
+  /* ---------- ملازم جاهزة (PDF من مكتبة المدرس) ---------- */
+  var LIB = [];
+
+  function libName(b) { return b.grade + ' — ج' + b.part + ' ' + b.kind; }
+
+  function libSel() {
+    var c = cust && S.get(cust.id);
+    return ((c && c.library) || []).slice();
+  }
+
+  function libSum() {
+    var ids = libSel();
+    var items = LIB.filter(function (b) { return ids.indexOf(b.id) >= 0; });
+    var mb = items.reduce(function (a, b) { return a + b.bytes; }, 0) / 1048576;
+    if ($('libCount')) $('libCount').textContent = items.length;
+    if ($('libDl')) $('libDl').disabled = !items.length;
+    return { items: items, mb: mb };
+  }
+
+  function renderLib() {
+    var box = $('libList');
+    if (!box || !cust) return;
+    var ids = libSel();
+    box.innerHTML = '';
+    LIB.forEach(function (b) {
+      var row = document.createElement('label');
+      row.className = 'pick';
+      var cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = ids.indexOf(b.id) >= 0;
+      cb.addEventListener('change', function () {
+        var cur = libSel();
+        var i = cur.indexOf(b.id);
+        if (this.checked && i < 0) cur.push(b.id);
+        if (!this.checked && i >= 0) cur.splice(i, 1);
+        S.setLibrary(cust.id, cur);
+        libSum();
+      });
+      var info = document.createElement('span');
+      info.className = 'info';
+      var nm = document.createElement('span');
+      nm.className = 'nm';
+      nm.textContent = libName(b);
+      var meta = document.createElement('span');
+      meta.className = 'meta';
+      meta.textContent = b.pages + ' صفحة · ' + (b.bytes / 1048576).toFixed(1) + ' ميجا';
+      info.appendChild(nm);
+      info.appendChild(meta);
+      row.appendChild(cb);
+      row.appendChild(info);
+      box.appendChild(row);
+    });
+    libSum();
+  }
+
+  function downloadLib(done) {
+    var items = libSum().items.slice();
+    if (!items.length) { toast('مفيش ملازم مختارة'); if (done) done(0); return; }
+    var n = 0;
+    function one() {
+      if (!items.length) { toast('نزلت ' + n + ' ملزمة'); if (done) done(n); return; }
+      var b = items.shift();
+      fetch(b.file)
+        .then(function (r) { return r.blob(); })
+        .then(function (blob) {
+          window.ZakerPDF.download(blob, b.grade + ' - ج' + b.part + ' ' + b.kind);
+          n++;
+        })
+        .catch(function () {})
+        .then(function () { return new Promise(function (r) { setTimeout(r, 700); }); })
+        .then(one);
+    }
+    one();
+  }
+
+  fetch('library/index.json', { cache: 'no-cache' })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { LIB = (d && d.booklets) || []; renderLib(); })
+    .catch(function () {
+      if ($('libEmpty')) { $('libEmpty').hidden = false; $('libEmpty').textContent = 'مش قادر أجيب قائمة الملازم.'; }
+    });
+
+  if ($('libDl')) $('libDl').addEventListener('click', function () { downloadLib(); });
+
   /* ---------- تجهيز الملازم ---------- */
   var busy = false;
 
@@ -369,6 +453,7 @@
         if (failed.length) msg += ' فشل: ' + failed.join('، ');
         $('status').textContent = msg;
         toast('الملفات جاهزة');
+        if (libSum().items.length) downloadLib();
         setBusy(false);
         renderOrders();
         return;

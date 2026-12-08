@@ -1,0 +1,180 @@
+{
+ "booklets": [
+  {
+   "id": "08",
+   "subject": "اللغة العربية",
+   "grade": "الرابع الابتدائي",
+   "gradeKey": "p4",
+   "part": 1,
+   "kind": "الملخصات والخرائط",
+   "file": "library/lib-08.pdf",
+   "bytes": 4435736,
+   "pages": 80
+  },
+  {
+   "id": "07",
+   "subject": "اللغة العربية",
+   "grade": "الرابع الابتدائي",
+   "gradeKey": "p4",
+   "part": 2,
+   "kind": "تمارين على المقرر",
+   "file": "library/lib-07.pdf",
+   "bytes": 4612391,
+   "pages": 95
+  },
+  {
+   "id": "10",
+   "subject": "اللغة العربية",
+   "grade": "الرابع الابتدائي",
+   "gradeKey": "p4",
+   "part": 3,
+   "kind": "٣٠ اختباراً شاملاً",
+   "file": "library/lib-10.pdf",
+   "bytes": 5599219,
+   "pages": 119
+  },
+  {
+   "id": "06",
+   "subject": "اللغة العربية",
+   "grade": "الخامس الابتدائي",
+   "gradeKey": "p5",
+   "part": 1,
+   "kind": "الملخصات والخرائط",
+   "file": "library/lib-06.pdf",
+   "bytes": 4972034,
+   "pages": 89
+  },
+  {
+   "id": "03",
+   "subject": "اللغة العربية",
+   "grade": "الخامس الابتدائي",
+   "gradeKey": "p5",
+   "part": 2,
+   "kind": "تمارين على المقرر",
+   "file": "library/lib-03.pdf",
+   "bytes": 4222572,
+   "pages": 85
+  },
+  {
+   "id": "11",
+   "subject": "اللغة العربية",
+   "grade": "الخامس الابتدائي",
+   "gradeKey": "p5",
+   "part": 3,
+   "kind": "٣٠ اختباراً شاملاً",
+   "file": "library/lib-11.pdf",
+   "bytes": 5606315,
+   "pages": 122
+  },
+  {
+   "id": "01",
+   "subject": "اللغة العربية",
+   "grade": "السادس الابتدائي",
+   "gradeKey": "p6",
+   "part": 1,
+   "kind": "الملخصات والخرائط",
+   "file": "library/lib-01.pdf",
+   "bytes": 5068095,
+   "pages": 92
+  },
+  {
+   "id": "05",
+   "subject": "اللغة العربية",
+   "grade": "السادس الابتدائي",
+   "gradeKey": "p6",
+   "part": 2,
+   "kind": "تمارين على المقرر",
+   "file": "library/lib-05.pdf",
+   "bytes": 4276755,
+   "pages": 87
+  },
+  {
+   "id": "16",
+   "subject": "اللغة العربية",
+   "grade": "السادس الابتدائي",
+   "gradeKey": "p6",
+   "part": 3,
+   "kind": "٣٠ اختباراً شاملاً",
+   "file": "library/lib-16.pdf",
+   "bytes": 5701178,
+   "pages": 120
+  },
+  {
+   "id": "09",
+   "subject": "اللغة العربية",
+   "grade": "الأول الإعدادي",
+   "gradeKey": "s1",
+   "part": 1,
+   "kind": "الملخصات والخرائط",
+   "file": "library/lib-09.pdf",
+   "bytes": 4726022,
+   "pages": 90
+  },
+  {
+   "id": "02",
+   "subject": "اللغة العربية",
+   "grade": "الأول الإعدادي",
+   "gradeKey": "s1",
+   "part": 2,
+   "kind": "تمارين على المقرر",
+   "file": "library/lib-02.pdf",
+   "bytes": 4305471,
+   "pages": 85
+  },
+  {
+   "id": "13",
+   "subject": "اللغة العربية",
+   "grade": "الأول الإعدادي",
+   "gradeKey": "s1",
+   "part": 3,
+   "kind": "٣٠ اختباراً شاملاً",
+   "file": "library/lib-13.pdf",
+   "bytes": 6593048,
+   "pages": 124
+  },
+  {
+   "id": "15",
+   "subject": "اللغة العربية",
+   "grade": "الثاني الإعدادي",
+   "gradeKey": "s2",
+   "part": 3,
+   "kind": "٣٠ اختباراً شاملاً",
+   "file": "library/lib-15.pdf",
+   "bytes": 6550072,
+   "pages": 120
+  },
+  {
+   "id": "12",
+   "subject": "اللغة العربية",
+   "grade": "الثالث الإعدادي",
+   "gradeKey": "s3",
+   "part": 1,
+   "kind": "الملخصات والخرائط",
+   "file": "library/lib-12.pdf",
+   "bytes": 5485536,
+   "pages": 102
+  },
+  {
+   "id": "04",
+   "subject": "اللغة العربية",
+   "grade": "الثالث الإعدادي",
+   "gradeKey": "s3",
+   "part": 2,
+   "kind": "تمارين على المقرر",
+   "file": "library/lib-04.pdf",
+   "bytes": 4299326,
+   "pages": 82
+  },
+  {
+   "id": "14",
+   "subject": "اللغة العربية",
+   "grade": "الثالث الإعدادي",
+   "gradeKey": "s3",
+   "part": 3,
+   "kind": "٣٠ اختباراً شاملاً",
+   "file": "library/lib-14.pdf",
+   "bytes": 6332218,
+   "pages": 113
+  }
+ ]
+}

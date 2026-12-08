@@ -350,6 +350,13 @@
     return touch(c);
   }
 
+  function setLibrary(id, ids) {
+    var c = get(id);
+    if (!c) return null;
+    c.library = (ids || []).filter(Boolean).slice(0, 40);
+    return touch(c);
+  }
+
   function markGenerated(id, orderId) {
     var c = get(id);
     if (!c) return null;
@@ -539,6 +546,7 @@
     update: update,
     remove: remove,
     addOrders: addOrders,
+    setLibrary: setLibrary,
     removeOrder: removeOrder,
     markGenerated: markGenerated,
     exportJson: exportJson,
