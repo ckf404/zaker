@@ -1,0 +1,320 @@
+/* ذاكر — صفحة العميل: الطلبات، تجهيز الملازم، إعدادات العلامة المائية */
+(function () {
+  'use strict';
+
+  var S = window.ZakerStore;
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var cid = params.get('id');
+  var cust = cid ? S.get(cid) : null;
+  var packs = [];
+  var selected = {};
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, 2800);
+  }
+
+  function termName(t) {
+    return t === 1 || t === '1' ? 'الأول' : t === 2 || t === '2' ? 'الثاني' : String(t || '');
+  }
+
+  function packLabel(p) {
+    return p.subjectName + ' — ' + p.gradeName + ' — الترم ' + termName(p.term);
+  }
+
+  if (!cust) {
+    $('missing').hidden = false;
+    return;
+  }
+  $('page').hidden = false;
+  $('topName').textContent = cust.name || 'ملف العميل';
+
+  /* ---------- بيانات العميل ---------- */
+  $('fName').value = cust.name || '';
+  $('fPhone').value = cust.phone || '';
+  $('fNote').value = cust.note || '';
+  $('wmText').value = cust.name || '';
+
+  $('saveBtn').addEventListener('click', function () {
+    var name = $('fName').value.trim();
+    var phone = $('fPhone').value.trim();
+    if (!name || !phone) { toast('الاسم والرقم مطلوبين'); return; }
+    cust = S.update(cust.id, { name: name, phone: phone, note: $('fNote').value });
+    $('topName').textContent = cust.name;
+    if (!$('wmText').value.trim()) $('wmText').value = cust.name;
+    toast('اتحفظ');
+    renderOrders();
+  });
+
+  $('delBtn').addEventListener('click', function () {
+    if (!confirm('مسح العميل «' + (cust.name || '') + '» وكل طلباته؟')) return;
+    S.remove(cust.id);
+    location.href = 'customers.html';
+  });
+
+  /* ---------- الطلبات ---------- */
+  function renderOrders() {
+    cust = S.get(cid);
+    var orders = cust.orders || [];
+    $('orderCount').textContent = orders.length;
+    $('noOrders').hidden = orders.length > 0;
+
+    $('orders').innerHTML = orders
+      .map(function (o) {
+        var checked = selected[o.id] ? ' checked' : '';
+        return (
+          '<div class="order' + (o.generatedAt ? ' done' : '') + '">' +
+          '<input type="checkbox" data-sel="' + esc(o.id) + '"' + checked + ' style="width:20px;height:20px;accent-color:#2e7d5b">' +
+          '<span class="info"><span class="nm">' + esc(o.subject || o.packId) + ' — ' + esc(o.grade || '') + '</span>' +
+          '<span class="meta">الترم ' + esc(termName(o.term)) + ' · ' +
+          (o.generatedAt ? 'اتجهزت ' + new Date(o.generatedAt).toLocaleDateString('ar-EG') : 'لسه متجهزتش') +
+          '</span></span>' +
+          '<span class="acts">' +
+          '<button class="btn small" data-one="' + esc(o.id) + '" type="button">تنزيل</button>' +
+          '<button class="btn small ghost" data-del="' + esc(o.id) + '" type="button">حذف</button>' +
+          '</span></div>'
+        );
+      })
+      .join('');
+
+    [].forEach.call($('orders').querySelectorAll('[data-sel]'), function (cb) {
+      cb.addEventListener('change', function () {
+        selected[cb.getAttribute('data-sel')] = cb.checked;
+        updateSelButton();
+      });
+    });
+    [].forEach.call($('orders').querySelectorAll('[data-one]'), function (b) {
+      b.addEventListener('click', function () {
+        var o = (cust.orders || []).filter(function (x) { return x.id === b.getAttribute('data-one'); })[0];
+        if (o) generate([o]);
+      });
+    });
+    [].forEach.call($('orders').querySelectorAll('[data-del]'), function (b) {
+      b.addEventListener('click', function () {
+        var oid = b.getAttribute('data-del');
+        if (!confirm('تحذف المادة دي من طلبات العميل؟')) return;
+        S.removeOrder(cust.id, oid);
+        delete selected[oid];
+        renderOrders();
+        renderAvailable();
+      });
+    });
+    updateSelButton();
+    renderAvailable();
+  }
+
+  function selectedOrders() {
+    return (cust.orders || []).filter(function (o) { return selected[o.id]; });
+  }
+
+  function updateSelButton() {
+    var n = selectedOrders().length;
+    $('prepSel').disabled = n === 0;
+    $('prepSel').textContent = n ? 'تجهيز المحدد (' + n + ')' : 'تجهيز المحدد';
+  }
+
+  /* ---------- المواد المتاحة ---------- */
+  function renderAvailable() {
+    var have = {};
+    (cust.orders || []).forEach(function (o) { have[o.packId] = true; });
+    var avail = packs.filter(function (p) { return !have[p.id]; });
+    $('noAvailable').hidden = avail.length > 0;
+    $('addSel').disabled = avail.length === 0;
+    $('available').innerHTML = avail
+      .map(function (p) {
+        return (
+          '<label class="pick">' +
+          '<input type="checkbox" data-add="' + esc(p.id) + '">' +
+          '<span class="info"><span class="nm">' + esc(p.subjectName) + '</span>' +
+          '<span class="meta">' + esc(p.gradeName) + ' · الترم ' + esc(termName(p.term)) + ' · ' + esc(p.pages) + ' صفحة</span></span>' +
+          '</label>'
+        );
+      })
+      .join('');
+  }
+
+  $('addSel').addEventListener('click', function () {
+    var picks = [];
+    [].forEach.call($('available').querySelectorAll('[data-add]'), function (cb) {
+      if (!cb.checked) return;
+      var p = packs.filter(function (x) { return x.id === cb.getAttribute('data-add'); })[0];
+      if (p) picks.push({ packId: p.id, grade: p.gradeName, subject: p.subjectName, term: p.term });
+    });
+    if (!picks.length) { toast('اختار مادة الأول'); return; }
+    S.addOrders(cust.id, picks);
+    toast('اتضافت ' + picks.length + ' مادة');
+    renderOrders();
+  });
+
+  /* ---------- العلامة المائية ---------- */
+  var wm = S.getWm();
+
+  function paintWm() {
+    $('wmAngle').value = wm.angle;
+    $('wmAngleVal').textContent = wm.angle + '°';
+    $('wmSize').value = wm.size;
+    $('wmSizeVal').textContent = wm.size + '%';
+    [].forEach.call($('wmGrid').querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-pos') === wm.pos);
+    });
+    if (wm.image) {
+      $('wmPreview').hidden = false;
+      $('wmPreviewImg').src = wm.image;
+    } else {
+      $('wmPreview').hidden = true;
+      $('wmPreviewImg').removeAttribute('src');
+    }
+  }
+
+  $('wmAngle').addEventListener('input', function () {
+    wm = S.setWm({ angle: Number(this.value) });
+    paintWm();
+  });
+  $('wmSize').addEventListener('input', function () {
+    wm = S.setWm({ size: Number(this.value) });
+    paintWm();
+  });
+  $('wmGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-pos]');
+    if (!b) return;
+    wm = S.setWm({ pos: b.getAttribute('data-pos') });
+    paintWm();
+  });
+
+  $('wmImg').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var max = 900;
+        var w = im.width;
+        var h = im.height;
+        if (w > max) { h = Math.round((h * max) / w); w = max; }
+        var cv = document.createElement('canvas');
+        cv.width = w;
+        cv.height = h;
+        cv.getContext('2d').drawImage(im, 0, 0, w, h);
+        wm = S.setWm({ image: cv.toDataURL('image/jpeg', 0.85) });
+        paintWm();
+        toast('اتحفظت الصورة');
+      };
+      im.src = String(r.result);
+    };
+    r.readAsDataURL(f);
+  });
+
+  $('wmClear').addEventListener('click', function () {
+    wm = S.setWm({ image: '' });
+    $('wmImg').value = '';
+    paintWm();
+    toast('اتشالت الصورة');
+  });
+
+  /* ---------- تجهيز الملازم ---------- */
+  var busy = false;
+
+  function setBusy(on) {
+    busy = on;
+    $('prepAll').disabled = on;
+    $('prepSel').disabled = on || selectedOrders().length === 0;
+  }
+
+  function progress(done, total, label, page, pages) {
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    $('progBar').style.width = pct + '%';
+    var t = label || '';
+    if (page && pages) t += ' — صفحة ' + page + ' من ' + pages;
+    $('status').textContent = t;
+  }
+
+  function generate(orders) {
+    if (busy || !orders.length) return;
+    setBusy(true);
+    var total = orders.length;
+    var done = 0;
+    var failed = [];
+
+    function next() {
+      if (!orders.length) {
+        $('progBar').style.width = '100%';
+        var msg = 'خلصت — ' + done + ' ملف في مجلد التنزيلات.';
+        if (failed.length) msg += ' فشل: ' + failed.join('، ');
+        $('status').textContent = msg;
+        toast('الملفات جاهزة');
+        setBusy(false);
+        renderOrders();
+        return;
+      }
+      var o = orders.shift();
+      var label = (o.subject || o.packId) + ' — ' + (o.grade || '');
+      progress(done, total, 'بجهّز ' + label + '…', 0, 0);
+      var opts = {
+        teacher: cust.name,
+        phone: cust.phone,
+        watermark: ($('wmText').value || cust.name || '').trim(),
+        wmImage: wm.image,
+        wmAngle: wm.angle,
+        wmSize: wm.size,
+        wmPos: wm.pos
+      };
+      window.ZakerPDF.build(o.packId, opts, function (i, n) {
+        progress(done, total, 'بجهّز ' + label + '…', i, n);
+      })
+        .then(function (res) {
+          window.ZakerPDF.download(res.blob, window.ZakerPDF.fileName({
+            teacher: cust.name,
+            subject: o.subject,
+            grade: o.grade,
+            term: 'الترم ' + termName(o.term)
+          }));
+          S.markGenerated(cust.id, o.id);
+          done++;
+          return new Promise(function (r) { setTimeout(r, 450); });
+        })
+        .catch(function (err) {
+          failed.push(label + ' (' + (err && err.message ? err.message : 'خطأ') + ')');
+        })
+        .then(next);
+    }
+
+    next();
+  }
+
+  $('prepAll').addEventListener('click', function () {
+    var all = (cust.orders || []).slice();
+    if (!all.length) { toast('مفيش مواد في الطلبات'); return; }
+    generate(all);
+  });
+
+  $('prepSel').addEventListener('click', function () {
+    generate(selectedOrders());
+  });
+
+  /* ---------- تحميل فهرس المحتوى ---------- */
+  fetch('content/index.json', { cache: 'no-cache' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (data) {
+      packs = data.packs || [];
+      renderOrders();
+      paintWm();
+    })
+    .catch(function () {
+      $('status').textContent = 'مش قادر أحمّل قائمة المواد. حدّث الصفحة.';
+      paintWm();
+    });
+})();

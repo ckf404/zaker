@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d3e">
+<title>العملاء — ذاكر</title>
+<link rel="stylesheet" href="assets/dash.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">ذاكر</div>
+    <p class="tag">العملاء والطلبات</p>
+  </div>
+  <a href="index.html">صفحة المدرس</a>
+</header>
+
+<div class="wrap">
+
+  <section class="card">
+    <h2>عميل جديد</h2>
+    <p class="sub">الاسم والرقم هما اللي هيطلعوا على الملزمة.</p>
+    <form id="addForm" novalidate>
+      <div class="row">
+        <label class="field">
+          <span>اسم العميل / المدرس</span>
+          <input id="cName" type="text" autocomplete="name" placeholder="أ/ محمد عبد الله" required>
+        </label>
+        <label class="field">
+          <span>رقم الموبايل</span>
+          <input id="cPhone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="11" placeholder="01012345678" required>
+        </label>
+      </div>
+      <label class="field">
+        <span>ملاحظة <em>(اختياري)</em></span>
+        <input id="cNote" type="text" placeholder="سنتر / مدرسة / ملاحظة">
+      </label>
+      <button class="btn primary" type="submit">إضافة العميل</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="row" style="align-items:center">
+      <h2 style="margin:0;flex:1">العملاء <span id="count" class="pill gray">0</span></h2>
+    </div>
+    <input id="search" type="search" placeholder="دور بالاسم أو الرقم…" style="margin:10px 0 14px">
+    <div id="list"></div>
+    <p id="emptyList" class="empty" hidden>مفيش عملاء لسه. ضيف أول عميل من فوق.</p>
+  </section>
+
+  <section class="card">
+    <h2>نسخة احتياطية</h2>
+    <p class="sub">البيانات محفوظة على الجهاز ده بس (في المتصفح). نزّل نسخة كل فترة، ولو غيّرت الجهاز استوردها.</p>
+    <div class="row">
+      <button id="exportBtn" class="btn" type="button">تنزيل نسخة (JSON)</button>
+      <label class="btn ghost" style="cursor:pointer">
+        استيراد نسخة
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+      </label>
+    </div>
+    <p id="backupMsg" class="hint"></p>
+  </section>
+
+  <div class="warn">
+    لو فتحت الموقع من متصفح تاني أو من موبايل تاني، مش هتلاقي نفس القايمة — كل متصفح ليه تخزينه.
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="assets/store.js"></script>
+<script src="assets/customers.js"></script>
+</body>
+</html>

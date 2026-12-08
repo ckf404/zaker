@@ -216,3 +216,10 @@ button.primary[disabled]{
   text-decoration:underline;
   cursor:pointer;
 }
+
+/* لينك لوحة العملاء في الهيدر */
+.top .navlink{
+  color:#d7ece6;text-decoration:none;font-size:13px;font-weight:700;
+  border:1px solid rgba(255,255,255,.35);padding:8px 14px;border-radius:10px;white-space:nowrap;
+}
+.top .navlink:hover{background:rgba(255,255,255,.12)}

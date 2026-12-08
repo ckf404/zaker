@@ -22,11 +22,15 @@
   var WM_IMG_KEY = 'zaker.wm.img';
 
   function getWmImage() {
-    try { return localStorage.getItem(WM_IMG_KEY) || ''; } catch (e) { return ''; }
+    try {
+      if (window.ZakerStore) return window.ZakerStore.getWm().image || '';
+      return localStorage.getItem(WM_IMG_KEY) || '';
+    } catch (e) { return ''; }
   }
 
   function setWmImage(v) {
     try {
+      if (window.ZakerStore) { window.ZakerStore.setWm({ image: v }); return; }
       if (v) localStorage.setItem(WM_IMG_KEY, v);
       else localStorage.removeItem(WM_IMG_KEY);
     } catch (e) { /* المتصفح ممكن يمنع التخزين */ }
