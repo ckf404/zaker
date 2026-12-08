@@ -172,6 +172,8 @@
     el.style.alignContent = 'normal';
     el.style.gap = '0';
     el.style.opacity = '1';
+    el.style.boxSizing = 'border-box';
+    el.style.padding = '6%';
     el.style.alignItems = pair[0];
     el.style.justifyContent = pair[1];
     el.innerHTML = '';
