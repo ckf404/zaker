@@ -74,6 +74,25 @@ cd public && python3 -m http.server 8080
 لو عايز تنشر يدوي من غير Actions: ارفع محتوى `docs/` نفسه كجذر للـPages
 (فرع `gh-pages`)، أو فعّل Pages على فولدر `/docs` بعد نسخ `public` له.
 
+
+## لما توصل حزمة محتوى جديدة
+
+```bash
+node tools/pack-install.mjs <zip> --pack sci-g4-t1   # تركيب الحزمة + الستايل + الخطوط + الفهرس
+node tools/audit-overflow.mjs                        # فحص آلي: مفيش صفحة بتنزل على الفوتر
+node tools/mark-tight.mjs 3 45                       # لو الفحص علّم على صفحات: ضغط بسيط
+node tools/mark-tight.mjs 3 45 --class tighter       # لو الضغط البسيط مش كفاية
+node tools/audit-overflow.mjs                        # لازم يطلع PASS
+```
+
+- `tools/pack-additions.css` هو كل الإضافات المحلية على ستايل القوالب (بلوك الخطوات
+  المرقّمة، كلاسات الضغط `.tight` / `.tighter`، و`@font-face` للخطوط). `pack-install`
+  بيحطه في آخر `style.css` بعد نسخه من الحزمة، فمستحيل يضيع مع حزمة جديدة.
+- `audit-overflow.mjs` بيقيس المسافة بين آخر عنصر في كل صفحة وخط الفوتر، وبيرجع
+  exit code 1 لو فيه صفحة بتنزل على الفوتر. محتاج Chrome/Chromium (أو `CHROME=/path`).
+- `.tight` بيقلّل حشو الجداول وهوامش الأقسام شوية، و`.tighter` بيزوّد عليها تصغير
+  خفيف للخطوط. الاتنين بيتحطوا على الصفحة نفسها بس، فباقي الملزمة زي ما هي.
+
 ## المحرّك الأصلي (engine/)
 
 نسخة Python اللي بتطبع PDF من سيرفر فيه Chrome، مفيدة للتصدير الدفعي:
