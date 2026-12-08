@@ -20,22 +20,33 @@
     <label class="field">
       <span>اسم المدرس</span>
       <input id="teacher" name="teacher" type="text" inputmode="text" autocomplete="name"
-             placeholder="أ/ محمد عبد الله" required>
+             placeholder="ذاكر" required>
     </label>
 
     <label class="field">
       <span>رقم الموبايل</span>
       <input id="phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel"
-             placeholder="010xxxxxxxx" maxlength="11" required>
-      <small id="phoneHint" class="hint">11 رقم، يبدأ بـ 01</small>
+             placeholder="01061742814" maxlength="11" required>
+      <small id="phoneHint" class="hint">11 رقم، يبدأ بـ 01 — ده الرقم اللي هيظهر على كل صفحة</small>
     </label>
 
     <label class="field">
       <span>العلامة المائية <em>(اختياري)</em></span>
       <input id="watermark" name="watermark" type="text"
              placeholder="اسم المدرس أو اسم السنتر">
-      <small class="hint">تتكرر في خلفية كل صفحة. سيبها فاضية لو مش عايزها.</small>
+      <small class="hint">بتظهر كبيرة وباهتة في خلفية كل صفحة. سيبها فاضية لو مش عايزها.</small>
     </label>
+
+    <label class="field">
+      <span>أو ارفع صورة للعلامة المائية <em>(اختياري)</em></span>
+      <input id="wmImg" type="file" accept="image/*">
+      <small class="hint">لو رفعت صورة، بتحل محل الاسم، وبتظهر باهتة في نص كل صفحة.</small>
+    </label>
+
+    <div id="wmPreview" class="wm-preview" hidden>
+      <img id="wmPreviewImg" alt="العلامة المائية">
+      <button type="button" id="wmClear" class="link-btn">شيل الصورة</button>
+    </div>
 
     <div class="row">
       <label class="field">

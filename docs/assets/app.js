@@ -12,9 +12,36 @@
   var infoEl = document.getElementById('packInfo');
   var errEl = document.getElementById('err');
   var goEl = document.getElementById('go');
+  var wmImgEl = document.getElementById('wmImg');
+  var wmPreview = document.getElementById('wmPreview');
+  var wmPreviewImg = document.getElementById('wmPreviewImg');
+  var wmClear = document.getElementById('wmClear');
   var emptyEl = document.getElementById('empty');
 
   var state = { grades: [], packs: [] };
+  var WM_IMG_KEY = 'zaker.wm.img';
+
+  function getWmImage() {
+    try { return localStorage.getItem(WM_IMG_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function setWmImage(v) {
+    try {
+      if (v) localStorage.setItem(WM_IMG_KEY, v);
+      else localStorage.removeItem(WM_IMG_KEY);
+    } catch (e) { /* المتصفح ممكن يمنع التخزين */ }
+  }
+
+  function renderWmPreview() {
+    var v = getWmImage();
+    if (v) {
+      wmPreviewImg.src = v;
+      wmPreview.hidden = false;
+    } else {
+      wmPreview.hidden = true;
+      wmPreviewImg.removeAttribute('src');
+    }
+  }
 
   function showErr(msg) {
     errEl.textContent = msg;
@@ -180,6 +207,7 @@
       p: phone
     });
     if (watermark) q.set('w', watermark);
+    q.set('wimg', getWmImage() ? '1' : '0');
 
     var url = 'print.html?' + q.toString();
     var win = window.open(url, '_blank');
@@ -188,6 +216,47 @@
     }
   });
 
+  if (wmImgEl) {
+    wmImgEl.addEventListener('change', function () {
+      var f = wmImgEl.files && wmImgEl.files[0];
+      if (!f) return;
+      if (!/^image\//.test(f.type)) {
+        showErr('الملف لازم يكون صورة.');
+        wmImgEl.value = '';
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          var max = 900;
+          var scale = Math.min(1, max / Math.max(img.width, img.height));
+          var c = document.createElement('canvas');
+          c.width = Math.round(img.width * scale);
+          c.height = Math.round(img.height * scale);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          var data = c.toDataURL('image/jpeg', 0.82);
+          if (data.length > 400000) data = c.toDataURL('image/jpeg', 0.6);
+          setWmImage(data);
+          renderWmPreview();
+          clearErr();
+        };
+        img.onerror = function () { showErr('مش قادر أقرا الصورة دي.'); };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(f);
+    });
+  }
+
+  if (wmClear) {
+    wmClear.addEventListener('click', function () {
+      setWmImage('');
+      if (wmImgEl) wmImgEl.value = '';
+      renderWmPreview();
+    });
+  }
+
+  renderWmPreview();
   restoreLocal();
   load();
 })();
