@@ -754,7 +754,10 @@
     /* الفولدر المختار بيلزم حتى لو الملف واحد — قبل كده كان الملف الواحد
        بينزل في التنزيلات ويتجاهل الفولدر. */
     return writeToFolder(files).then(function (ok) {
-      if (ok) return 'اتحفظوا في فولدر «' + folderName() + '» جوه «' + dirHandle.name + '»';
+      if (ok) {
+        return (files.length === 1 ? 'اتحفظ في فولدر «' : 'اتحفظوا في فولدر «') +
+          folderName() + '» جوه «' + dirHandle.name + '»';
+      }
       var back = 'مقدرتش أكتب في فولدر «' + dirHandle.name + '» — دوس «اختار فولدر التحميل» تاني';
       if (files.length === 1) {
         saveBlob(files[0].blob, files[0].name);
