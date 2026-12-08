@@ -218,6 +218,8 @@
     return p.subjectName + ' — ' + p.gradeName + ' — الترم ' + termName(p.term);
   }
 
+  var pickTouched = false;
+
   function renderPicker() {
     var sel = $('pickPack');
     if (!sel) return;
@@ -226,7 +228,7 @@
     if (!list.length) {
       sel.innerHTML = '<option value="">مفيش مواد</option>';
       $('noAvailable').hidden = false;
-      $('pickChapter').innerHTML = '<option value="">—</option>';
+      $('pickChapters').innerHTML = '';
       $('addPick').disabled = true;
       return;
     }
@@ -237,13 +239,23 @@
         return '<option value="' + esc(p.id) + '">' + esc(pickLabel(p)) + '</option>';
       })
       .join('');
-    if (prev && list.some(function (p) { return p.id === prev; })) sel.value = prev;
+    if (prev && pickTouched && list.some(function (p) { return p.id === prev; })) sel.value = prev;
+    else sel.value = list[0].id;
     renderChapters();
   }
 
+  var pickSel = {};
+
+  function paintPickCount() {
+    var n = Object.keys(pickSel).length;
+    if ($('pickCount')) $('pickCount').textContent = n;
+    $('addPick').disabled = n === 0;
+    $('addPick').textContent = n ? 'أضف المحدد للطلبات (' + n + ')' : 'أضف المحدد للطلبات';
+  }
+
   function renderChapters() {
-    var sel = $('pickChapter');
-    if (!sel) return;
+    var box = $('pickChapters');
+    if (!box) return;
     var p = allPacks().filter(function (x) { return x.id === $('pickPack').value; })[0];
     var have = {};
     (cust.orders || []).forEach(function (o) {
@@ -252,34 +264,68 @@
     var list = p && p.isLibrary
       ? chaptersOf(p)
       : [{ id: '', title: 'الملزمة كاملة', pages: p ? p.pages : 0 }].concat(chaptersOf(p));
-    sel.innerHTML = list
-      .map(function (c) {
-        var added = have[c.id || ''];
-        return '<option value="' + esc(c.id) + '"' + (added ? ' disabled' : '') + '>' +
-          esc(c.title) + (c.pages ? ' — ' + c.pages + ' صفحة' : '') + (added ? ' ✓ اتضاف' : '') +
-          '</option>';
-      })
-      .join('');
+    box.innerHTML = list.map(function (c) {
+      var done = !!have[c.id || ''];
+      var on = !!pickSel[c.id || ''] && !done;
+      return '<label class="pickItem' + (done ? ' done' : '') + (on ? ' on' : '') + '">' +
+        '<input type="checkbox" data-ch="' + esc(c.id) + '"' + (on ? ' checked' : '') + (done ? ' disabled' : '') + '>' +
+        '<span>' + esc(c.title) + (c.pages ? ' — ' + c.pages + ' صفحة' : '') + (done ? ' ✓ اتضاف' : '') + '</span>' +
+        '</label>';
+    }).join('') || '<p class="empty">مفيش أقسام.</p>';
+    [].forEach.call(box.querySelectorAll('input[data-ch]'), function (cb) {
+      cb.addEventListener('change', function () {
+        var k = cb.getAttribute('data-ch');
+        if (cb.checked) pickSel[k] = true; else delete pickSel[k];
+        if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.toggle('on', cb.checked);
+        paintPickCount();
+      });
+    });
+    paintPickCount();
   }
 
-  $('pickPack').addEventListener('change', renderChapters);
+  $('pickPack').addEventListener('change', function () {
+    pickTouched = true;
+    pickSel = {};
+    renderChapters();
+  });
+
+  $('pickAll').addEventListener('click', function () {
+    [].forEach.call($('pickChapters').querySelectorAll('input[data-ch]'), function (cb) {
+      if (cb.disabled) return;
+      cb.checked = true;
+      pickSel[cb.getAttribute('data-ch')] = true;
+      if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.add('on');
+    });
+    paintPickCount();
+  });
+
+  $('pickNone').addEventListener('click', function () {
+    pickSel = {};
+    renderChapters();
+  });
 
   $('addPick').addEventListener('click', function () {
     var p = allPacks().filter(function (x) { return x.id === $('pickPack').value; })[0];
     if (!p) { toast('اختار مادة'); return; }
-    var cid2 = $('pickChapter').value;
-    var ch = cid2 ? chaptersOf(p).filter(function (c) { return c.id === cid2; })[0] : null;
-    if (p.isLibrary && !ch) { toast('اختار الملزمة'); return; }
-    S.addOrders(cust.id, [{
-      packId: p.id,
-      chapter: ch ? ch.id : '',
-      chapterTitle: ch ? ch.title : '',
-      libraryId: ch && ch.libraryId ? ch.libraryId : '',
-      grade: ch && ch.grade ? ch.grade : p.gradeName,
-      subject: p.subjectName,
-      term: p.term
-    }]);
-    toast(ch ? 'اتضاف: ' + ch.title : 'اتضافت الملزمة كاملة');
+    var ids = Object.keys(pickSel);
+    if (!ids.length) { toast('علّم على قسم واحد على الأقل'); return; }
+    var chapters = chaptersOf(p);
+    var batch = ids.map(function (id) {
+      var ch = id ? chapters.filter(function (c) { return c.id === id; })[0] : null;
+      return {
+        packId: p.id,
+        chapter: ch ? ch.id : '',
+        chapterTitle: ch ? ch.title : '',
+        libraryId: ch && ch.libraryId ? ch.libraryId : '',
+        grade: ch && ch.grade ? ch.grade : p.gradeName,
+        subject: p.subjectName,
+        term: p.term
+      };
+    }).filter(function (o) { return !p.isLibrary || o.chapter; });
+    if (!batch.length) { toast('اختار الملزمة'); return; }
+    S.addOrders(cust.id, batch);
+    toast(batch.length === 1 ? 'اتضاف قسم واحد' : 'اتضافوا ' + batch.length + ' أقسام');
+    pickSel = {};
     renderOrders();
   });
 
@@ -422,84 +468,10 @@
 
   function libName(b) { return b.grade + ' — ج' + b.part + ' ' + b.kind; }
 
-  function libSel() {
-    var c = cust && S.get(cust.id);
-    return ((c && c.library) || []).slice();
-  }
-
-  function libSum() {
-    var ids = libSel();
-    var items = LIB.filter(function (b) { return ids.indexOf(b.id) >= 0; });
-    var mb = items.reduce(function (a, b) { return a + b.bytes; }, 0) / 1048576;
-    if ($('libCount')) $('libCount').textContent = items.length;
-    if ($('libDl')) $('libDl').disabled = !items.length;
-    return { items: items, mb: mb };
-  }
-
-  function renderLib() {
-    var box = $('libList');
-    if (!box || !cust) return;
-    var ids = libSel();
-    box.innerHTML = '';
-    LIB.forEach(function (b) {
-      var row = document.createElement('label');
-      row.className = 'pick';
-      var cb = document.createElement('input');
-      cb.type = 'checkbox';
-      cb.checked = ids.indexOf(b.id) >= 0;
-      cb.addEventListener('change', function () {
-        var cur = libSel();
-        var i = cur.indexOf(b.id);
-        if (this.checked && i < 0) cur.push(b.id);
-        if (!this.checked && i >= 0) cur.splice(i, 1);
-        S.setLibrary(cust.id, cur);
-        libSum();
-      });
-      var info = document.createElement('span');
-      info.className = 'info';
-      var nm = document.createElement('span');
-      nm.className = 'nm';
-      nm.textContent = libName(b);
-      var meta = document.createElement('span');
-      meta.className = 'meta';
-      meta.textContent = b.pages + ' صفحة · ' + (b.bytes / 1048576).toFixed(1) + ' ميجا';
-      info.appendChild(nm);
-      info.appendChild(meta);
-      row.appendChild(cb);
-      row.appendChild(info);
-      box.appendChild(row);
-    });
-    libSum();
-  }
-
-  function downloadLib(done) {
-    var items = libSum().items.slice();
-    if (!items.length) { toast('مفيش ملازم مختارة'); if (done) done(0); return; }
-    var n = 0;
-    function one() {
-      if (!items.length) { toast('نزلت ' + n + ' ملزمة'); if (done) done(n); return; }
-      var b = items.shift();
-      fetch(b.file)
-        .then(function (r) { return r.blob(); })
-        .then(function (blob) {
-          window.ZakerPDF.download(blob, b.grade + ' - ج' + b.part + ' ' + b.kind);
-          n++;
-        })
-        .catch(function () {})
-        .then(function () { return new Promise(function (r) { setTimeout(r, 700); }); })
-        .then(one);
-    }
-    one();
-  }
-
   fetch('library/index.json', { cache: 'no-cache' })
     .then(function (r) { return r.json(); })
-    .then(function (d) { LIB = (d && d.booklets) || []; renderLib(); renderPicker(); })
-    .catch(function () {
-      if ($('libEmpty')) { $('libEmpty').hidden = false; $('libEmpty').textContent = 'مش قادر أجيب قائمة الملازم.'; }
-    });
-
-  if ($('libDl')) $('libDl').addEventListener('click', function () { downloadLib(); });
+    .then(function (d) { LIB = (d && d.booklets) || []; renderPicker(); })
+    .catch(function () {});
 
   /* ---------- تجهيز الملازم ---------- */
   var busy = false;
@@ -577,7 +549,6 @@
         if (failed.length) msg += ' فشل: ' + failed.join('، ');
         $('status').textContent = msg;
         toast('الملفات جاهزة');
-        if (libSum().items.length) downloadLib();
         setBusy(false);
         renderOrders();
         return;

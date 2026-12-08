@@ -201,3 +201,12 @@ textarea{min-height:70px;resize:vertical}
   .side{display:none}
   .custbar{display:flex}
 }
+
+/* ---------- اختيار أكتر من قسم ---------- */
+.pickHead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 6px;font-size:13.5px}
+.pickActions{display:flex;gap:6px}
+.pickList{display:flex;flex-direction:column;gap:4px;max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+.pickItem{display:flex;align-items:center;gap:9px;padding:7px 6px;border-radius:9px;font-size:13.5px;cursor:pointer}
+.pickItem input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--green)}
+.pickItem.on{background:#eaf4f0}
+.pickItem.done{opacity:.6}

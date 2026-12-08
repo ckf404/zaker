@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f3d3e">
 <title>ملف العميل — ذاكر</title>
-<link rel="stylesheet" href="assets/dash.css?v=2026-12-08-6">
+<link rel="stylesheet" href="assets/dash.css?v=2026-12-08-8">
 </head>
 <body>
 <header class="top">
@@ -83,32 +83,26 @@
     </section>
 
     <section class="card">
-      <h2>ملازم جاهزة <span id="libCount" class="pill gray">0</span></h2>
-      <p class="sub">ملازم اللغة العربية الجاهزة (PDF) — اختار اللي العميل محتاجه، وبتنزل مع باقي ملفاته من غير تجهيز.</p>
-      <div id="libList"></div>
-      <p id="libEmpty" class="empty" hidden>بتجيب قائمة الملازم…</p>
-      <div class="row" style="margin-top:6px">
-        <button id="libDl" class="btn teal" type="button">نزّل المختار</button>
-        <a class="btn" href="library.html">كل الملازم</a>
-      </div>
-    </section>
-
-    <section class="card">
       <h2>إضافة مواد</h2>
-      <p class="sub">اختار المادة، وبعدها القسم اللي عايزه — كل فصل لوحده أو الملزمة كاملة.</p>
+      <p class="sub">اختار المادة، وبعدها علّم على الأقسام اللي عايزها (تقدر تعلم أكتر من قسم) وتضيفهم كلهم مرة واحدة.</p>
       <div class="row">
         <label class="field">
           <span>المادة</span>
           <select id="pickPack"></select>
         </label>
-        <label class="field">
-          <span>القسم</span>
-          <select id="pickChapter"></select>
-        </label>
       </div>
-      <div class="row">
-        <button id="addPick" class="btn" type="button">أضف للطلبات</button>
+      <div class="pickHead">
+        <strong>الأقسام <span id="pickCount" class="pill gray">0</span></strong>
+        <span class="pickActions">
+          <button id="pickAll" class="btn small ghost" type="button">حدد الكل</button>
+          <button id="pickNone" class="btn small ghost" type="button">مسح التحديد</button>
+        </span>
       </div>
+      <div id="pickChapters" class="pickList"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="addPick" class="btn primary" type="button" disabled>أضف المحدد للطلبات</button>
+      </div>
+      <p class="hint">عايز تشوف الـ16 ملزمة كلها الأول؟ <a href="library.html">افتح مكتبة الملازم</a></p>
       <p id="noAvailable" class="empty" hidden>مفيش مواد متاحة.</p>
     </section>
 
@@ -210,11 +204,11 @@
 
 <div id="toast" class="toast"></div>
 <script>window.ZAKER_API = 'https://zaker-api.zaker-fares.workers.dev'; window.ZAKER_SHOW_SYNC = true;</script>
-<script src="assets/store.js?v=2026-12-08-6"></script>
-<script src="assets/pack.js?v=2026-12-08-6"></script>
-<script src="assets/vendor/html2canvas.min.js?v=2026-12-08-6"></script>
-<script src="assets/vendor/jspdf.umd.min.js?v=2026-12-08-6"></script>
-<script src="assets/pdf.js?v=2026-12-08-6"></script>
-<script src="assets/customer.js?v=2026-12-08-6"></script>
+<script src="assets/store.js?v=2026-12-08-8"></script>
+<script src="assets/pack.js?v=2026-12-08-8"></script>
+<script src="assets/vendor/html2canvas.min.js?v=2026-12-08-8"></script>
+<script src="assets/vendor/jspdf.umd.min.js?v=2026-12-08-8"></script>
+<script src="assets/pdf.js?v=2026-12-08-8"></script>
+<script src="assets/customer.js?v=2026-12-08-8"></script>
 </body>
 </html>
