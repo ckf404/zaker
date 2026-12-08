@@ -39,8 +39,8 @@
 </div>
 <div id="status">لحظة… بنجهّز الصفحات والخطوط.</div>
 <div id="stage"></div>
-<script src="assets/store.js?v=2026-12-08-10"></script>
-<script src="assets/pack.js?v=2026-12-08-10"></script>
+<script src="assets/store.js?v=2026-12-08-14"></script>
+<script src="assets/pack.js?v=2026-12-08-14"></script>
 <script>
 (function () {
   'use strict';
@@ -62,7 +62,25 @@
     return;
   }
 
-  var wm = window.ZakerStore ? window.ZakerStore.getWm() : { angle: -18, size: 90, pos: 'center', image: '' };
+  /* إعدادات العلامة المائية: بتتقري من الرابط الأول (لما السيرفر يبني الـPDF
+     مفيش localStorage)، ولو مش موجودة بنرجع لإعدادات الجهاز. */
+  var wm0 = (window.ZakerStore && window.ZakerStore.getWm ? window.ZakerStore.getWm() : null) ||
+            { angle: -18, size: 90, pos: 'center', image: '' };
+  var wm = {};
+  Object.keys(wm0).forEach(function (k) { wm[k] = wm0[k]; });
+  [['angle', 'a'], ['size', 's'], ['opacity', 'o']].forEach(function (pair) {
+    var v = parseFloat(q.get(pair[1]) || '');
+    if (!isNaN(v)) wm[pair[0]] = v;
+  });
+  [['style', 'st'], ['repeat', 'rp'], ['pos', 'pos']].forEach(function (pair) {
+    var v = q.get(pair[1]);
+    if (!v) return;
+    wm[pair[0]] = typeof wm0[pair[0]] === 'boolean' ? (v === '1' || v === 'true') : v;
+  });
+  [['cols', 'c'], ['rows', 'rw']].forEach(function (pair) {
+    var v = parseFloat(q.get(pair[1]) || '');
+    if (!isNaN(v)) wm[pair[0]] = v;
+  });
 
   window.Zaker.build(stage, packId, {
     teacher: teacher,
@@ -81,6 +99,8 @@
   })
     .then(function (res) {
       statusEl.textContent = res.pages + ' صفحة جاهزة.';
+      /* علامة إن الصفحات خلصت فعلاً — بيستناها بناء الـPDF على السيرفر */
+      document.documentElement.setAttribute('data-zaker-ready', '1');
       barTxt.textContent = res.pages + ' صفحة — اختار «حفظ كـ PDF» وقفل «الرؤوس والتذييلات».';
       printBtn.hidden = false;
       printBtn.onclick = function () { window.print(); };
