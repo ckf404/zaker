@@ -49,14 +49,23 @@
     $('sideList').innerHTML = shown.length
       ? shown.map(function (c) {
           var n = (c.orders || []).length;
-          return '<button class="sideItem' + (c.id === cid ? ' on' : '') + '" type="button" data-go="' + esc(c.id) + '">' +
+          var wa = S.waLink(c.phone);
+          return '<div class="sideItem' + (c.id === cid ? ' on' : '') + '" data-go="' + esc(c.id) + '" tabindex="0" role="link">' +
             '<span class="nm">' + esc(c.name || 'بدون اسم') + '</span>' +
-            '<span class="mt">' + esc(c.phone || '') + (n ? ' · ' + n + ' طلب' : '') + '</span>' +
-            '</button>';
+            '<span class="mt">' +
+              (wa ? '<a class="wa" href="' + wa + '" target="_blank" rel="noopener" dir="ltr">' + esc(c.phone) + '</a>' : esc(c.phone || '')) +
+              (n ? ' · ' + n + ' طلب' : '') + '</span>' +
+            '</div>';
         }).join('')
       : '<p class="empty">مفيش عميل بالاسم ده.</p>';
     [].forEach.call($('sideList').querySelectorAll('[data-go]'), function (b) {
-      b.addEventListener('click', function () { openCustomer(b.getAttribute('data-go')); });
+      b.addEventListener('click', function (e) {
+        if (e.target.closest('a')) return;
+        openCustomer(b.getAttribute('data-go'));
+      });
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCustomer(b.getAttribute('data-go')); }
+      });
     });
     $('custPick').innerHTML = all.map(function (c) {
       return '<option value="' + esc(c.id) + '">' + esc(c.name || 'بدون اسم') +
@@ -103,7 +112,18 @@
     $('fName').value = (cust && cust.name) || '';
     $('fPhone').value = (cust && cust.phone) || '';
     $('fNote').value = (cust && cust.note) || '';
+    paintWa();
   }
+
+  /* رابط واتساب جنب خانة الموبايل — بيتحدّث مع الكتابة */
+  function paintWa() {
+    var a = $('fWa');
+    if (!a) return;
+    var l = S.waLink($('fPhone').value);
+    if (l) { a.href = l; a.hidden = false; }
+    else { a.removeAttribute('href'); a.hidden = true; }
+  }
+  if ($('fPhone')) $('fPhone').addEventListener('input', paintWa);
   paintCustomer();
 
   $('saveBtn').addEventListener('click', function () {

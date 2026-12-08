@@ -398,6 +398,17 @@
     return touch(c);
   }
 
+  /* رابط واتساب من رقم العميل: 01xxxxxxxxx → 20xxxxxxxxx (مصر) */
+  function waLink(phone) {
+    var d = String(phone || '').replace(/[^0-9]/g, '');
+    if (!d) return '';
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (d.charAt(0) === '0') d = '20' + d.slice(1);
+    else if (d.length === 10 && d.charAt(0) === '1') d = '20' + d;
+    if (d.length < 8) return '';
+    return 'https://wa.me/' + d;
+  }
+
   /* ---------- نسخة احتياطية ---------- */
   function exportJson() {
     return JSON.stringify({ v: 2, exportedAt: new Date().toISOString(), customers: alive() }, null, 2);
@@ -584,6 +595,7 @@
     setLibrary: setLibrary,
     removeOrder: removeOrder,
     markGenerated: markGenerated,
+    waLink: waLink,
     exportJson: exportJson,
     importJson: importJson,
     getWm: getWm,

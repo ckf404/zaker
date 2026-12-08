@@ -47,16 +47,28 @@
         var label = orders.length
           ? (orders.length === 1 ? 'طلب واحد' : orders.length + ' طلبات') + (done ? ' · ' + done + ' جاهز' : '')
           : 'مفيش طلبات';
+        var wa = S.waLink(c.phone);
         return (
-          '<a class="cust" href="customer.html?id=' + encodeURIComponent(c.id) + '">' +
+          '<div class="cust" data-go="' + esc(c.id) + '" tabindex="0" role="link">' +
           '<span class="who"><span class="nm">' + esc(c.name || 'بدون اسم') + '</span>' +
-          '<span class="ph">' + esc(c.phone || '') + '</span></span>' +
+          (wa
+            ? '<a class="ph wa" href="' + wa + '" target="_blank" rel="noopener" dir="ltr">' + esc(c.phone) + '</a>'
+            : '<span class="ph">' + esc(c.phone || '') + '</span>') +
+          '</span>' +
           '<span class="meta">' + esc(label) +
           (orders.length ? '<br>' + esc(fmtDate(c.updatedAt)) : '') +
-          '</span></a>'
+          '</span></div>'
         );
       })
       .join('');
+
+    [].forEach.call($('list').querySelectorAll('[data-go]'), function (el) {
+      function go() { location.href = 'customer.html?id=' + encodeURIComponent(el.getAttribute('data-go')); }
+      el.addEventListener('click', function (e) { if (e.target.closest('a')) return; go(); });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+      });
+    });
   }
 
   $('addForm').addEventListener('submit', function (e) {
