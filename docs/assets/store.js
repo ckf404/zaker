@@ -375,7 +375,7 @@
 
   /* ---------- العلامة المائية ---------- */
   function getWm() {
-    var def = { angle: -18, size: 90, pos: 'center', image: '', ascii: false, opacity: 7 };
+    var def = { angle: -18, size: 90, pos: 'center', image: '', ascii: false, opacity: 7, style: 'solid', repeat: 'once', cols: 3, rows: 4 };
     try {
       var raw = localStorage.getItem(WM_KEY);
       if (!raw) return def;
@@ -386,7 +386,11 @@
         pos: o.pos || def.pos,
         image: o.image || '',
         ascii: !!o.ascii,
-        opacity: typeof o.opacity === 'number' ? o.opacity : def.opacity
+        opacity: typeof o.opacity === 'number' ? o.opacity : def.opacity,
+        style: o.style || def.style,
+        repeat: o.repeat === 'grid' ? 'grid' : 'once',
+        cols: typeof o.cols === 'number' ? o.cols : def.cols,
+        rows: typeof o.rows === 'number' ? o.rows : def.rows
       };
     } catch (e) {
       return def;
@@ -401,7 +405,11 @@
       pos: patch.pos || cur.pos,
       image: typeof patch.image === 'string' ? patch.image : cur.image,
       ascii: typeof patch.ascii === 'boolean' ? patch.ascii : cur.ascii,
-      opacity: typeof patch.opacity === 'number' ? patch.opacity : cur.opacity
+      opacity: typeof patch.opacity === 'number' ? patch.opacity : cur.opacity,
+      style: patch.style || cur.style,
+      repeat: patch.repeat === 'grid' ? 'grid' : (patch.repeat === 'once' ? 'once' : cur.repeat),
+      cols: typeof patch.cols === 'number' ? patch.cols : cur.cols,
+      rows: typeof patch.rows === 'number' ? patch.rows : cur.rows
     };
     try { localStorage.setItem(WM_KEY, JSON.stringify(next)); } catch (e) {}
     return next;

@@ -163,3 +163,8 @@ textarea{min-height:70px;resize:vertical}
 /* العلامة المائية النصية (نص DOM، عشان التصدير يطلع الحروف موصولة) */
 .wm-box{max-width:100%}
 .wm-text{font-family:"Noto Kufi Arabic",sans-serif;font-weight:900;line-height:1.05;white-space:nowrap;color:#14213d;text-align:center;direction:rtl}
+
+/* شبكات أزرار عريضة (شكل العلامة / التكرار) — من غير مربعات */
+.wm-grid.wide{max-width:none;margin:0}
+.wm-grid.wide button{aspect-ratio:auto;height:42px;font-size:13px;padding:0 10px}
+.wm-grid.wide.two{grid-template-columns:repeat(2,1fr)}

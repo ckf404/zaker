@@ -104,6 +104,24 @@
         <span class="val" id="wmOpacityVal">7%</span>
       </div>
 
+      <div style="margin:14px 0 6px;font-size:13px;font-weight:700">شكل العلامة</div>
+      <div class="wm-grid wide" id="wmStyleGrid">
+        <button type="button" data-style="solid">عادي</button>
+        <button type="button" data-style="outline">مفرّغ</button>
+        <button type="button" data-style="shadow">بظل</button>
+      </div>
+
+      <div style="margin:14px 0 6px;font-size:13px;font-weight:700">التكرار</div>
+      <div class="wm-grid wide two" id="wmRepeatGrid">
+        <button type="button" data-repeat="once">مرة واحدة</button>
+        <button type="button" data-repeat="grid">متكررة</button>
+      </div>
+      <div class="slider-row" id="wmRepeatBox" hidden>
+        <span style="font-size:13px;font-weight:700">أعمدة × صفوف</span>
+        <input id="wmCols" type="number" min="1" max="6" step="1" style="width:62px;padding:6px;border:1px solid var(--line);border-radius:8px;font:inherit">
+        <input id="wmRows" type="number" min="1" max="8" step="1" style="width:62px;padding:6px;border:1px solid var(--line);border-radius:8px;font:inherit">
+      </div>
+
       <div style="margin:14px 0 6px;font-size:13px;font-weight:700">المكان</div>
       <div class="wm-grid" id="wmGrid">
         <button type="button" data-pos="tl">↖</button>

@@ -170,7 +170,11 @@
       angle: wm.angle,
       size: wm.size,
       pos: wm.pos,
-      opacity: wm.opacity
+      opacity: wm.opacity,
+      style: wm.style,
+      repeat: wm.repeat,
+      cols: wm.cols,
+      rows: wm.rows
     });
   }
 
@@ -184,6 +188,15 @@
     [].forEach.call($('wmGrid').querySelectorAll('button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-pos') === wm.pos);
     });
+    [].forEach.call($('wmStyleGrid').querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-style') === wm.style);
+    });
+    [].forEach.call($('wmRepeatGrid').querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-repeat') === wm.repeat);
+    });
+    $('wmCols').value = wm.cols;
+    $('wmRows').value = wm.rows;
+    $('wmRepeatBox').hidden = wm.repeat !== 'grid';
     $('wmAscii').checked = !!wm.ascii;
     paintPreview();
     if (wm.image) {
@@ -210,6 +223,34 @@
   });
 
   $('wmText').addEventListener('input', paintPreview);
+
+  $('wmStyleGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-style]');
+    if (!b) return;
+    wm = S.setWm({ style: b.getAttribute('data-style') });
+    paintWm();
+  });
+
+  $('wmRepeatGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-repeat]');
+    if (!b) return;
+    wm = S.setWm({ repeat: b.getAttribute('data-repeat') });
+    paintWm();
+  });
+
+  function clampNum(v, lo, hi, dflt) {
+    var n = parseInt(v, 10);
+    if (!isFinite(n)) return dflt;
+    return Math.max(lo, Math.min(hi, n));
+  }
+  $('wmCols').addEventListener('change', function () {
+    wm = S.setWm({ cols: clampNum(this.value, 1, 6, 3) });
+    paintWm();
+  });
+  $('wmRows').addEventListener('change', function () {
+    wm = S.setWm({ rows: clampNum(this.value, 1, 8, 4) });
+    paintWm();
+  });
   $('wmGrid').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-pos]');
     if (!b) return;
@@ -343,7 +384,11 @@
         wmAngle: wm.angle,
         wmSize: wm.size,
         wmPos: wm.pos,
-        wmOpacity: wm.opacity
+        wmOpacity: wm.opacity,
+        wmStyle: wm.style,
+        wmRepeat: wm.repeat,
+        wmCols: wm.cols,
+        wmRows: wm.rows
       };
       window.ZakerPDF.build(o.packId, opts, function (i, n) {
         progress(done, total, 'بجهّز ' + label + '…', i, n);

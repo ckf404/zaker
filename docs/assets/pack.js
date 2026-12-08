@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var DEFAULT_WM = { angle: -18, size: 90, pos: 'center', opacity: 7 };
+  var DEFAULT_WM = { angle: -18, size: 90, pos: 'center', opacity: 7, style: 'solid', repeat: 'once', cols: 3, rows: 4 };
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -92,8 +92,8 @@
   /* بنرسم نص العلامة المائية مرة واحدة على canvas وبنحطه كصورة:
      الرسم على canvas بيشكّل الحروف العربية صح، والصورة بتطلع في الـPDF
      زي ما هي. أما نص DOM كبير أو SVG فكان بيتقطّع وقت التصدير. */
-  function wmTextImage(text) {
-    var FS = 200, PAD = 28;
+  function wmTextImage(text, style) {
+    var FS = 200, PAD = 40;
     var c = document.createElement('canvas');
     var g = c.getContext('2d');
     var font = '900 ' + FS + 'px "Noto Kufi Arabic", "Noto Sans Arabic", sans-serif';
@@ -104,11 +104,26 @@
     c.height = h;
     g = c.getContext('2d');
     g.font = font;
-    g.fillStyle = '#14213d';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
     try { g.direction = 'rtl'; } catch (e) {}
-    g.fillText(text, c.width / 2, h / 2);
+    var cx = c.width / 2, cy = h / 2;
+    if (style === 'outline') {
+      g.strokeStyle = '#14213d';
+      g.lineWidth = Math.max(2, Math.round(FS * 0.03));
+      g.lineJoin = 'round';
+      g.strokeText(text, cx, cy);
+    } else if (style === 'shadow') {
+      g.fillStyle = '#14213d';
+      g.shadowColor = 'rgba(20,33,61,0.55)';
+      g.shadowBlur = FS * 0.09;
+      g.shadowOffsetX = FS * 0.02;
+      g.shadowOffsetY = FS * 0.03;
+      g.fillText(text, cx, cy);
+    } else {
+      g.fillStyle = '#14213d';
+      g.fillText(text, cx, cy);
+    }
     return c.toDataURL('image/png');
   }
 
@@ -125,7 +140,8 @@
     bl: ['flex-end', 'flex-end']
   };
 
-  /* بيرسم العلامة المائية جوه أي عنصر (صفحة الملزمة أو بانل المعاينة) */
+  /* بيرسم العلامة المائية جوه أي عنصر (صفحة الملزمة أو بانل المعاينة).
+     o: {text, img, angle, size, pos, opacity, style, repeat, cols, rows} */
   function paintWatermark(el, o) {
     if (!el) return;
     var pos = POS[o.pos] ? o.pos : DEFAULT_WM.pos;
@@ -134,32 +150,47 @@
     var size = typeof o.size === 'number' ? o.size : DEFAULT_WM.size;
     var pct = typeof o.opacity === 'number' ? o.opacity : DEFAULT_WM.opacity;
     var alpha = Math.max(0.01, Math.min(1, pct / 100));
+    var style = o.style || DEFAULT_WM.style;
+    var tiled = o.repeat === 'grid';
+    var cols = Math.max(1, Math.min(6, Math.round(o.cols || DEFAULT_WM.cols)));
+    var rows = Math.max(1, Math.min(8, Math.round(o.rows || DEFAULT_WM.rows)));
+    var src = o.img || (o.text ? wmTextImage(o.text, style) : '');
 
     el.style.transform = 'none';
+    el.style.display = 'flex';
     el.style.alignItems = pair[0];
     el.style.justifyContent = pair[1];
     el.innerHTML = '';
-    if (o.img) {
+    if (!src) return;
+
+    function tile() {
       var im = document.createElement('img');
       im.className = 'wmi';
       im.alt = '';
-      im.src = o.img;
-      im.style.maxWidth = size + '%';
-      im.style.maxHeight = 'none';
-      im.style.transform = 'rotate(' + angle + 'deg)';
+      im.src = src;
       im.style.opacity = String(alpha);
-      el.appendChild(im);
-    } else if (o.text) {
-      var ti = document.createElement('img');
-      ti.className = 'wmi';
-      ti.alt = '';
-      ti.src = wmTextImage(o.text);
-      ti.style.maxWidth = size + '%';
-      ti.style.maxHeight = 'none';
-      ti.style.transform = 'rotate(' + angle + 'deg)';
-      ti.style.opacity = String(alpha);
-      el.appendChild(ti);
+      im.style.transform = 'rotate(' + angle + 'deg)';
+      im.style.maxHeight = 'none';
+      return im;
     }
+
+    if (!tiled) {
+      var one = tile();
+      one.style.maxWidth = size + '%';
+      el.appendChild(one);
+      return;
+    }
+    var g = document.createElement('div');
+    g.className = 'wm-repeat';
+    g.style.cssText = 'position:absolute;inset:2%;display:grid;gap:1%;align-items:center;justify-items:center;' +
+      'grid-template-columns:repeat(' + cols + ',1fr);grid-template-rows:repeat(' + rows + ',1fr);';
+    for (var i = 0; i < cols * rows; i++) {
+      var t = tile();
+      t.style.maxWidth = '100%';
+      t.style.maxHeight = '100%';
+      g.appendChild(t);
+    }
+    el.appendChild(g);
   }
 
   function applyWatermark(root, opts) {
@@ -169,7 +200,11 @@
       angle: typeof opts.wmAngle === 'number' ? opts.wmAngle : DEFAULT_WM.angle,
       size: typeof opts.wmSize === 'number' ? opts.wmSize : DEFAULT_WM.size,
       pos: POS[opts.wmPos] ? opts.wmPos : DEFAULT_WM.pos,
-      opacity: typeof opts.wmOpacity === 'number' ? opts.wmOpacity : DEFAULT_WM.opacity
+      opacity: typeof opts.wmOpacity === 'number' ? opts.wmOpacity : DEFAULT_WM.opacity,
+      style: opts.wmStyle || DEFAULT_WM.style,
+      repeat: opts.wmRepeat === 'grid' ? 'grid' : 'once',
+      cols: typeof opts.wmCols === 'number' ? opts.wmCols : DEFAULT_WM.cols,
+      rows: typeof opts.wmRows === 'number' ? opts.wmRows : DEFAULT_WM.rows
     };
     root.querySelectorAll('.wm').forEach(function (el) {
       if (!o.text && !o.img) { el.remove(); return; }
