@@ -15,6 +15,7 @@ const docs = join(root, 'docs');
 const argv = process.argv.slice(2);
 const opt = (n, d) => (argv.indexOf('--' + n) >= 0 ? argv[argv.indexOf('--' + n) + 1] : d);
 const packId = opt('pack', 'sci-g4-t1');
+const prefix = opt('prefix', '/zaker/');
 
 const chrome =
   process.env.CHROME ||
@@ -43,11 +44,11 @@ const TYPES = {
 // الخدمة تحت /zaker/ فقط، وبنسبة 404 لأي حاجة برة المسار ده — أقرب محاكاة للـPages.
 const server = createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (!url.pathname.startsWith('/zaker/')) {
-    res.writeHead(404).end('not under /zaker/');
+  if (!url.pathname.startsWith(prefix)) {
+    res.writeHead(404).end('outside prefix');
     return;
   }
-  let rel = decodeURIComponent(url.pathname.slice('/zaker/'.length));
+  let rel = decodeURIComponent(url.pathname.slice(prefix.length));
   if (rel === '' || rel.endsWith('/')) rel += 'index.html';
   const file = join(docs, rel);
   if (!file.startsWith(docs) || !existsSync(file)) {
@@ -60,7 +61,7 @@ const server = createServer(async (req, res) => {
 });
 
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const base = `http://127.0.0.1:${server.address().port}/zaker`;
+const base = `http://127.0.0.1:${server.address().port}${prefix.replace(/\/$/, '')}`;
 const out = mkdtempSync(join(tmpdir(), 'zk-pages-'));
 
 function chromeRun(args) {
