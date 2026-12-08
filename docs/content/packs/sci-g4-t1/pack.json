@@ -7,10 +7,16 @@
   "term": 1,
   "title": "العلوم — رابعة ابتدائي — الترم الأول",
   "files": [
-    "pages/summary.html",
-    "pages/chapter1.html",
-    "pages/test.html",
-    "pages/key.html"
+    "pages/front.html",
+    "pages/ch1.html",
+    "pages/ch2.html",
+    "pages/ch3.html",
+    "pages/ch4.html",
+    "pages/ch5.html",
+    "pages/ch6.html",
+    "pages/ch7.html",
+    "pages/ch8.html",
+    "pages/glossary.html"
   ],
-  "notes": "نموذج تجريبي: المحتوى عيّنة من الفصل الأول، مش المنهج كامل."
+  "notes": "ملخص كامل ٥٠ صفحة: مقدمة + ٨ فصول + مسرد المصطلحات."
 }

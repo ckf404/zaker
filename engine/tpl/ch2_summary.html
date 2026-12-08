@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+body { background:#eef1f4; }
+.page { background:#fff; }
+ul.b { margin:0; padding-right:5mm; font-size:10pt; line-height:1.9; color:#23303d; }
+ul.b li { margin-bottom:1.2mm; }
+ul.b li b { color:#14213d; }
+ul.b ul { padding-right:5mm; margin-top:1mm; }
+.chapnum { font-family:"Cairo",sans-serif; font-weight:900; font-size:46pt; color:#dfe8ee; line-height:1; }
+.coverline { font-family:"Cairo",sans-serif; font-weight:900; font-size:24pt; color:#14213d; line-height:1.2; }
+.lessons { display:grid; grid-template-columns:1fr 1fr; gap:2mm 3mm; margin-top:3mm; }
+.lesson { border:1.1px solid #dfe6ee; border-radius:2.4mm; padding:2mm 3mm; font-size:8.8pt; background:#fbfcfd; }
+.lesson .no { font-family:"Noto Kufi Arabic"; font-weight:700; color:#1f6f8b; font-size:8.4pt; }
+.lesson .pg { float:left; font-size:7.8pt; color:#6b7887; }
+table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
+.def .t { font-size:9.6pt; }
+.def .d { font-size:9.4pt; line-height:1.75; }
+.step .tx { font-size:10pt; line-height:1.8; }
+.tipbar { font-size:9.3pt; padding:2.6mm 3.6mm; line-height:1.7; }
+.small { font-size:9.4pt; line-height:1.8; }
+.sec-h { font-size:11.2pt; margin:5mm 0 2.6mm; }
+.note .gb { font-size:9.6pt; line-height:1.8; }
+</style>
+</head>
+<body>
+
+<!-- ===== p13 : chapter 2 cover ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ١٣ من ٥٠</div></div>
+  <div class="bar"><div class="ar">الفصل الثاني: كيف تنمو الحشرات؟</div><div class="en">Chapter 2</div></div>
+
+  <div style="margin-top:1mm">
+    <div class="small" style="font-family:'Noto Kufi Arabic';font-weight:700;color:#1f6f8b;font-size:9pt">الفصل الثاني</div>
+    <div class="coverline">كيف تنمو الحشرات؟</div>
+    <div class="small" style="margin-top:1.2mm">كتاب الوزارة ص ٢٦ – ٣٥ • ٣ دروس</div>
+  </div>
+
+  <div class="mm" style="margin-top:2mm">
+    <svg viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="h2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f6f8b"/><stop offset="1" stop-color="#2e7d5b"/></linearGradient></defs>
+      <g fill="none" stroke="#a9bfcc" stroke-width="2.4" stroke-linecap="round">
+        <path d="M596 165 C 640 165 650 66 690 66"/>
+        <path d="M596 165 C 640 165 650 264 690 264"/>
+        <path d="M404 165 C 360 165 350 66 310 66"/>
+        <path d="M404 165 C 360 165 350 264 310 264"/>
+      </g>
+      <g font-family="Noto Sans Arabic, sans-serif" text-anchor="middle">
+        <ellipse cx="500" cy="165" rx="104" ry="56" fill="url(#h2)"/>
+        <text x="500" y="160" fill="#fff" font-size="21" font-weight="700">دورة حياة الفراشة</text>
+        <text x="500" y="188" fill="#d9efe4" font-size="13">٤ مراحل</text>
+
+        <rect x="690" y="14" width="302" height="104" rx="14" fill="#f5faf7" stroke="#cfe0d6" stroke-width="1.6"/>
+        <text x="841" y="44" fill="#1c5a42" font-size="15" font-weight="700">١) البيضة</text>
+        <text x="841" y="70" fill="#23303d" font-size="13">البداية: بيض على السطح السفلي</text>
+        <text x="841" y="94" fill="#23303d" font-size="13">لأوراق النباتات</text>
+
+        <rect x="690" y="214" width="302" height="104" rx="14" fill="#f7fafc" stroke="#c9d9e4" stroke-width="1.6"/>
+        <text x="841" y="244" fill="#1f4d63" font-size="15" font-weight="700">٢) اليرقة</text>
+        <text x="841" y="270" fill="#23303d" font-size="13">بتأكل وتنمو وتنسلخ</text>
+        <text x="841" y="294" fill="#23303d" font-size="13">من جلدها عدة مرات</text>
+
+        <rect x="8" y="14" width="302" height="104" rx="14" fill="#f7fafc" stroke="#c9d9e4" stroke-width="1.6"/>
+        <text x="159" y="44" fill="#1f4d63" font-size="15" font-weight="700">٣) الشرنقة</text>
+        <text x="159" y="70" fill="#23303d" font-size="13">لا تتحرك، لكن جواها</text>
+        <text x="159" y="94" fill="#23303d" font-size="13">تغيرات مهمة جدًا</text>
+
+        <rect x="8" y="214" width="302" height="104" rx="14" fill="#fdf8f3" stroke="#e8d9c4" stroke-width="1.6"/>
+        <text x="159" y="244" fill="#8a5a1f" font-size="15" font-weight="700">٤) الحشرة البالغة</text>
+        <text x="159" y="270" fill="#23303d" font-size="13">الشكل المكتمل النمو</text>
+        <text x="159" y="294" fill="#23303d" font-size="13">بتضع البيض من جديد</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="sec-h">اللي هتتعلمه في الفصل ده</div>
+  <div class="lessons">
+    <div class="lesson"><span class="pg">ص ٢٦</span><div class="no">٢-١</div>البيض واليرقات — كيف تبدأ الحشرات حياتها</div>
+    <div class="lesson"><span class="pg">ص ٢٩</span><div class="no">٢-٢</div>الشرنقة والحشرات البالغة — ترتيب مراحل النمو</div>
+    <div class="lesson"><span class="pg">ص ٣٢</span><div class="no">٢-٣</div>تركيب جسم الحشرات البالغة — الرأس والصدر والبطن</div>
+    <div class="lesson"><span class="pg">ص ٣٤</span><div class="no">تدرب</div>أسئلة «حاول» و«تدرب» في نهاية كل درس</div>
+  </div>
+
+  <div class="tipbar">الترتيب اللي بييجي في كل اختبار: <b>بيضة ← يرقة ← شرنقة ← حشرة بالغة</b>. احفظه بالترتيب ده ومن غير ما تنقل مرحلة مكان مرحلة.</div>
+
+  <div class="foot"><div><span class="brand">{{WATERMARK}}</span> • العلوم — رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ١٣ من ٥٠</div></div>
+</div></div>
+
+<!-- ===== p14 : 2-1 ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ١٤ من ٥٠</div></div>
+  <div class="bar"><div class="ar">٢-١ البيض واليرقات</div><div class="en">Lesson 2-1</div></div>
+  <div class="src">المصدر: <b>كتاب الوزارة</b> ص ٢٦ – ٢٨</div>
+
+  <div class="sec-h">كيف تبدأ الحشرات حياتها؟</div>
+  <ul class="b">
+    <li>حياة الحشرات بتبدأ من <b>البيض</b>.</li>
+    <li>الفراشة بتحط بيضها على <b>السطح السفلي لأوراق النباتات</b>، عشان اليرقات تلاقي أكلها قريب.</li>
+    <li>لما البيضة تفقس، بيطلع منها <b>اليرقة</b>.</li>
+  </ul>
+
+  <div class="sec-h">اليرقة — إيه اللي بيحصل فيها؟</div>
+  <ul class="b">
+    <li>اليرقة شكلها مختلف تمامًا عن الحشرة البالغة.</li>
+    <li>بتأكل أوراق النباتات بشراهة، وبتكبر أكتر وأكتر.</li>
+    <li>جلدها مش بيكبر معاها، فـ<b>بتنسلخ</b> من جلدها عدة مرات، وكل مرة بيكبر حجمها.</li>
+  </ul>
+
+  <div class="note">
+    <div class="gh">خلّي بالك — الفرق اللي بيتلخبط</div>
+    <div class="gb">اليرقة <b>مش</b> حشرة صغيرة: شكلها مختلف، ومفيهاش أجنحة. هي <b>مرحلة</b> من مراحل النمو، واللي بتتحول بعد كده لشرنقة ثم حشرة بالغة.</div>
+  </div>
+
+  <div class="sec-h">نشاط «لنلاحظ» — إزاي نتابع؟</div>
+  <div class="steps">
+    <div class="step"><div class="num">١</div><div class="tx"><b>نبص على السطح السفلي للأوراق:</b> هناك بنلاقي البيض.</div></div>
+    <div class="step"><div class="num">٢</div><div class="tx"><b>نلاحظ اليرقة:</b> بنسجّل شكلها ولونها وحجمها، ونرسمها في بطاقة الملاحظات.</div></div>
+    <div class="step"><div class="num">٣</div><div class="tx"><b>نتابع التغيير:</b> اليرقة بتكبر وتنسلخ، وبعدها بتتحول لشرنقة.</div></div>
+  </div>
+
+  <div class="tipbar">سؤال متوقع: «ليه الفراشة بتحط البيض على السطح السفلي للورقة؟» — عشان تحمي البيض، وتخلي اليرقات الصغيرة تلاقي <b>غذاء</b> قريب منها بمجرد ما تفقس.</div>
+
+  <div class="foot"><div><span class="brand">{{WATERMARK}}</span> • العلوم — رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ١٤ من ٥٠</div></div>
+</div></div>
+
+<!-- ===== p15 : 2-2 ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ١٥ من ٥٠</div></div>
+  <div class="bar"><div class="ar">٢-٢ الشرنقة والحشرات البالغة</div><div class="en">Lesson 2-2</div></div>
+  <div class="src">المصدر: <b>كتاب الوزارة</b> ص ٢٩ – ٣١</div>
+
+  <div class="sec-h">تُغيّر الأشكال أثناء النمو</div>
+  <div class="small" style="margin-bottom:2mm">الفراشات بتنمو وفق الترتيب ده: <b>بيضة ← يرقة ← شرنقة ← حشرة بالغة</b>. وبتنتمي للمجموعة دي كمان <b>خنافس الروث</b> و<b>النحل</b>.</div>
+
+  <table class="cmp">
+    <tr><th style="width:30mm">المرحلة</th><th>إيه اللي بيحصل فيها؟</th></tr>
+    <tr><td class="h">البيضة</td><td>بداية الحياة، وبتتحط على السطح السفلي لأوراق النباتات.</td></tr>
+    <tr><td class="h">اليرقة</td><td>بتأكل وتنمو وبتنسلخ من جلدها عدة مرات.</td></tr>
+    <tr><td class="h">الشرنقة</td><td><b>لا تتحرك</b>، وبتدوّر كأنها في حالة سكون، لكن <b>جواها تغيرات مهمة</b>: جسمها بيتحول من صغير إلى حشرة بالغة.</td></tr>
+    <tr><td class="h">الحشرة البالغة</td><td>الشكل <b>المكتمل النمو</b> من الحشرة، وبتضع البيض لتبدأ <b>دورة حياة جديدة</b>.</td></tr>
+  </table>
+
+  <div class="sec-h">لحظة خروج الحشرة البالغة</div>
+  <ul class="b">
+    <li>بينشق <b>الغلاف الخارجي</b> وتخرج الحشرة.</li>
+    <li>الأجنحة بتكون <b>مجعدة</b> في البداية، لكنها بتتمد وتنبسط بعد فترة قصيرة.</li>
+  </ul>
+
+  <div class="sec-h">أسئلة «حاول» — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:62mm">الإجابة</th></tr>
+    <tr><td>تبدأ حياة الفراشات من…</td><td>البيض</td></tr>
+    <tr><td>المرحلة التي تلي البيضة تُسمّى…</td><td>اليرقة</td></tr>
+    <tr><td>نمو الفراشة: بيضة ← يرقة ← … ← فراشة بالغة</td><td>شرنقة</td></tr>
+    <tr><td>اليرقات بتكبر إزاي؟</td><td>بتنسلخ من جلدها عدة مرات</td></tr>
+  </table>
+
+  <div class="tipbar">أهم جملة: <b>الشرنقة لا تتحرك، لكن جواها تغيرات مهمة</b>. لو السؤال قال «هل الشرنقة مرحلة سكون تام؟» الإجابة: لا، هي هادية من بره وبتتغير من جوه.</div>
+
+  <div class="foot"><div><span class="brand">{{WATERMARK}}</span> • العلوم — رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ١٥ من ٥٠</div></div>
+</div></div>
+
+<!-- ===== p16 : 2-3 ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ١٦ من ٥٠</div></div>
+  <div class="bar"><div class="ar">٢-٣ تركيب جسم الحشرات البالغة</div><div class="en">Lesson 2-3</div></div>
+  <div class="src">المصدر: <b>كتاب الوزارة</b> ص ٣٢ – ٣٤</div>
+
+  <div class="sec-h">جسم الفراشة البالغة</div>
+  <ul class="b">
+    <li>بيتكوّن من <b>٣ أجزاء</b>: <b>الرأس</b>، و<b>الصدر</b>، و<b>البطن</b>.</li>
+    <li>لها <b>٦ أرجل</b>، وكلها متصلة بمنطقة <b>الصدر</b>.</li>
+    <li>على الرأس: <b>عينان</b>، و<b>فم</b>، وزوج واحد من <b>قرون الاستشعار</b>.</li>
+    <li>الحشرات البالغة لها <b>أجنحة</b>، على عكس اليرقات.</li>
+  </ul>
+
+  <div class="note">
+    <div class="gh">تعريف</div>
+    <div class="gb"><b>الحشرات</b>: الحيوانات التي تمتلك هذا التركيب الجسمي (٣ أجزاء + ٦ أرجل + قرنا استشعار). وبيُعد من الحشرات كمان: <b>اليعسوب</b> و<b>الجرادة</b> و<b>خنفساء الروث</b>.</div>
+  </div>
+
+  <div class="sec-h">حشرات ولا مش حشرات؟</div>
+  <table class="cmp">
+    <tr><th style="width:36mm">الحيوان</th><th style="width:24mm">عدد الأرجل</th><th>حشرة؟</th></tr>
+    <tr><td class="h">الفراشة</td><td>٦</td><td>نعم — ٣ أجزاء و٦ أرجل وقرنا استشعار</td></tr>
+    <tr><td class="h">الجرادة</td><td>٦</td><td>نعم</td></tr>
+    <tr><td class="h">اليعسوب</td><td>٦</td><td>نعم</td></tr>
+    <tr><td class="h">خنفساء الروث</td><td>٦</td><td>نعم</td></tr>
+    <tr><td class="h">العنكبوت</td><td>٨</td><td>لا — عنده ٨ أرجل، فمش حشرة</td></tr>
+  </table>
+
+  <div class="sec-h">نشاط «لنلاحظ أجسام الحشرات»</div>
+  <div class="steps">
+    <div class="step"><div class="num">١</div><div class="tx"><b>حدّد أجزاء الجسم:</b> لاحظ الأماكن اللي بينقسم عندها الجسم إلى أجزاء.</div></div>
+    <div class="step"><div class="num">٢</div><div class="tx"><b>افحص موضع اتصال الأرجل:</b> استخدم عدسة مكبّرة عشان تتأكد من الجزء اللي بتتصل بيه الأرجل (الصدر).</div></div>
+    <div class="step"><div class="num">٣</div><div class="tx"><b>قارنها بحيوانات تانية:</b> هل العناكب عندها نفس التركيب؟ اذكر عدد أرجلها للمقارنة.</div></div>
+  </div>
+
+  <div class="foot"><div><span class="brand">{{WATERMARK}}</span> • العلوم — رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ١٦ من ٥٠</div></div>
+</div></div>
+
+<!-- ===== p17 : chapter 2 review ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ١٧ من ٥٠</div></div>
+  <div class="bar"><div class="ar">الفصل الثاني في ٨ نقاط</div><div class="en">Chapter 2 review</div></div>
+
+  <table class="cmp">
+    <tr><th style="width:10mm">#</th><th>النقطة</th></tr>
+    <tr><td>١</td><td>حياة الحشرات بتبدأ من <b>البيض</b>، والفراشة بتحطه على السطح السفلي لأوراق النباتات.</td></tr>
+    <tr><td>٢</td><td>البيضة بتفقس ويطلع منها <b>اليرقة</b>، وبتأكل وتنمو و<b>بتنسلخ</b> من جلدها عدة مرات.</td></tr>
+    <tr><td>٣</td><td>ترتيب النمو: <b>بيضة ← يرقة ← شرنقة ← حشرة بالغة</b>.</td></tr>
+    <tr><td>٤</td><td><b>الشرنقة</b> لا تتحرك، لكن جواها تغيرات مهمة بتحوّل جسمها لحشرة بالغة.</td></tr>
+    <tr><td>٥</td><td><b>الحشرة البالغة</b> هي الشكل المكتمل النمو، وبتضع البيض لتبدأ دورة حياة جديدة.</td></tr>
+    <tr><td>٦</td><td>جسم الحشرة البالغة: <b>الرأس + الصدر + البطن</b>، و<b>٦ أرجل</b> كلها متصلة بالصدر.</td></tr>
+    <tr><td>٧</td><td>على الرأس: <b>عينان + فم + زوج واحد من قرون الاستشعار</b>، ولها <b>أجنحة</b> عكس اليرقات.</td></tr>
+    <tr><td>٨</td><td>من الحشرات: الفراشة، الجرادة، اليعسوب، خنفساء الروث. <b>العنكبوت مش حشرة</b> لأن عنده ٨ أرجل.</td></tr>
+  </table>
+
+  <div class="sec-h">تعريفات الفصل</div>
+  <div class="defs">
+    <div class="def"><div class="t">اليرقة</div><div class="d">المرحلة اللي بتطلع من البيضة، بتأكل وتنمو وتنسلخ من جلدها عدة مرات.</div></div>
+    <div class="def"><div class="t">الشرنقة</div><div class="d">مرحلة لا تتحرك فيها الحشرة، لكن بيحصل جواها تغيرات تحوّلها لحشرة بالغة.</div></div>
+    <div class="def"><div class="t">الحشرة البالغة</div><div class="d">الشكل المكتمل النمو من الحشرة، وبتضع البيض لتبدأ دورة حياة جديدة.</div></div>
+    <div class="def"><div class="t">قرون الاستشعار</div><div class="d">زوج واحد موجود على رأس الحشرة، بيساعدها على الإحساس بالبيئة حوالينها.</div></div>
+  </div>
+
+  <div class="tipbar">بعد الفصل الأول والتاني، انت جاهز للاختبار الأول في ملف الاختبارات (بيغطي الفصلين). راجع الجدولين دول قبل ما تبدأ تحل.</div>
+
+  <div class="foot"><div><span class="brand">{{WATERMARK}}</span> • رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ١٧ من ٥٠</div></div>
+</div></div>
+
+</body>
+</html>

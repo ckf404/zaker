@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+body { background:#eef1f4; }
+.page { background:#fff; }
+ul.b { margin:0; padding-right:5mm; font-size:10pt; line-height:1.9; color:#23303d; }
+ul.b li { margin-bottom:1.2mm; }
+ul.b li b { color:#14213d; }
+.coverline { font-family:"Cairo",sans-serif; font-weight:900; font-size:24pt; color:#14213d; line-height:1.2; }
+.lessons { display:grid; grid-template-columns:1fr 1fr; gap:2mm 3mm; margin-top:3mm; }
+.lesson { border:1.1px solid #dfe6ee; border-radius:2.4mm; padding:2mm 3mm; font-size:8.8pt; background:#fbfcfd; }
+.lesson .no { font-family:"Noto Kufi Arabic"; font-weight:700; color:#1f6f8b; font-size:8.4pt; }
+.lesson .pg { float:left; font-size:7.8pt; color:#6b7887; }
+table.cmp th, table.cmp td { font-size:9.5pt; padding:2.2mm 3mm; }
+.def .t { font-size:9.6pt; }
+.def .d { font-size:9.4pt; line-height:1.75; }
+.step .tx { font-size:10pt; line-height:1.8; }
+.tipbar { font-size:9.3pt; padding:2.6mm 3.6mm; line-height:1.7; }
+.small { font-size:9.4pt; line-height:1.8; }
+.sec-h { font-size:11.2pt; margin:5mm 0 2.6mm; }
+.note .gb { font-size:9.6pt; line-height:1.8; }
+</style>
+</head>
+<body>
+
+<!-- ===== p24 : chapter 4 cover ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ٢٤ من ٥٠</div></div>
+  <div class="bar"><div class="ar">الفصل الرابع: خصائص الضوء</div><div class="en">Chapter 4</div></div>
+
+  <div style="margin-top:1mm">
+    <div class="small" style="font-family:'Noto Kufi Arabic';font-weight:700;color:#1f6f8b;font-size:9pt">الفصل الرابع</div>
+    <div class="coverline">خصائص الضوء</div>
+    <div class="small" style="margin-top:1.2mm">كتاب الوزارة ص ٥٠ – ٦٧ • ٥ دروس + ركن إثرائي</div>
+  </div>
+
+  <div class="mm" style="margin-top:2mm">
+    <svg viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg">
+      <defs><linearGradient id="h4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f6f8b"/><stop offset="1" stop-color="#2e7d5b"/></linearGradient></defs>
+      <g fill="none" stroke="#a9bfcc" stroke-width="2.4" stroke-linecap="round">
+        <path d="M596 165 C 640 165 650 66 690 66"/>
+        <path d="M596 165 C 640 165 650 264 690 264"/>
+        <path d="M404 165 C 360 165 350 66 310 66"/>
+        <path d="M404 165 C 360 165 350 264 310 264"/>
+      </g>
+      <g font-family="Noto Sans Arabic, sans-serif" text-anchor="middle">
+        <ellipse cx="500" cy="165" rx="98" ry="56" fill="url(#h4)"/>
+        <text x="500" y="160" fill="#fff" font-size="22" font-weight="700">الضوء</text>
+        <text x="500" y="188" fill="#d9efe4" font-size="13">ينتقل • ينعكس • يعمل ظل</text>
+
+        <rect x="690" y="14" width="302" height="104" rx="14" fill="#f5faf7" stroke="#cfe0d6" stroke-width="1.6"/>
+        <text x="841" y="44" fill="#1c5a42" font-size="15" font-weight="700">الانتقال والانعكاس</text>
+        <text x="841" y="70" fill="#23303d" font-size="13">خطوط مستقيمة</text>
+        <text x="841" y="94" fill="#23303d" font-size="13">لامع = منتظم • خشن = مشتت</text>
+
+        <rect x="690" y="214" width="302" height="104" rx="14" fill="#f7fafc" stroke="#c9d9e4" stroke-width="1.6"/>
+        <text x="841" y="244" fill="#1f4d63" font-size="15" font-weight="700">تجميع الضوء</text>
+        <text x="841" y="270" fill="#23303d" font-size="13">عدسة مكبّرة ← نقطة صغيرة</text>
+        <text x="841" y="294" fill="#23303d" font-size="13">أكثر سطوعًا وأعلى حرارة</text>
+
+        <rect x="8" y="14" width="302" height="104" rx="14" fill="#f7fafc" stroke="#c9d9e4" stroke-width="1.6"/>
+        <text x="159" y="44" fill="#1f4d63" font-size="15" font-weight="700">الظلال والشمس</text>
+        <text x="159" y="70" fill="#23303d" font-size="13">الظل في الجهة المقابلة</text>
+        <text x="159" y="94" fill="#23303d" font-size="13">ظهيرة = ظل قصير</text>
+
+        <rect x="8" y="214" width="302" height="104" rx="14" fill="#fdf8f3" stroke="#e8d9c4" stroke-width="1.6"/>
+        <text x="159" y="244" fill="#8a5a1f" font-size="15" font-weight="700">الشمس والظل</text>
+        <text x="159" y="270" fill="#23303d" font-size="13">مشمس = أدفأ</text>
+        <text x="159" y="294" fill="#23303d" font-size="13">ظل = أبرد وأكثر رطوبة</text>
+      </g>
+    </svg>
+  </div>
+
+  <div class="sec-h">اللي هتتعلمه في الفصل ده</div>
+  <div class="lessons">
+    <div class="lesson"><span class="pg">ص ٥٠</span><div class="no">٤-١</div>كيف ينتقل ضوء الشمس؟ — مصادر الضوء والانعكاس</div>
+    <div class="lesson"><span class="pg">ص ٥٢</span><div class="no">٤-٢</div>تجميع الضوء — العدسة المكبّرة والحرارة</div>
+    <div class="lesson"><span class="pg">ص ٥٦</span><div class="no">٤-٣</div>الظلال والشمس (١) — تكوّن الظل واتجاهه</div>
+    <div class="lesson"><span class="pg">ص ٥٨</span><div class="no">٤-٤</div>الظلال والشمس (٢) — حركة الشمس والساعة الشمسية</div>
+    <div class="lesson"><span class="pg">ص ٦٢</span><div class="no">٤-٥</div>الشمس والظل — دفء الأرض ورطوبتها</div>
+    <div class="lesson"><span class="pg">ص ٦٦</span><div class="no">ركن إثرائي</div>الضوء والصوت في عرض الأهرامات</div>
+  </div>
+
+  <div class="sec-h">الفصل في فقرة واحدة</div>
+  <div class="small" style="line-height:1.95">الشمس مصدر الضوء، وضوؤها بينتقل في <b>خطوط مستقيمة</b>، ولما يقع على سطح لامع زي المرآة <b>بيرتد</b> (انعكاس)، ولو مرّت على عدسة مكبّرة بتتجمّع في نقطة فترتفع الحرارة. ولأن الضوء بينتقل في خطوط مستقيمة، بيتحجب لما يصطدم بجسم، فبيتكوّن <b>الظل</b> في الجهة المقابلة للشمس، وطوله بيتغير مع حركة الشمس، والأرض في الشمس أدفأ من الأرض في الظل.</div>
+
+  <div class="tipbar">أهم فكرتين في الفصل: <b>الضوء ينتقل في خطوط مستقيمة</b>، و<b>الظل بيتكوّن في الجهة المقابلة للشمس</b>. كل أسئلة الفصل تقريبًا بترجع للفكرتين دول.</div>
+
+  <div class="foot"><div><span class="brand">{{WATERMARK}}</span> • العلوم — رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ٢٤ من ٥٠</div></div>
+</div></div>
+
+<!-- ===== p25 : 4-1 ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ٢٥ من ٥٠</div></div>
+  <div class="bar"><div class="ar">٤-١ كيف ينتقل ضوء الشمس؟</div><div class="en">Lesson 4-1</div></div>
+  <div class="src">المصدر: <b>كتاب الوزارة</b> ص ٥٠ – ٥٢</div>
+
+  <div class="sec-h">مصادر الضوء</div>
+  <ul class="b">
+    <li><b>مصدر الضوء</b>: الجسم اللي بينبعث منه ضوءه الخاص، زي <b>الشمس</b> و<b>المصابيح</b>.</li>
+  </ul>
+
+  <div class="sec-h">الانعكاس</div>
+  <div class="note">
+    <div class="gh">تعريف</div>
+    <div class="gb"><b>الانعكاس</b>: ارتداد الضوء عندما يسقط على سطح جسم ما (مثل المرآة).</div>
+  </div>
+  <table class="cmp">
+    <tr><th style="width:40mm">نوع السطح</th><th>إزاي بيعكس الضوء؟</th></tr>
+    <tr><td class="h">أسطح لامعة وملساء (المرآة)</td><td>بتعكس الضوء <b>بشكل منتظم في اتجاه واحد</b>.</td></tr>
+    <tr><td class="h">أسطح خشنة (الحائط)</td><td>بتعكس الضوء <b>مشتتًا في اتجاهات مختلفة</b>.</td></tr>
+  </table>
+
+  <div class="sec-h">كيف ينتقل الضوء؟</div>
+  <ul class="b">
+    <li>ضوء الشمس بينتقل في <b>خطوط مستقيمة</b> ما لم يعترض مساره جسم.</li>
+    <li>الضوء المنعكس عن المرآة بينتقل <b>كمان في خطوط مستقيمة</b>.</li>
+    <li>يعني لو استخدمت مرآتين، تقدر توجّه الضوء لاتجاه مختلف، لأنه بيسير في خطوط مستقيمة بين المرآتين.</li>
+  </ul>
+
+  
+
+  <div class="tipbar">سؤال متوقع: ليه بنقدر نشوف مسار الضوء لما نرشّ نشا أو رذاذ ماء في الهواء؟ — لأن جزيئات النشا أو الماء بتعكس جزء من الضوء، فبيبان المسار المستقيم.</div>
+
+  <div class="foot"><div><span class="brand">{{WATERMARK}}</span> • العلوم — رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ٢٥ من ٥٠</div></div>
+</div></div>
+
+<!-- ===== p26 : 4-2 ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ٢٦ من ٥٠</div></div>
+  <div class="bar"><div class="ar">٤-٢ تجميع الضوء</div><div class="en">Lesson 4-2</div></div>
+  <div class="src">المصدر: <b>كتاب الوزارة</b> ص ٥٢ – ٥٥</div>
+
+  <div class="sec-h">إيه اللي بيحصل عند تجميع ضوء الشمس؟</div>
+  <ul class="b">
+    <li>لما نجمع ضوء الشمس في <b>نقطة واحدة</b> باستخدام عدسة مكبّرة، المكان ده بيبقى <b>أكثر سطوعًا</b> و<b>درجة حرارته ترتفع</b>.</li>
+    <li><b>كلما صغرت مساحة تجميع الضوء</b>، ارتفعت درجة الحرارة أكثر.</li>
+    <li>الورقة <b>السوداء</b> بتسخن أسرع من البيضاء، لأنها <b>بتمتص ضوء الشمس بصورة أفضل</b>.</li>
+  </ul>
+
+  <div class="sec-h">الطريقة الصحيحة لحرق الورق بسرعة</div>
+  <div class="note">
+    <div class="gh">الإجابة اللي بتيجي في الامتحان</div>
+    <div class="gb">حرّك العدسة المكبّرة حتى تصبح <b>نقطة الضوء صغيرة قدر الإمكان</b> — مش تخلّي الضوء يغطي مساحة واسعة.</div>
+  </div>
+
+  <div class="sec-h">أخطاء شائعة</div>
+  <table class="cmp">
+    <tr><th style="width:62mm">العبارة</th><th>صح ولا غلط</th></tr>
+    <tr><td>كل ما كبرت مساحة تجميع الضوء، الحرارة ترتفع أكثر</td><td><b>غلط</b> — العكس: كل ما صغرت المساحة، الحرارة أعلى</td></tr>
+    <tr><td>نقطة الضوء شديدة السطوع، وممكن نبصّ لها مدة طويلة</td><td><b>غلط</b> — ممنوع النظر للشمس أو لضوئها المجمّع</td></tr>
+    <tr><td>الورقة السوداء تسخن أسرع من البيضاء</td><td><b>صح</b> — لأنها تمتص الضوء أفضل</td></tr>
+  </table>
+
+  <div class="sec-h">أسئلة «حاول» — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:56mm">الإجابة</th></tr>
+    <tr><td>عندما تُجمَّع أشعة الشمس في نقطة واحدة، يصبح المكان…</td><td>أكثر سطوعًا وترتفع درجة حرارته</td></tr>
+    <tr><td>ما الطريقة الصحيحة لحرق الورق بسرعة؟</td><td>تحريك العدسة حتى تصبح نقطة الضوء صغيرة قدر الإمكان</td></tr>
+  </table>
+
+  <div class="tipbar">خد بالك: العدسة المكبّرة <b>بتجمّع</b> الضوء، ومش بتعمل ضوء جديد. الشمس هي <b>مصدر الضوء</b>، والعدسة أداة بتجمّعه.</div>
+
+  <div class="foot"><div><span class="brand">{{WATERMARK}}</span> • العلوم — رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ٢٦ من ٥٠</div></div>
+</div></div>
+
+<!-- ===== p27 : 4-3 ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ٢٧ من ٥٠</div></div>
+  <div class="bar"><div class="ar">٤-٣ الظلال والشمس (١)</div><div class="en">Lesson 4-3</div></div>
+  <div class="src">المصدر: <b>كتاب الوزارة</b> ص ٥٦ – ٥٧</div>
+
+  <div class="sec-h">إزاي بيتكوّن الظل؟</div>
+  <ul class="b">
+    <li>ضوء الشمس بينتقل في <b>خطوط مستقيمة</b>.</li>
+    <li>لما يصطدم بجسم ما، <b>بيتحجب الضوء</b>، وبيتكوّن خلفه <b>مكان مظلم</b> — وده اللي بنسميه <b>الظل</b>.</li>
+  </ul>
+
+  <div class="note">
+    <div class="gh">تعريف</div>
+    <div class="gb"><b>الظل</b>: المكان المظلم الذي يتكوّن خلف جسم عندما يحجب الضوء الذي يسير في خطوط مستقيمة.</div>
+  </div>
+
+  <div class="sec-h">اتجاه الظل</div>
+  <ul class="b">
+    <li>الظل بيتكوّن <b>دائمًا في الجهة المقابلة للشمس</b>.</li>
+    <li>لما الشمس تكون في الشرق، الظل بيكون في الغرب، والعكس.</li>
+    <li>الشمس والجسم والظل بيكونوا على <b>استقامة واحدة</b>.</li>
+  </ul>
+
+  <div class="sec-h">أسئلة «حاول» — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:60mm">الإجابة</th></tr>
+    <tr><td>لماذا يتكوّن الظل؟</td><td>لأن ضوء الشمس يسير في خطوط مستقيمة ويُحجب عندما يصطدم بجسم</td></tr>
+    <tr><td>الظل بيتكوّن في نفس اتجاه الشمس؟</td><td><b>غلط</b> — في الاتجاه المقابل للشمس</td></tr>
+    <tr><td>هل يمكن رؤية الظل بوضوح لو حجبت السحب الشمس؟</td><td><b>لا</b> — الظل بيبقى ضعيف جدًا أو مش باين</td></tr>
+  </table>
+
+  <div class="tipbar">القاعدة اللي تحفظها: <b>الشمس والجسم والظل على خط واحد</b>، والظل عكس الشمس بالظبط. أي سؤال عن اتجاه الظل بيرجع للقاعدة دي.</div>
+
+  <div class="foot"><div><span class="brand">{{WATERMARK}}</span> • العلوم — رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ٢٧ من ٥٠</div></div>
+</div></div>
+
+<!-- ===== p28 : 4-4 ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ٢٨ من ٥٠</div></div>
+  <div class="bar"><div class="ar">٤-٤ الظلال والشمس (٢)</div><div class="en">Lesson 4-4</div></div>
+  <div class="src">المصدر: <b>كتاب الوزارة</b> ص ٥٨ – ٦٢</div>
+
+  <div class="sec-h">حركة الشمس والظل</div>
+  <ul class="b">
+    <li>الشمس بتبان كأنها <b>بتشرق من الشرق</b>، وبعدين <b>بتغرب في الغرب</b>.</li>
+    <li>لما الشمس تتحرك، <b>اتجاه الظل بيتغير</b> كمان (بيكون دائمًا في الجهة المقابلة للشمس).</li>
+    <li>حتى مع نفس الجسم، اتجاه الظل وشكله بيختلفوا باختلاف الوقت.</li>
+  </ul>
+
+  <div class="sec-h">طول الظل</div>
+  <table class="cmp">
+    <tr><th style="width:44mm">وقت النهار</th><th>ارتفاع الشمس</th><th style="width:34mm">طول الظل</th></tr>
+    <tr><td class="h">الصباح والمساء</td><td>منخفضة</td><td><b>طويل</b></td></tr>
+    <tr><td class="h">الظهيرة</td><td>مرتفعة (أعلى ارتفاع)</td><td><b>قصير</b></td></tr>
+  </table>
+
+  <div class="sec-h">الساعة الشمسية</div>
+  <div class="note">
+    <div class="gh">تعريف</div>
+    <div class="gb"><b>الساعة الشمسية</b>: أداة تُستخدم لمعرفة الوقت بالاعتماد على القاعدة اللي بتقول إن <b>الظل يتحرك بطريقة منتظمة وثابتة</b> خلال النهار.</div>
+  </div>
+  <div class="small">حركة الشمس منتظمة وثابتة خلال النهار، فلو بصّيت على موضع الظل تقدر تعرف <b>الوقت التقريبي</b>. والساعة الشمسية مش بتشتغل في الليل ولا في المطر، لأن الشمس مش ظاهرة.</div>
+
+  
+
+  <div class="tipbar">أشهر سؤال: «متى يكون الظل أقصر؟» — <b>في الظهيرة</b> لما الشمس تكون في أعلى ارتفاع لها. وأطول ظل في الصباح والمساء.</div>
+
+    <div class="sec-h">أسئلة «تدرب» — وجوابها</div>
+  <table class="cmp">
+    <tr><th>السؤال</th><th style="width:56mm">الإجابة</th></tr>
+    <tr><td>عندما تتحرك الشمس، يتحرك الظل في…</td><td>الجهة المقابلة للشمس</td></tr>
+    <tr><td>ما اسم الأداة التي تُستخدم لمعرفة الوقت من تغيّر موضع الظل؟</td><td>الساعة الشمسية</td></tr>
+    <tr><td>هل يبقى اتجاه الظل ثابتًا طوال النهار حتى لو تحركت الشمس؟</td><td><b>غلط</b> — بيتغير مع حركة الشمس</td></tr>
+  </table>
+
+<div class="foot"><div><span class="brand">{{WATERMARK}}</span> • العلوم — رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ٢٨ من ٥٠</div></div>
+</div></div>
+
+<!-- ===== p29 : 4-5 ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ٢٩ من ٥٠</div></div>
+  <div class="bar"><div class="ar">٤-٥ الشمس والظل</div><div class="en">Lesson 4-5</div></div>
+  <div class="src">المصدر: <b>كتاب الوزارة</b> ص ٦٢ – ٦٥</div>
+
+  <div class="sec-h">الفرق بين الأرض في الشمس والأرض في الظل</div>
+  <table class="cmp">
+    <tr><th style="width:34mm">وجه المقارنة</th><th>الأرض في الشمس</th><th>الأرض في الظل</th></tr>
+    <tr><td class="h">درجة الحرارة</td><td><b>أدفأ</b> (أعلى)</td><td><b>أبرد</b></td></tr>
+    <tr><td class="h">الرطوبة</td><td>أقل رطوبة</td><td>غالبًا <b>أكثر رطوبة</b></td></tr>
+    <tr><td class="h">السبب</td><td>ضوء الشمس بيسخّن الأرض المعرضة له</td><td>مفيش أشعة شمس مباشرة</td></tr>
+  </table>
+
+  <div class="sec-h">ليه الأرض المشمسة بتسخن؟</div>
+  <ul class="b">
+    <li>ضوء الشمس <b>بيسخّن (بيرفع درجة حرارة)</b> الأرض المعرضة له.</li>
+    <li>درجة حرارة الأرض المشمسة <b>بترتفع مع مرور الوقت</b> نتيجة امتصاصها لأشعة الشمس.</li>
+    <li>حرارة الأرض بتعتمد على <b>مقدار ضوء الشمس</b> اللي بتستقبله.</li>
+  </ul>
+
+  
+
+  <div class="sec-h">أخطاء شائعة</div>
+  <table class="cmp">
+    <tr><th style="width:66mm">العبارة</th><th>صح ولا غلط</th></tr>
+    <tr><td>الإمساك بمقياس الحرارة بإحكام بالأصابع لتدفئته</td><td><b>غلط</b> — بيدّي قراءة غير صحيحة</td></tr>
+    <tr><td>عمل ظل حتى لا تسقط أشعة الشمس المباشرة على المقياس</td><td><b>صح</b></td></tr>
+  </table>
+
+  <div class="foot"><div><span class="brand">{{WATERMARK}}</span> • العلوم — رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ٢٩ من ٥٠</div></div>
+</div></div>
+
+<!-- ===== p30 : enrichment ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ٣٠ من ٥٠</div></div>
+  <div class="bar"><div class="ar">ركن إثرائي: سحر التاريخ الذي صنعه الضوء والصوت</div><div class="en">Enrichment</div></div>
+  <div class="src">المصدر: <b>كتاب الوزارة</b> ص ٦٦ – ٦٧</div>
+
+  <div class="sec-h">إيه اللي بيحصل عند الأهرامات ليلًا؟</div>
+  <div class="small" style="margin-bottom:2mm">في أهرامات الجيزة في مصر بيُقام عرض <b>الصوت والضوء</b>، بيروي قصة من التاريخ، لكنه بيعتمد بشكل كبير على قواعد <b>الضوء والصوت</b> اللي بنتعلمها في المدرسة.</div>
+
+  <div class="sec-h">١) الضوء الذي يسير في خطوط مستقيمة يضيء التاريخ</div>
+  <ul class="b">
+    <li>في العرض، بيتم توجيه <b>أشعة ليزر قوية</b> نحو أبو الهول والأهرامات من مسافة بعيدة.</li>
+    <li><b>قوة السير في خطوط مستقيمة:</b> العرض بيستفيد من إن الضوء بينتقل في خطوط مستقيمة عبر الهواء، فبيمكن توجيه أشعة الليزر بدقة للمكان المطلوب.</li>
+    <li><b>الألوان وانعكاس الضوء:</b> لما الضوء ينعكس عن أحجار الأهرامات، بيوصل لأعيننا بألوان جميلة ومبهرة.</li>
+  </ul>
+
+  <div class="sec-h">٢) «ذاكرة الحجارة» التي يرويها الصوت</div>
+  <ul class="b">
+    <li>الأهرامات وجدران المعابد اتصممت من أحجار ضخمة.</li>
+    <li><b>انعكاس الصوت:</b> الأحجار بتتميز بقدرتها على <b>عكس الصوت</b> بشكل جيد، وعشان كده أصوات الملوك القدماء كانت بتتردد داخل المعابد الضخمة.</li>
+    <li>مكبرات الصوت بتتحط في أماكن مدروسة، اعتمادًا على كيفية <b>انعكاس الصوت</b> عن الأحجار.</li>
+  </ul>
+
+  <div class="note">
+    <div class="gh">الركن في سطرين</div>
+    <div class="gb">عرض الأهرامات مش مجرد عرض فني: هو تطبيق حقيقي لـ<b>انتقال الضوء في خطوط مستقيمة</b> و<b>انعكاس الضوء والصوت</b> عن الأحجار.</div>
+  </div>
+
+  <div class="tipbar">لما تقرأ الفصل الخامس (الصوت) افتكر الركن ده — انعكاس الصوت عن الأحجار هيبقى مفهوم جدًا بعد درس انتقال الصوت.</div>
+
+  <div class="foot"><div><span class="brand">{{WATERMARK}}</span> • العلوم — رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ٣٠ من ٥٠</div></div>
+</div></div>
+
+<!-- ===== p31 : chapter 4 review ===== -->
+<div class="page"><div class="frame">
+  <div class="wm"><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span><span>{{WATERMARK}}</span></div>
+  <div class="meta"><div><b>العلوم</b> • الصف الرابع الابتدائي • الترم الأول</div><div>ملف الملخص • صفحة ٣١ من ٥٠</div></div>
+  <div class="bar"><div class="ar">الفصل الرابع في ١٠ نقاط</div><div class="en">Chapter 4 review</div></div>
+
+  <table class="cmp">
+    <tr><th style="width:10mm">#</th><th>النقطة</th></tr>
+    <tr><td>١</td><td><b>مصدر الضوء</b> = الجسم اللي بينبعث منه ضوءه الخاص، زي الشمس والمصابيح.</td></tr>
+    <tr><td>٢</td><td><b>الانعكاس</b> = ارتداد الضوء عند سقوطه على سطح جسم ما.</td></tr>
+    <tr><td>٣</td><td>الأسطح اللامعة الملساء (المرآة) تعكس الضوء <b>منتظمًا في اتجاه واحد</b>، والخشنة (الحائط) تعكسه <b>مشتتًا</b>.</td></tr>
+    <tr><td>٤</td><td>ضوء الشمس والضوء المنعكس بينتقلوا في <b>خطوط مستقيمة</b> ما لم يعترض مسارهم جسم.</td></tr>
+    <tr><td>٥</td><td>العدسة المكبّرة بتجمّع ضوء الشمس في نقطة، فالمكان يبقى <b>أكثر سطوعًا وأعلى حرارة</b>، وكل ما صغرت النقطة زادت الحرارة.</td></tr>
+    <tr><td>٦</td><td><b>الظل</b> بيتكوّن لأن الضوء بينتقل في خطوط مستقيمة وبيتحجب عند اصطدامه بجسم.</td></tr>
+    <tr><td>٧</td><td>الظل دائمًا في <b>الجهة المقابلة للشمس</b>، والشمس والجسم والظل على استقامة واحدة.</td></tr>
+    <tr><td>٨</td><td>الشمس بتشرق من <b>الشرق</b> وتغرب في <b>الغرب</b>، واتجاه الظل بيتغير مع حركتها.</td></tr>
+    <tr><td>٩</td><td>الظل <b>قصير في الظهيرة</b> و<b>طويل</b> في الصباح والمساء. و<b>الساعة الشمسية</b> بتقيس الوقت من حركة الظل.</td></tr>
+    <tr><td>١٠</td><td>الأرض المشمسة <b>أدفأ</b>، والأرض في الظل <b>أبرد وغالبًا أكثر رطوبة</b>.</td></tr>
+  </table>
+
+  <div class="sec-h">تعريفات الفصل</div>
+  <div class="defs">
+    <div class="def"><div class="t">مصدر الضوء</div><div class="d">الجسم الذي ينبعث منه ضوؤه الخاص، مثل الشمس والمصابيح.</div></div>
+    <div class="def"><div class="t">الانعكاس</div><div class="d">ارتداد الضوء عندما يسقط على سطح جسم ما.</div></div>
+    <div class="def"><div class="t">الظل</div><div class="d">المكان المظلم الذي يتكوّن خلف جسم يحجب الضوء.</div></div>
+    <div class="def"><div class="t">الساعة الشمسية</div><div class="d">أداة تُستخدم لمعرفة الوقت من حركة الظل المنتظمة خلال النهار.</div></div>
+  </div>
+
+  <div class="tipbar">أكتر حاجة بتتسأل في الفصل ده: اتجاه الظل وطوله في أوقات النهار، والفرق بين الانعكاس المنتظم والمشتت.</div>
+
+  <div class="foot"><div><span class="brand">{{WATERMARK}}</span> • العلوم — رابعة ابتدائي — الترم الأول</div><div class="srcf">إعداد: {{TEACHER}} &nbsp;•&nbsp; واتساب: {{PHONE}}</div><div class="pgnum">صفحة ٣١ من ٥٠</div></div>
+</div></div>
+
+</body>
+</html>
