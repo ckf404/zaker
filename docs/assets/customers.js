@@ -106,5 +106,15 @@
     r.readAsText(f);
   });
 
-  render();
+  S.onChange(function () { render(); });
+
+  S.init().then(function (s) {
+    render();
+    if (s.needLogin) {
+      S.showLogin(function () {
+        render();
+        toast('اتزامن');
+      });
+    }
+  });
 })();

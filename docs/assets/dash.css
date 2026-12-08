@@ -108,3 +108,37 @@ textarea{min-height:70px;resize:vertical}
 }
 .toast.show{opacity:1}
 .warn{background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;border-radius:11px;padding:11px 13px;font-size:13px}
+
+/* ---------- شريط حالة المزامنة ---------- */
+.sync-chip{
+  position:fixed; inset-inline-start:12px; bottom:12px; z-index:45;
+  display:flex; align-items:center; gap:8px; max-width:72vw;
+  background:var(--card); border:1px solid var(--line); border-radius:999px;
+  padding:8px 13px; font-size:13px; font-weight:700; color:var(--deep);
+  box-shadow:0 8px 22px rgba(15,61,62,.14); cursor:pointer;
+}
+.sync-chip .dot{width:8px;height:8px;border-radius:50%;background:#94a3b8;flex:none}
+.sync-chip.ok .dot{background:#1f9d55}
+.sync-chip.busy .dot{background:#e0a800}
+.sync-chip.off .dot{background:#d64545}
+.sync-chip.local .dot{background:#94a3b8}
+.sync-chip .txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- شاشة الدخول ---------- */
+.login-overlay{
+  position:fixed; inset:0; z-index:60; display:none;
+  align-items:center; justify-content:center; padding:18px;
+  background:rgba(15,61,62,.55);
+}
+.login-overlay.show{display:flex}
+.login-card{
+  background:var(--card); border-radius:16px; padding:20px; width:100%; max-width:360px;
+  display:flex; flex-direction:column; gap:10px; box-shadow:0 24px 60px rgba(0,0,0,.28);
+}
+.login-card h2{margin:0;font-size:20px;color:var(--deep)}
+.login-card .sub{margin:0;font-size:13px;color:var(--muted)}
+.login-card input{
+  font:inherit; font-size:16px; padding:12px; border:1px solid var(--line);
+  border-radius:10px; background:#fff; color:var(--ink);
+}
+.login-card .err{margin:0;min-height:18px;font-size:13px;color:#c0392b}

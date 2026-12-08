@@ -37,13 +37,15 @@
     return;
   }
   $('page').hidden = false;
-  $('topName').textContent = cust.name || 'ملف العميل';
-
-  /* ---------- بيانات العميل ---------- */
-  $('fName').value = cust.name || '';
-  $('fPhone').value = cust.phone || '';
-  $('fNote').value = cust.note || '';
-  $('wmText').value = cust.name || '';
+  function paintCustomer() {
+    $('topName').textContent = (cust && cust.name) || 'ملف العميل';
+    /* ---------- بيانات العميل ---------- */
+    $('fName').value = (cust && cust.name) || '';
+    $('fPhone').value = (cust && cust.phone) || '';
+    $('fNote').value = (cust && cust.note) || '';
+    if (!$('wmText').value) $('wmText').value = (cust && cust.name) || '';
+  }
+  paintCustomer();
 
   $('saveBtn').addEventListener('click', function () {
     var name = $('fName').value.trim();
@@ -65,6 +67,7 @@
   /* ---------- الطلبات ---------- */
   function renderOrders() {
     cust = S.get(cid);
+    if (!cust) { $('status').textContent = 'العميل مش موجود على الجهاز ده لسه — حدّث الصفحة.'; return; }
     var orders = cust.orders || [];
     $('orderCount').textContent = orders.length;
     $('noOrders').hidden = orders.length > 0;
@@ -325,4 +328,25 @@
       $('status').textContent = 'مش قادر أحمّل قائمة المواد. حدّث الصفحة.';
       paintWm();
     });
+
+  /* ---------- مزامنة + دخول ---------- */
+  S.init().then(function (s) {
+    cust = cid ? S.get(cid) : null;
+    if (cust) {
+      paintCustomer();
+      renderOrders();
+    }
+    if (s.needLogin) {
+      S.showLogin(function () {
+        S.init().then(function () {
+          cust = cid ? S.get(cid) : null;
+          if (cust) {
+            paintCustomer();
+            renderOrders();
+            toast('اتزامن');
+          }
+        });
+      });
+    }
+  });
 })();
