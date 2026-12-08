@@ -557,6 +557,26 @@
     });
   }
 
+  /* ختم ملفات الملازم الجاهزة ببيانات العميل */
+  function stampBlob(blob) {
+    if (!window.ZakerStamp) return Promise.resolve(blob);
+    return blob.arrayBuffer()
+      .then(function (buf) {
+        return window.ZakerStamp.stampPdf(buf, {
+          name: (cust && cust.name) || '',
+          phone: (cust && cust.phone) || '',
+          wmText: ($('wmText').value || (cust && cust.name) || '').trim(),
+          wmImage: wm.image,
+          withText: wm.withText !== false,
+          wmAngle: wm.angle,
+          wmSize: wm.size,
+          wmOpacity: wm.opacity
+        });
+      })
+      .then(function (bytes) { return new Blob([bytes], { type: 'application/pdf' }); })
+      .catch(function () { return blob; });
+  }
+
   /* ---------- تنزيل منظم: فولدر باسم العميل أو ملف مضغوط واحد ---------- */
   var dirHandle = null;
   var DB_NAME = 'zaker-fs';
@@ -760,9 +780,12 @@
         })
           .then(function (blob) {
             var nm = book.grade + ' - ج' + book.part + ' ' + book.kind;
-            made.push({ name: nm + '.pdf', blob: blob });
-            S.markGenerated(cust.id, o.id);
-            done++;
+            paintProgress('بختم بيانات العميل على ' + label + '…');
+            return stampBlob(blob).then(function (out) {
+              made.push({ name: nm + '.pdf', blob: out });
+              S.markGenerated(cust.id, o.id);
+              done++;
+            });
           })
           .catch(function (err) {
             failed.push(label + ' (' + (err && err.message ? err.message : 'خطأ') + ')');
