@@ -1,0 +1,15 @@
+{
+  // إعداد نشر ذاكر على Cloudflare Workers مع بوابة حماية.
+  // wrangler deploy   (من جذر الريبو)
+  "name": "zaker",
+  "main": "deploy/cloudflare/worker.mjs",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./docs",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "observability": {
+    "enabled": true
+  }
+}
