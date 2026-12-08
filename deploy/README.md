@@ -70,3 +70,14 @@ npx wrangler secret put ZAKER_USER     # اختياري، الافتراضي zak
   «حفظ كـ PDF» (مع قفل «الرؤوس والتذييلات»).
 - الفحص الآلي قبل أي نشر: `node tools/audit-overflow.mjs` (لازم PASS).
 - `docs/` بيتحدّث بأدوات: `pack-install` → `restyle` → `mark-tight` → `scan-packs`.
+
+---
+
+## الحالة الحالية (منشور)
+
+- **الموقع شغّال:** https://ckf404.github.io/zaker/
+- الريبو: https://github.com/ckf404/zaker (عام)
+- Pages: من `main` / مجلد `docs` — أي push على `main` بينشر أوتوماتيك في دقيقة تقريبًا.
+- التوكن محفوظ في الخزنة باسم «GitHub token (zaker)» (صلاحية repo، ينتهي ٧ يناير ٢٠٢٧).
+
+**طريقة تحديث الموقع:** عدّل → `git add -A && git commit -m "..."` → `git push origin main`.
