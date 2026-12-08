@@ -535,6 +535,28 @@
     paintProgress(t);
   }
 
+  /* تنزيل ملف الـPDF الجاهز مع تتبّع البايتات عشان الشريط يتحرك فعلاً */
+  function fetchBlobWithProgress(url, onFrac) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var total = Number(r.headers.get('content-length') || 0);
+      if (!r.body || !r.body.getReader || !total) return r.blob();
+      var reader = r.body.getReader();
+      var chunks = [];
+      var got = 0;
+      function pump() {
+        return reader.read().then(function (res) {
+          if (res.done) return new Blob(chunks, { type: r.headers.get('content-type') || 'application/pdf' });
+          chunks.push(res.value);
+          got += res.value.length;
+          if (onFrac) onFrac(Math.min(1, got / total));
+          return pump();
+        });
+      }
+      return pump();
+    });
+  }
+
   function generate(orders) {
     if (busy || !orders.length) return;
     setBusy(true);
@@ -572,8 +594,10 @@
           done++;
           return next();
         }
-        fetch(book.file)
-          .then(function (r) { return r.blob(); })
+        fetchBlobWithProgress(book.file, function (f) {
+          if (job) { job.curPages = 1; job.curPage = f; }
+          paintProgress('بنزّل ' + label + '… ' + Math.round(f * 100) + '%');
+        })
           .then(function (blob) {
             var nm = book.grade + ' - ج' + book.part + ' ' + book.kind;
             window.ZakerPDF.download(blob, nm);
@@ -619,6 +643,8 @@
             chapter: o.chapterTitle || '',
             phone: cust.phone
           });
+          if (job) { job.curPages = 1; job.curPage = 1; }
+          paintProgress('بحفظ ملف ' + label + '…');
           window.ZakerPDF.download(res.blob, fname);
           made.push(fname + '.pdf');
           S.markGenerated(cust.id, o.id);
@@ -637,8 +663,24 @@
   $('prepAll').addEventListener('click', function () {
     var all = (cust.orders || []).slice();
     if (!all.length) { toast('مفيش مواد في الطلبات'); return; }
-    generate(all);
+    var fresh = all.filter(function (o) { return !o.generatedAt; });
+    if (!fresh.length) {
+      toast('كله متجهّز قبل كده — استخدم «أعد تجهيز الكل» لو عايز تعيده');
+      return;
+    }
+    if (fresh.length < all.length) {
+      toast('هجهّز ' + fresh.length + ' جديد، و' + (all.length - fresh.length) + ' متجهّزين قبل كده اتخطّوا');
+    }
+    generate(fresh);
   });
+
+  if ($('prepRedo')) {
+    $('prepRedo').addEventListener('click', function () {
+      var all = (cust.orders || []).slice();
+      if (!all.length) { toast('مفيش مواد في الطلبات'); return; }
+      generate(all);
+    });
+  }
 
   $('prepSel').addEventListener('click', function () {
     generate(selectedOrders());

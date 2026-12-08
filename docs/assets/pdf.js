@@ -3,6 +3,38 @@
 (function () {
   'use strict';
 
+  /* المكتبات التقيلة (html2canvas + jsPDF) بتتحمّل أول مرة تجهّز ملزمة بس،
+     مش مع فتح الصفحة — عشان الصفحة تفتح خفيف على الموبايل. */
+  var V = (function () {
+    var s = document.querySelector('script[src*="pdf.js"]');
+    var m = s && s.getAttribute('src').match(/[?&]v=([^&]+)/);
+    return m ? m[1] : '';
+  })();
+  var libsPromise = null;
+
+  function loadScript(src) {
+    return new Promise(function (resolve, reject) {
+      var el = document.createElement('script');
+      el.src = src;
+      el.onload = function () { resolve(); };
+      el.onerror = function () { reject(new Error('مش قادر أحمّل ' + src)); };
+      document.head.appendChild(el);
+    });
+  }
+
+  function ensureLibs() {
+    if (window.jspdf && window.jspdf.jsPDF && window.html2canvas) return Promise.resolve();
+    if (libsPromise) return libsPromise;
+    var q = V ? '?v=' + V : '';
+    libsPromise = loadScript('assets/vendor/html2canvas.min.js' + q)
+      .then(function () { return loadScript('assets/vendor/jspdf.umd.min.js' + q); })
+      .then(function () {
+        if (!window.jspdf || !window.html2canvas) throw new Error('مكتبات الـPDF مش محمّلة');
+      })
+      .catch(function (e) { libsPromise = null; throw e; });
+    return libsPromise;
+  }
+
   function libs() {
     var jsPDFCtor = (window.jspdf && window.jspdf.jsPDF) || window.jsPDF;
     if (!jsPDFCtor) throw new Error('مكتبة jsPDF مش محمّلة');
@@ -20,6 +52,10 @@
 
   /* opts: teacher, phone, watermark, wmImage, wmAngle, wmSize, wmPos, scale, quality */
   function build(packId, opts, onProgress) {
+    return ensureLibs().then(function () { return buildNow(packId, opts, onProgress); });
+  }
+
+  function buildNow(packId, opts, onProgress) {
     var o = opts || {};
     var jsPDF = libs();
     var host = document.createElement('div');
@@ -97,5 +133,5 @@
     return sanitize(parts.filter(Boolean).join(' - '));
   }
 
-  window.ZakerPDF = { build: build, download: download, fileName: fileName, sanitize: sanitize };
+  window.ZakerPDF = { build: build, ensureLibs: ensureLibs, download: download, fileName: fileName, sanitize: sanitize };
 })();
