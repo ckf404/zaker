@@ -384,11 +384,16 @@
     return touch(c);
   }
 
-  function markGenerated(id, orderId) {
+  /* sig: بصمة إعدادات العلامة المائية وقت التجهيز — بنخزّنها مع الطلب عشان
+     نعرف نعيد بناءه لوحده لو الإعدادات اتغيرت. */
+  function markGenerated(id, orderId, sig) {
     var c = get(id);
     if (!c) return null;
     (c.orders || []).forEach(function (o) {
-      if (o.id === orderId) o.generatedAt = Date.now();
+      if (o.id === orderId) {
+        o.generatedAt = Date.now();
+        if (sig) o.wmSig = String(sig);
+      }
     });
     return touch(c);
   }

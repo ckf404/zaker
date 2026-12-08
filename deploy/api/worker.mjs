@@ -186,6 +186,7 @@ function cleanCustomers(list) {
         .map((x) => String(x || '').slice(0, 40))
         .filter(Boolean),
       orders: (Array.isArray(c.orders) ? c.orders : []).slice(0, 200).map((o) => ({
+        wmSig: o.wmSig ? String(o.wmSig).slice(0, 240) : undefined,
         id: String(o.id || ''),
         packId: String(o.packId || '').slice(0, 60),
         chapter: String(o.chapter || '').slice(0, 60),

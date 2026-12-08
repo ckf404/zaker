@@ -347,6 +347,20 @@
     });
   }
 
+  /* بصمة إعدادات العلامة المائية: لو اتغيرت، أي طلب متجهّز قبل كده لازم
+     يتبني تاني لوحده — من غير ما المستخدم يفتكر يضغط «أعد تجهيز». */
+  function wmSignature() {
+    var img = wm.image || '';
+    return [
+      wm.angle, wm.size, wm.pos, wm.opacity, wm.style, wm.repeat, wm.cols, wm.rows,
+      wm.withText === false ? '0' : '1',
+      img ? img.length + ':' + img.slice(-24) : '',
+      ($('wmText').value || '').trim(),
+      (cust && cust.name) || '',
+      (cust && cust.phone) || ''
+    ].join('|');
+  }
+
   function paintWm() {
     $('wmAngle').value = wm.angle;
     $('wmAngleVal').textContent = wm.angle + '°';
@@ -818,6 +832,7 @@
   function generate(orders) {
     if (busy || !orders.length) return;
     primeDirPermission();
+    var buildSig = wmSignature();
     setBusy(true);
     var total = orders.length;
     var done = 0;
@@ -865,7 +880,7 @@
             paintProgress('بختم بيانات العميل على ' + label + '…');
             return stampBlob(blob).then(function (out) {
               made.push({ name: nm + '.pdf', blob: out });
-              S.markGenerated(cust.id, o.id);
+              S.markGenerated(cust.id, o.id, buildSig);
               done++;
             });
           })
@@ -918,7 +933,7 @@
           if (job) { job.curPages = 1; job.curPage = 1; }
           paintProgress('جهّزت ' + label + '…');
           made.push({ name: fname + '.pdf', blob: res.blob });
-          S.markGenerated(cust.id, o.id);
+          S.markGenerated(cust.id, o.id, buildSig);
           done++;
           return new Promise(function (r) { setTimeout(r, 450); });
         })
@@ -934,13 +949,14 @@
   $('prepAll').addEventListener('click', function () {
     var all = (cust.orders || []).slice();
     if (!all.length) { toast('مفيش مواد في الطلبات'); return; }
-    var fresh = all.filter(function (o) { return !o.generatedAt; });
+    var sig = wmSignature();
+    var fresh = all.filter(function (o) { return !o.generatedAt || o.wmSig !== sig; });
     if (!fresh.length) {
-      toast('كله متجهّز قبل كده — استخدم «أعد تجهيز الكل» لو عايز تعيده');
+      toast('كله متجهّز بنفس الإعدادات — استخدم «أعد تجهيز الكل» لو عايز تعيده');
       return;
     }
     if (fresh.length < all.length) {
-      toast('هجهّز ' + fresh.length + ' جديد، و' + (all.length - fresh.length) + ' متجهّزين قبل كده اتخطّوا');
+      toast('هجهّز ' + fresh.length + ' لأن إعدادات العلامة اتغيرت، و' + (all.length - fresh.length) + ' زي ما هما');
     }
     generate(fresh);
   });
