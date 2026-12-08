@@ -93,6 +93,7 @@
       return sanitize(['zaker', opts.packId || '', opts.phone || ''].filter(Boolean).join(' '));
     }
     var parts = [opts.teacher || '', opts.subject || '', opts.grade || '', opts.term || ''];
+    if (opts.chapter) parts.push(opts.chapter);
     return sanitize(parts.filter(Boolean).join(' - '));
   }
 

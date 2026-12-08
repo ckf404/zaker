@@ -79,10 +79,21 @@
 
     <section class="card">
       <h2>إضافة مواد</h2>
-      <p class="sub">اختار مادة أو أكتر — كل مادة ليها صفها.</p>
-      <div id="available"></div>
-      <p id="noAvailable" class="empty" hidden>كل المواد المتاحة مضافة بالفعل.</p>
-      <button id="addSel" class="btn" type="button">أضف المحدد للطلبات</button>
+      <p class="sub">اختار المادة، وبعدها القسم اللي عايزه — كل فصل لوحده أو الملزمة كاملة.</p>
+      <div class="row">
+        <label class="field">
+          <span>المادة</span>
+          <select id="pickPack"></select>
+        </label>
+        <label class="field">
+          <span>القسم</span>
+          <select id="pickChapter"></select>
+        </label>
+      </div>
+      <div class="row">
+        <button id="addPick" class="btn" type="button">أضف للطلبات</button>
+      </div>
+      <p id="noAvailable" class="empty" hidden>مفيش مواد متاحة.</p>
     </section>
 
     <section class="card">

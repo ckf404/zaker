@@ -15,7 +15,69 @@
       "subjectName": "العلوم",
       "term": 1,
       "title": "العلوم — رابعة ابتدائي — الترم الأول",
-      "pages": 60
+      "pages": 60,
+      "chapters": [
+        {
+          "id": "front",
+          "file": "pages/front.html",
+          "title": "المقدمة والفهرس",
+          "pages": 3
+        },
+        {
+          "id": "ch1",
+          "file": "pages/ch1.html",
+          "title": "الفصل الأول: الطبيعة من حولنا",
+          "pages": 12
+        },
+        {
+          "id": "ch2",
+          "file": "pages/ch2.html",
+          "title": "الفصل الثاني: كيف تنمو الحشرات؟",
+          "pages": 6
+        },
+        {
+          "id": "ch3",
+          "file": "pages/ch3.html",
+          "title": "الفصل الثالث: كيف تنمو النباتات؟",
+          "pages": 7
+        },
+        {
+          "id": "ch4",
+          "file": "pages/ch4.html",
+          "title": "الفصل الرابع: خصائص الضوء",
+          "pages": 9
+        },
+        {
+          "id": "ch5",
+          "file": "pages/ch5.html",
+          "title": "الفصل الخامس: خصائص الصوت",
+          "pages": 6
+        },
+        {
+          "id": "ch6",
+          "file": "pages/ch6.html",
+          "title": "الفصل السادس: قوة الرياح",
+          "pages": 4
+        },
+        {
+          "id": "ch7",
+          "file": "pages/ch7.html",
+          "title": "الفصل السابع: قوة المطاط",
+          "pages": 5
+        },
+        {
+          "id": "ch8",
+          "file": "pages/ch8.html",
+          "title": "الفصل الثامن: التربة والماء والحياة في مصر",
+          "pages": 5
+        },
+        {
+          "id": "glossary",
+          "file": "pages/glossary.html",
+          "title": "مسرد المصطلحات",
+          "pages": 3
+        }
+      ]
     }
   ]
 }

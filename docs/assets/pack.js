@@ -235,6 +235,11 @@
       .then(function (res) {
         var total = 0;
         res.files.forEach(function (raw, idx) {
+          /* لو الطلب لقسم/فصل واحد، بنبني صفحات الملف بتاعه بس */
+          if (o.chapter) {
+            var want = (res.pack.chapters || []).filter(function (c) { return c.id === o.chapter; })[0];
+            if (want && res.pack.files[idx] !== want.file) return;
+          }
           var scope = '.doc-' + (idx + 1) + '-' + Math.random().toString(36).slice(2, 7);
           var parsed = new DOMParser().parseFromString(substitute(raw, o), 'text/html');
           var css = [].slice.call(parsed.querySelectorAll('style')).map(function (s) {

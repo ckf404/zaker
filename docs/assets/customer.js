@@ -78,7 +78,7 @@
         return (
           '<div class="order' + (o.generatedAt ? ' done' : '') + '">' +
           '<input type="checkbox" data-sel="' + esc(o.id) + '"' + checked + ' style="width:20px;height:20px;accent-color:#2e7d5b">' +
-          '<span class="info"><span class="nm">' + esc(o.subject || o.packId) + ' — ' + esc(o.grade || '') + '</span>' +
+          '<span class="info"><span class="nm">' + esc(o.subject || o.packId) + ' — ' + esc(o.grade || '') + (o.chapterTitle ? ' · ' + esc(o.chapterTitle) : '') + '</span>' +
           '<span class="meta">الترم ' + esc(termName(o.term)) + ' · ' +
           (o.generatedAt ? 'اتجهزت ' + new Date(o.generatedAt).toLocaleDateString('ar-EG') : 'لسه متجهزتش') +
           '</span></span>' +
@@ -109,11 +109,11 @@
         S.removeOrder(cust.id, oid);
         delete selected[oid];
         renderOrders();
-        renderAvailable();
+        renderPicker();
       });
     });
     updateSelButton();
-    renderAvailable();
+    renderPicker();
   }
 
   function selectedOrders() {
@@ -126,36 +126,70 @@
     $('prepSel').textContent = n ? 'تجهيز المحدد (' + n + ')' : 'تجهيز المحدد';
   }
 
-  /* ---------- المواد المتاحة ---------- */
-  function renderAvailable() {
-    var have = {};
-    (cust.orders || []).forEach(function (o) { have[o.packId] = true; });
-    var avail = packs.filter(function (p) { return !have[p.id]; });
-    $('noAvailable').hidden = avail.length > 0;
-    $('addSel').disabled = avail.length === 0;
-    $('available').innerHTML = avail
+  /* ---------- اختيار المادة والقسم ---------- */
+  function chaptersOf(p) {
+    if (!p) return [];
+    return (p.chapters || []).slice();
+  }
+
+  function renderPicker() {
+    var sel = $('pickPack');
+    if (!sel) return;
+    var prev = sel.value;
+    if (!packs.length) {
+      sel.innerHTML = '<option value="">مفيش مواد</option>';
+      $('noAvailable').hidden = false;
+      $('pickChapter').innerHTML = '<option value="">—</option>';
+      $('addPick').disabled = true;
+      return;
+    }
+    $('noAvailable').hidden = true;
+    $('addPick').disabled = false;
+    sel.innerHTML = packs
       .map(function (p) {
-        return (
-          '<label class="pick">' +
-          '<input type="checkbox" data-add="' + esc(p.id) + '">' +
-          '<span class="info"><span class="nm">' + esc(p.subjectName) + '</span>' +
-          '<span class="meta">' + esc(p.gradeName) + ' · الترم ' + esc(termName(p.term)) + ' · ' + esc(p.pages) + ' صفحة</span></span>' +
-          '</label>'
-        );
+        return '<option value="' + esc(p.id) + '">' +
+          esc(p.subjectName + ' — ' + p.gradeName + ' — الترم ' + termName(p.term)) + '</option>';
+      })
+      .join('');
+    if (prev && packs.some(function (p) { return p.id === prev; })) sel.value = prev;
+    renderChapters();
+  }
+
+  function renderChapters() {
+    var sel = $('pickChapter');
+    if (!sel) return;
+    var p = packs.filter(function (x) { return x.id === $('pickPack').value; })[0];
+    var have = {};
+    (cust.orders || []).forEach(function (o) {
+      if (o.packId === (p && p.id)) have[o.chapter || ''] = true;
+    });
+    var list = [{ id: '', title: 'الملزمة كاملة', pages: p ? p.pages : 0 }].concat(chaptersOf(p));
+    sel.innerHTML = list
+      .map(function (c) {
+        var added = have[c.id || ''];
+        return '<option value="' + esc(c.id) + '"' + (added ? ' disabled' : '') + '>' +
+          esc(c.title) + (c.pages ? ' — ' + c.pages + ' صفحة' : '') + (added ? ' ✓ اتضاف' : '') +
+          '</option>';
       })
       .join('');
   }
 
-  $('addSel').addEventListener('click', function () {
-    var picks = [];
-    [].forEach.call($('available').querySelectorAll('[data-add]'), function (cb) {
-      if (!cb.checked) return;
-      var p = packs.filter(function (x) { return x.id === cb.getAttribute('data-add'); })[0];
-      if (p) picks.push({ packId: p.id, grade: p.gradeName, subject: p.subjectName, term: p.term });
-    });
-    if (!picks.length) { toast('اختار مادة الأول'); return; }
-    S.addOrders(cust.id, picks);
-    toast('اتضافت ' + picks.length + ' مادة');
+  $('pickPack').addEventListener('change', renderChapters);
+
+  $('addPick').addEventListener('click', function () {
+    var p = packs.filter(function (x) { return x.id === $('pickPack').value; })[0];
+    if (!p) { toast('اختار مادة'); return; }
+    var cid2 = $('pickChapter').value;
+    var ch = cid2 ? chaptersOf(p).filter(function (c) { return c.id === cid2; })[0] : null;
+    S.addOrders(cust.id, [{
+      packId: p.id,
+      chapter: ch ? ch.id : '',
+      chapterTitle: ch ? ch.title : '',
+      grade: p.gradeName,
+      subject: p.subjectName,
+      term: p.term
+    }]);
+    toast(ch ? 'اتضاف: ' + ch.title : 'اتضافت الملزمة كاملة');
     renderOrders();
   });
 
@@ -473,7 +507,8 @@
         wmStyle: wm.style,
         wmRepeat: wm.repeat,
         wmCols: wm.cols,
-        wmRows: wm.rows
+        wmRows: wm.rows,
+        chapter: o.chapter || ''
       };
       window.ZakerPDF.build(o.packId, opts, function (i, n) {
         progress(done, total, 'بجهّز ' + label + '…', i, n);
@@ -486,6 +521,7 @@
             term: 'الترم ' + termName(o.term),
             ascii: !!wm.ascii,
             packId: o.packId,
+            chapter: o.chapterTitle || '',
             phone: cust.phone
           });
           window.ZakerPDF.download(res.blob, fname);

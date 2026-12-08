@@ -325,13 +325,17 @@
     var c = get(id);
     if (!c) return null;
     var have = {};
-    (c.orders || []).forEach(function (o) { have[o.packId] = true; });
+    (c.orders || []).forEach(function (o) { have[o.packId + '|' + (o.chapter || '')] = true; });
     (picks || []).forEach(function (p) {
-      if (!p || !p.packId || have[p.packId]) return;
-      have[p.packId] = true;
+      if (!p || !p.packId) return;
+      var key = p.packId + '|' + (p.chapter || '');
+      if (have[key]) return;
+      have[key] = true;
       c.orders.push({
         id: 'o' + Math.random().toString(36).slice(2, 8),
         packId: p.packId,
+        chapter: p.chapter || '',
+        chapterTitle: p.chapterTitle || '',
         grade: p.grade || '',
         subject: p.subject || '',
         term: p.term || '',
