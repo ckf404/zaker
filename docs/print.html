@@ -39,8 +39,8 @@
 </div>
 <div id="status">لحظة… بنجهّز الصفحات والخطوط.</div>
 <div id="stage"></div>
-<script src="assets/store.js?v=2026-12-09-03"></script>
-<script src="assets/pack.js?v=2026-12-09-03"></script>
+<script src="assets/store.js?v=2026-12-09-04"></script>
+<script src="assets/pack.js?v=2026-12-09-04"></script>
 <script>
 (function () {
   'use strict';
@@ -89,7 +89,17 @@
   }
   if (q.get('wt') === '0') wm.withText = false;
 
-  window.Zaker.build(stage, packId, {
+  /* صورة العلامة المائية بتيجي من الشبكة، فلازم نستناها قبل ما نرسم الصفحات
+     وإلا الـPDF يطلع من غيرها. */
+  var preload = wm.image
+    ? new Promise(function (res) {
+        var im = new Image();
+        im.onload = im.onerror = function () { res(); };
+        im.src = wm.image;
+      })
+    : Promise.resolve();
+
+  preload.then(function () { return window.Zaker.build(stage, packId, {
     teacher: teacher,
     phone: phone,
     watermark: watermark,
@@ -103,7 +113,7 @@
     wmRepeat: wm.repeat,
     wmCols: wm.cols,
     wmRows: wm.rows
-  })
+  }); })
     .then(function (res) {
       statusEl.textContent = res.pages + ' صفحة جاهزة.';
       /* علامة إن الصفحات خلصت فعلاً — بيستناها بناء الـPDF على السيرفر */
