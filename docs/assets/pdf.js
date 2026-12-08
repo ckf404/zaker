@@ -88,6 +88,10 @@
   }
 
   function fileName(opts) {
+    /* ascii: أسماء لاتينية بسيطة (اسم الباك + تليفون العميل) للمتصفحات اللي بترمي الحروف العربية */
+    if (opts && opts.ascii) {
+      return sanitize(['zaker', opts.packId || '', opts.phone || ''].filter(Boolean).join(' '));
+    }
     var parts = [opts.teacher || '', opts.subject || '', opts.grade || '', opts.term || ''];
     return sanitize(parts.filter(Boolean).join(' - '));
   }

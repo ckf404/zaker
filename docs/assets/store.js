@@ -137,7 +137,7 @@
 
   /* إعدادات العلامة المائية (بتتطبق على الطباعة وتوليد الـPDF) */
   function getWm() {
-    var def = { angle: -18, size: 90, pos: 'center', image: '' };
+    var def = { angle: -18, size: 90, pos: 'center', image: '', ascii: false };
     try {
       var raw = localStorage.getItem(WM_KEY);
       if (!raw) return def;
@@ -146,7 +146,8 @@
         angle: typeof o.angle === 'number' ? o.angle : def.angle,
         size: typeof o.size === 'number' ? o.size : def.size,
         pos: o.pos || def.pos,
-        image: o.image || ''
+        image: o.image || '',
+        ascii: !!o.ascii
       };
     } catch (e) {
       return def;
@@ -159,7 +160,8 @@
       angle: typeof patch.angle === 'number' ? patch.angle : cur.angle,
       size: typeof patch.size === 'number' ? patch.size : cur.size,
       pos: patch.pos || cur.pos,
-      image: typeof patch.image === 'string' ? patch.image : cur.image
+      image: typeof patch.image === 'string' ? patch.image : cur.image,
+      ascii: typeof patch.ascii === 'boolean' ? patch.ascii : cur.ascii
     };
     localStorage.setItem(WM_KEY, JSON.stringify(next));
     return next;

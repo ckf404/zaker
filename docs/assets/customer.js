@@ -167,6 +167,7 @@
     [].forEach.call($('wmGrid').querySelectorAll('button'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-pos') === wm.pos);
     });
+    $('wmAscii').checked = !!wm.ascii;
     if (wm.image) {
       $('wmPreview').hidden = false;
       $('wmPreviewImg').src = wm.image;
@@ -189,6 +190,10 @@
     if (!b) return;
     wm = S.setWm({ pos: b.getAttribute('data-pos') });
     paintWm();
+  });
+
+  $('wmAscii').addEventListener('change', function () {
+    wm = S.setWm({ ascii: !!this.checked });
   });
 
   $('wmImg').addEventListener('change', function (e) {
@@ -277,7 +282,10 @@
             teacher: cust.name,
             subject: o.subject,
             grade: o.grade,
-            term: 'الترم ' + termName(o.term)
+            term: 'الترم ' + termName(o.term),
+            ascii: !!wm.ascii,
+            packId: o.packId,
+            phone: cust.phone
           }));
           S.markGenerated(cust.id, o.id);
           done++;
