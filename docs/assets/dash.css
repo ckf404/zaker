@@ -100,7 +100,10 @@ textarea{min-height:70px;resize:vertical}
 
 .prog{height:10px;background:#e6edf1;border-radius:999px;overflow:hidden;margin:10px 0}
 .prog > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--green));transition:width .25s}
-.status{font-size:13.5px;color:var(--muted);min-height:22px}
+.status{font-size:13.5px;color:var(--muted);min-height:22px;margin:0;flex:1}
+.progmeta{display:flex;align-items:baseline;gap:10px}
+.progmeta .pct{font-weight:800;font-size:15px;color:var(--deep);font-variant-numeric:tabular-nums;min-width:44px}
+.prog.big{height:14px}
 .toast{
   position:fixed;bottom:18px;left:50%;transform:translateX(-50%);
   background:var(--ink);color:#fff;padding:11px 18px;border-radius:11px;font-size:14px;

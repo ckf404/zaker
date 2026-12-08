@@ -239,12 +239,48 @@
     $('prepSel').disabled = on || selectedOrders().length === 0;
   }
 
-  function progress(done, total, label, page, pages) {
-    var pct = total ? Math.round((done / total) * 100) : 0;
+  /* شريط التجهيز: نسبة حقيقية بتتحرك مع كل صفحة، مش مع كل ملف بس */
+  var job = null;
+
+  function fmtSecs(ms) {
+    var s = Math.round(ms / 1000);
+    if (s < 60) return s + ' ثانية';
+    return Math.floor(s / 60) + ' دقيقة' + (s % 60 ? ' و' + (s % 60) + ' ثانية' : '');
+  }
+
+  function overallPct() {
+    if (!job || !job.totalFiles) return 0;
+    var within = job.curPages ? Math.min(1, (job.curPage || 0) / job.curPages) : 0;
+    var frac = (job.doneFiles + within) / job.totalFiles;
+    return Math.max(0, Math.min(99, Math.round(frac * 100)));
+  }
+
+  function etaText() {
+    if (!job) return '';
+    var pct = overallPct();
+    if (pct < 4) return '';
+    var elapsed = Date.now() - job.startedAt;
+    var remaining = (elapsed / pct) * (100 - pct);
+    if (!isFinite(remaining) || remaining <= 0) return '';
+    return ' · باقي حوالي ' + fmtSecs(remaining);
+  }
+
+  function paintProgress(detail) {
+    var pct = overallPct();
     $('progBar').style.width = pct + '%';
-    var t = label || '';
-    if (page && pages) t += ' — صفحة ' + page + ' من ' + pages;
-    $('status').textContent = t;
+    $('progPct').textContent = pct + '%';
+    $('status').textContent = detail + etaText();
+  }
+
+  function progress(done, total, label, page, pages) {
+    if (job) {
+      job.doneFiles = done;
+      if (pages) { job.curPages = pages; job.curPage = page || 0; }
+    }
+    var t = 'ملف ' + Math.min(done + 1, total) + ' من ' + total;
+    if (label) t += ' — ' + label;
+    if (page && pages) t += ' · صفحة ' + page + ' من ' + pages;
+    paintProgress(t);
   }
 
   function generate(orders) {
@@ -253,11 +289,20 @@
     var total = orders.length;
     var done = 0;
     var failed = [];
+    var made = [];
+    job = { startedAt: Date.now(), totalFiles: total, doneFiles: 0, curPages: 0, curPage: 0 };
+    $('progBar').style.width = '0%';
+    $('progPct').textContent = '0%';
+    $('status').textContent = 'ببدأ…';
 
     function next() {
       if (!orders.length) {
         $('progBar').style.width = '100%';
-        var msg = 'خلصت — ' + done + ' ملف في مجلد التنزيلات.';
+        $('progPct').textContent = '100%';
+        job = null;
+        var msg = 'خلصت — ' + done + ' ملف في مجلد التنزيلات';
+        if (made.length) msg += ': ' + made.join(' · ');
+        msg += '.';
         if (failed.length) msg += ' فشل: ' + failed.join('، ');
         $('status').textContent = msg;
         toast('الملفات جاهزة');
@@ -281,7 +326,7 @@
         progress(done, total, 'بجهّز ' + label + '…', i, n);
       })
         .then(function (res) {
-          window.ZakerPDF.download(res.blob, window.ZakerPDF.fileName({
+          var fname = window.ZakerPDF.fileName({
             teacher: cust.name,
             subject: o.subject,
             grade: o.grade,
@@ -289,7 +334,9 @@
             ascii: !!wm.ascii,
             packId: o.packId,
             phone: cust.phone
-          }));
+          });
+          window.ZakerPDF.download(res.blob, fname);
+          made.push(fname + '.pdf');
           S.markGenerated(cust.id, o.id);
           done++;
           return new Promise(function (r) { setTimeout(r, 450); });
