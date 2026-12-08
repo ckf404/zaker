@@ -295,6 +295,7 @@ export default {
       u.searchParams.set('pack', packId);
       const set = (k, v, max) => { if (v != null && v !== '') u.searchParams.set(k, String(v).slice(0, max || 60)); };
       set('chapter', b.chapter, 40);
+      set('t', b.teacher, 90);
       set('w', b.teacher, 90);
       set('p', b.phone, 30);
       set('a', b.wmAngle, 10);
@@ -316,8 +317,7 @@ export default {
             },
             body: JSON.stringify({
               url: u.toString(),
-              printBackground: true,
-              preferCSSPageSize: true,
+              pdfOptions: { printBackground: true, preferCSSPageSize: true },
               gotoOptions: { waitUntil: 'networkidle0', timeout: 45000 },
             }),
           }
