@@ -61,14 +61,18 @@ cd public && python3 -m http.server 8080
 # افتح http://localhost:8080
 ```
 
-## الاستضافة (Cloudflare Workers — نفس بنية ResumeCraft)
+## الاستضافة (GitHub Pages)
 
-```bash
-npx wrangler deploy
-```
+الموقع كله ستاتيك وكل مساراته نسبية، فبيشتغل من جوه فولدر على Pages
+(`https://<user>.github.io/zaker/`) زي ما بيشتغل من الجذر.
 
-`wrangler.jsonc` بيقول لـ wrangler اسم الـ Worker (`zaker`) وفولدر الأصول (`./public`)،
-فمفيش سيرفر ولا قاعدة بيانات — ملفات ستاتيك بس.
+- الريبو بيتبني على Pages تلقائي: `.github/workflows/pages.yml` بيرفع `public/` على Pages
+  مع كل push على `main` (وبيشغّل `node tools/scan-packs.mjs` قبل الرفع عشان الفهرس يتحدّث).
+- إعداد لمرة واحدة في الريبو: Settings → Pages → Source = **GitHub Actions**.
+- مفيش سيرفر ومفيش خدمة مدفوعة؛ التصدير بيحصل في متصفح المدرس.
+
+لو عايز تنشر يدوي من غير Actions: ارفع محتوى `public/` نفسه كجذر للـPages
+(فرع `gh-pages`)، أو فعّل Pages على فولدر `/docs` بعد نسخ `public` له.
 
 ## المحرّك الأصلي (engine/)
 

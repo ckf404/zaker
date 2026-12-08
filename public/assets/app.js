@@ -115,7 +115,7 @@
   }
 
   function load() {
-    fetch('/content/index.json', { cache: 'no-cache' })
+    fetch('content/index.json', { cache: 'no-cache' })
       .then(function (r) {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         return r.json();
@@ -181,7 +181,7 @@
     });
     if (watermark) q.set('w', watermark);
 
-    var url = '/print.html?' + q.toString();
+    var url = 'print.html?' + q.toString();
     var win = window.open(url, '_blank');
     if (!win) {
       window.location.href = url;

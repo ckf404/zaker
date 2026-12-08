@@ -140,7 +140,7 @@
     return;
   }
 
-  var base = '/content/packs/' + packId + '/';
+  var base = 'content/packs/' + packId + '/';
 
   fetch(base + 'pack.json', { cache: 'no-cache' })
     .then(function (r) {
