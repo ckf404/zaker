@@ -79,3 +79,11 @@ pip install -r engine/requirements.txt
 python3 engine/build.py --teacher "أ/ اسم المدرس" --phone "010xxxxxxxx" \
   --pages engine/tpl/page_summary.html --out out/booklet.pdf
 ```
+
+## ملاحظات على حزمة القوالب (نسخة 4d67bae0)
+
+- الـ`@font-face` اتشال من `style.css` في النسخة الأخيرة، والخطوط لسه في `tpl/fonts/`.
+  رجّعناه في `public/content/packs/*/style.css` و`engine/tpl/style.css`، عشان الشكل مايتغيّرش
+  على جهاز مش متسطّب عليه الخطوط.
+- `style.css` بيستخدم `"Noto Naskh Arabic"` في ٩ أماكن (`.tile`, `.write`, `ol.qs .words`)،
+  والخط ده مش موجود في `fonts/`، فبيرجع لخط تاني على الأجهزة اللي مش متسطّب عليها.

@@ -143,7 +143,7 @@ table.cmp td.h { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; 
 .kv .k { font-family: "Noto Kufi Arabic", sans-serif; font-weight: 700; color: #14213d; font-size: 8.6pt; }
 .cover-t { font-family: "Cairo", sans-serif; font-weight: 900; font-size: 30pt; color: #14213d; line-height: 1.15; margin: 0; }
 
-/* ===== خطوط مرفقة مع القالب (نسخة محمولة) ===== */
+/* ===== الخطوط المرفقة (اتشالت من نسخة القوالب 4d67bae0، رجّعناها هنا) ===== */
 @font-face { font-family: "Noto Sans Arabic"; src: url("fonts/NotoSansArabic-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }
 @font-face { font-family: "Noto Sans Arabic"; src: url("fonts/NotoSansArabic-Bold.ttf") format("truetype"); font-weight: 700; font-display: block; }
 @font-face { font-family: "Noto Kufi Arabic"; src: url("fonts/NotoKufiArabic-Regular.ttf") format("truetype"); font-weight: 400; font-display: block; }

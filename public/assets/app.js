@@ -92,6 +92,7 @@
     var keep = subjectEl.value;
     fillSelect(subjectEl, subs, 'اختار المادة');
     if (keep && seen[keep]) subjectEl.value = keep;
+    else if (subs.length === 1) subjectEl.value = subs[0].id;
     refreshInfo();
   }
 
