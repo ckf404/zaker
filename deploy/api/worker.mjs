@@ -105,6 +105,8 @@ function mergeCustomer(x, y) {
     createdAt: Math.min(num(x.createdAt) || Infinity, num(y.createdAt) || Infinity) || num(newer.createdAt),
     updatedAt: Math.max(num(x.updatedAt), num(y.updatedAt)),
     orders: mergeOrders(x.orders, y.orders),
+    // اختيار «الملازم الجاهزة» بيتحفظ مع العميل، والأحدث هو اللي يكسب
+    library: (newer.library != null ? newer.library : older.library) || [],
   };
   const del = [x.deletedAt, y.deletedAt].filter(Boolean).sort().pop();
   if (del) {
@@ -145,9 +147,16 @@ function cleanCustomers(list) {
       updatedAt: num(c.updatedAt) || Date.now(),
       deletedAt: c.deletedAt ? String(c.deletedAt).slice(0, 40) : undefined,
       deleted: c.deleted ? true : undefined,
+      library: (Array.isArray(c.library) ? c.library : [])
+        .slice(0, 60)
+        .map((x) => String(x || '').slice(0, 40))
+        .filter(Boolean),
       orders: (Array.isArray(c.orders) ? c.orders : []).slice(0, 200).map((o) => ({
         id: String(o.id || ''),
         packId: String(o.packId || '').slice(0, 60),
+        chapter: String(o.chapter || '').slice(0, 60),
+        chapterTitle: String(o.chapterTitle || '').slice(0, 160),
+        libraryId: String(o.libraryId || '').slice(0, 40),
         grade: String(o.grade || '').slice(0, 120),
         subject: String(o.subject || '').slice(0, 120),
         term: String(o.term || '').slice(0, 20),
