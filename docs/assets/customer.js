@@ -983,6 +983,9 @@
     var sig = wmSignature();
     var fresh = all.filter(function (o) { return !o.generatedAt || o.wmSig !== sig; });
     if (!fresh.length) {
+      $('progBar').style.width = '100%';
+      $('progPct').textContent = '100%';
+      $('status').textContent = 'كله متجهّز — ' + all.length + ' ملف بنفس الإعدادات · مفيش حاجة جديدة';
       toast('كله متجهّز بنفس الإعدادات — استخدم «أعد تجهيز الكل» لو عايز تعيده');
       return;
     }
