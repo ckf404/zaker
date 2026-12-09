@@ -47,9 +47,22 @@
     return c.toDataURL('image/png');
   }
 
+  /* إحداثيات الختم لكل تصميم فوتر. العربي الجاهز فيه خانتين فاضيين (يمين وشمال)،
+     وفوتر العلوم شريط واحد فيه رقم الصفحة في النص، فبنسيب مساحة يمين ومساحة شمال. */
+  var LAYOUTS = {
+    science: {
+      footer: [
+        { key: 'phone', x0: 0.0384, x1: 0.2843, y: 0.0285, cap: 0.0128 },
+        { key: 'name', x0: 0.5620, x1: 0.9594, y: 0.0285, cap: 0.0145 }
+      ],
+      cover: false
+    }
+  };
+
   /* bytes: ArrayBuffer/Uint8Array للـPDF، opts: {name, phone, wmText, wmImage, wmAngle, wmSize, wmOpacity} */
   function stampPdf(bytes, opts) {
     var o = opts || {};
+    var lay = o.layout && LAYOUTS[o.layout] ? LAYOUTS[o.layout] : null;
     return ensure().then(function () {
       var PDFLib = window.PDFLib;
       return PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true }).then(function (doc) {
@@ -73,10 +86,20 @@
             var h = page.getHeight();
             /* الخانتين في الفوتر فاضيين في الملفات النضيفة، فبنكتب فيهم على طول
                من غير أي طمس: شمال الرقم ويمين الاسم، نفس المكان اللي كان فيه القديم. */
-            var pills = [
-              { x0: 0.0384, x1: 0.2843, png: phonePng, cap: 0.0128 },
-              { x0: 0.5620, x1: 0.9594, png: namePng, cap: 0.0145 }
-            ];
+            var pills;
+            if (lay) {
+              pills = lay.footer.map(function (sl) {
+                return {
+                  x0: sl.x0, x1: sl.x1, cy: sl.y, cap: sl.cap,
+                  png: sl.key === 'phone' ? phonePng : namePng
+                };
+              });
+            } else {
+              pills = [
+                { x0: 0.0384, x1: 0.2843, cy: 0.0393, png: phonePng, cap: 0.0128 },
+                { x0: 0.5620, x1: 0.9594, cy: 0.0393, png: namePng, cap: 0.0145 }
+              ];
+            }
             pills.forEach(function (pl) {
               if (!pl.png) return;
               var px0 = w * pl.x0, px1 = w * pl.x1;
@@ -86,12 +109,12 @@
               if (iw > maxW) { ih = ih * (maxW / iw); iw = maxW; }
               page.drawImage(pl.png, {
                 x: (px0 + px1) / 2 - iw / 2,
-                y: h * 0.0393 - ih / 2,
+                y: h * pl.cy - ih / 2,
                 width: iw, height: ih
               });
             });
             /* الغلاف: خانة اسم المعلم فوق وخانة سطر التواصل تحت — فاضيين في الأصل */
-            if (pageIdx === 0) {
+            if (pageIdx === 0 && !(lay && !lay.cover)) {
               if (coverNamePng) {
                 var cvh = h * 0.030 * 2.22;
                 var cvw = cvh * (coverNamePng.width / coverNamePng.height);

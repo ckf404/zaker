@@ -601,11 +601,12 @@
   }
 
   /* ختم ملفات الملازم الجاهزة ببيانات العميل */
-  function stampBlob(blob) {
+  function stampBlob(blob, book) {
     if (!window.ZakerStamp) return Promise.resolve(blob);
     return blob.arrayBuffer()
       .then(function (buf) {
         return window.ZakerStamp.stampPdf(buf, {
+          layout: (book && book.stampLayout) || '',
           name: (cust && cust.name) || '',
           phone: (cust && cust.phone) || '',
           wmText: ($('wmText').value || '').trim(),
@@ -946,7 +947,7 @@
               chapter: 'ج' + book.part + ' ' + book.kind
             });
             paintProgress('بختم بيانات العميل على ' + label + '…');
-            return stampBlob(blob).then(function (out) {
+            return stampBlob(blob, book).then(function (out) {
               made.push({ name: nm + '.pdf', blob: out });
               S.markGenerated(cust.id, o.id, buildSig);
               done++;

@@ -395,8 +395,9 @@
    "part": 1,
    "kind": "ملخص المنهج والخرائط الذهنية",
    "file": "library/sci-s3-1.pdf",
-   "bytes": 10565968,
-   "pages": 101
+   "bytes": 9514530,
+   "pages": 101,
+   "stampLayout": "science"
   },
   {
    "id": "sci-s3-2",
@@ -406,8 +407,9 @@
    "part": 2,
    "kind": "الاختبارات الشاملة — جزء 1",
    "file": "library/sci-s3-2.pdf",
-   "bytes": 15364250,
-   "pages": 120
+   "bytes": 12596023,
+   "pages": 120,
+   "stampLayout": "science"
   },
   {
    "id": "sci-s3-3",
@@ -417,8 +419,9 @@
    "part": 3,
    "kind": "الاختبارات الشاملة — جزء 2",
    "file": "library/sci-s3-3.pdf",
-   "bytes": 14825480,
-   "pages": 119
+   "bytes": 12013227,
+   "pages": 119,
+   "stampLayout": "science"
   },
   {
    "id": "sci-s3-4",
@@ -428,8 +431,9 @@
    "part": 4,
    "kind": "نماذج الإجابة",
    "file": "library/sci-s3-4.pdf",
-   "bytes": 9876818,
-   "pages": 89
+   "bytes": 9308904,
+   "pages": 89,
+   "stampLayout": "science"
   }
  ]
 }
