@@ -221,7 +221,7 @@
    "part": 1,
    "kind": "ملخص المنهج والخرائط الذهنية",
    "file": "library/sci-p5-1.pdf",
-   "bytes": 6934839,
+   "bytes": 6934837,
    "pages": 51,
    "stampLayout": "sci-p5"
   },
@@ -231,10 +231,10 @@
    "grade": "الصف الخامس الابتدائي",
    "gradeKey": "p5",
    "part": 2,
-   "kind": "الاختبارات الشاملة — جزء 1",
+   "kind": "الاختبارات الشاملة",
    "file": "library/sci-p5-2.pdf",
-   "bytes": 14062831,
-   "pages": 100,
+   "bytes": 19494113,
+   "pages": 161,
    "stampLayout": "sci-p5"
   },
   {
@@ -243,21 +243,9 @@
    "grade": "الصف الخامس الابتدائي",
    "gradeKey": "p5",
    "part": 3,
-   "kind": "الاختبارات الشاملة — جزء 2",
-   "file": "library/sci-p5-3.pdf",
-   "bytes": 13305742,
-   "pages": 98,
-   "stampLayout": "sci-p5"
-  },
-  {
-   "id": "sci-p5-4",
-   "subject": "علوم",
-   "grade": "الصف الخامس الابتدائي",
-   "gradeKey": "p5",
-   "part": 4,
    "kind": "نماذج الإجابة",
-   "file": "library/sci-p5-4.pdf",
-   "bytes": 6319941,
+   "file": "library/sci-p5-3.pdf",
+   "bytes": 6319938,
    "pages": 65,
    "stampLayout": "sci-p5"
   },
@@ -269,7 +257,7 @@
    "part": 1,
    "kind": "ملخص المنهج والخرائط الذهنية",
    "file": "library/sci-p6-1.pdf",
-   "bytes": 8807810,
+   "bytes": 8807528,
    "pages": 51,
    "stampLayout": "sci-p6"
   },
@@ -279,10 +267,10 @@
    "grade": "الصف السادس الابتدائي",
    "gradeKey": "p6",
    "part": 2,
-   "kind": "الاختبارات الشاملة — جزء 1",
+   "kind": "الاختبارات الشاملة",
    "file": "library/sci-p6-2.pdf",
-   "bytes": 13083118,
-   "pages": 91,
+   "bytes": 19513540,
+   "pages": 127,
    "stampLayout": "sci-p6"
   },
   {
@@ -291,22 +279,10 @@
    "grade": "الصف السادس الابتدائي",
    "gradeKey": "p6",
    "part": 3,
-   "kind": "الاختبارات الشاملة — جزء 2",
-   "file": "library/sci-p6-3.pdf",
-   "bytes": 13579984,
-   "pages": 94,
-   "stampLayout": "sci-p6"
-  },
-  {
-   "id": "sci-p6-4",
-   "subject": "علوم",
-   "grade": "الصف السادس الابتدائي",
-   "gradeKey": "p6",
-   "part": 4,
    "kind": "نماذج الإجابة",
-   "file": "library/sci-p6-4.pdf",
-   "bytes": 10424883,
-   "pages": 69,
+   "file": "library/sci-p6-3.pdf",
+   "bytes": 9759101,
+   "pages": 64,
    "stampLayout": "sci-p6"
   },
   {
