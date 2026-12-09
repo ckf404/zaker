@@ -293,7 +293,7 @@
    "part": 1,
    "kind": "ملخص المنهج والخرائط الذهنية",
    "file": "library/sci-s1-1.pdf",
-   "bytes": 10859263,
+   "bytes": 10884416,
    "pages": 101,
    "stampLayout": "sci-s1"
   },
@@ -303,10 +303,10 @@
    "grade": "الصف الأول الإعدادي",
    "gradeKey": "s1",
    "part": 2,
-   "kind": "الاختبارات الشاملة — جزء 1",
+   "kind": "الاختبارات الشاملة",
    "file": "library/sci-s1-2.pdf",
-   "bytes": 10346245,
-   "pages": 96,
+   "bytes": 21843321,
+   "pages": 200,
    "stampLayout": "sci-s1"
   },
   {
@@ -315,34 +315,10 @@
    "grade": "الصف الأول الإعدادي",
    "gradeKey": "s1",
    "part": 3,
-   "kind": "الاختبارات الشاملة — جزء 2",
+   "kind": "نماذج الإجابة",
    "file": "library/sci-s1-3.pdf",
-   "bytes": 11357495,
-   "pages": 114,
-   "stampLayout": "sci-s1"
-  },
-  {
-   "id": "sci-s1-4",
-   "subject": "علوم",
-   "grade": "الصف الأول الإعدادي",
-   "gradeKey": "s1",
-   "part": 4,
-   "kind": "نماذج الإجابة — جزء 1",
-   "file": "library/sci-s1-4.pdf",
-   "bytes": 11353931,
-   "pages": 69,
-   "stampLayout": "sci-s1"
-  },
-  {
-   "id": "sci-s1-5",
-   "subject": "علوم",
-   "grade": "الصف الأول الإعدادي",
-   "gradeKey": "s1",
-   "part": 5,
-   "kind": "نماذج الإجابة — جزء 2",
-   "file": "library/sci-s1-5.pdf",
-   "bytes": 10940797,
-   "pages": 70,
+   "bytes": 19472624,
+   "pages": 119,
    "stampLayout": "sci-s1"
   },
   {
