@@ -414,8 +414,8 @@
    "part": 1,
    "kind": "ملخص المنهج والخرائط الذهنية",
    "file": "library/sci-s3-1.pdf",
-   "bytes": 9514530,
-   "pages": 101,
+   "bytes": 8991354,
+   "pages": 90,
    "stampLayout": "sci-s3"
   },
   {
@@ -424,10 +424,10 @@
    "grade": "الصف الثالث الإعدادي",
    "gradeKey": "s3",
    "part": 2,
-   "kind": "الاختبارات الشاملة — جزء 1",
+   "kind": "الاختبارات الشاملة",
    "file": "library/sci-s3-2.pdf",
-   "bytes": 12596023,
-   "pages": 120,
+   "bytes": 17606212,
+   "pages": 166,
    "stampLayout": "sci-s3"
   },
   {
@@ -436,22 +436,10 @@
    "grade": "الصف الثالث الإعدادي",
    "gradeKey": "s3",
    "part": 3,
-   "kind": "الاختبارات الشاملة — جزء 2",
-   "file": "library/sci-s3-3.pdf",
-   "bytes": 12013227,
-   "pages": 119,
-   "stampLayout": "sci-s3"
-  },
-  {
-   "id": "sci-s3-4",
-   "subject": "علوم",
-   "grade": "الصف الثالث الإعدادي",
-   "gradeKey": "s3",
-   "part": 4,
    "kind": "نماذج الإجابة",
-   "file": "library/sci-s3-4.pdf",
-   "bytes": 9308904,
-   "pages": 89,
+   "file": "library/sci-s3-3.pdf",
+   "bytes": 9236506,
+   "pages": 88,
    "stampLayout": "sci-s3"
   }
  ]
