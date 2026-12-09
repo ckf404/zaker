@@ -329,8 +329,8 @@
    "part": 1,
    "kind": "ملخص المنهج والخرائط الذهنية",
    "file": "library/sci-s2-1.pdf",
-   "bytes": 8359835,
-   "pages": 101,
+   "bytes": 8269155,
+   "pages": 100,
    "stampLayout": "sci-s2"
   },
   {
@@ -341,9 +341,8 @@
    "part": 2,
    "kind": "الاختبارات الشاملة",
    "file": "library/sci-s2-2.pdf",
-   "bytes": 18973077,
-   "pages": 191,
-   "tests": 64,
+   "bytes": 15769518,
+   "pages": 134,
    "stampLayout": "sci-s2"
   },
   {
@@ -354,7 +353,7 @@
    "part": 3,
    "kind": "نماذج الإجابة",
    "file": "library/sci-s2-3.pdf",
-   "bytes": 5189823,
+   "bytes": 5189770,
    "pages": 66,
    "stampLayout": "sci-s2"
   },
