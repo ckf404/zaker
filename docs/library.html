@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="assets/dash.css?v=2026-12-09-15">
 <style>
   .lib-grade{margin:18px 0 8px;font-size:15px;font-weight:800;color:#14213d}
+  .lib-subj{margin:12px 0 6px;font-size:13px;font-weight:700;color:var(--muted)}
   .lib-card{display:flex;align-items:center;gap:12px;justify-content:space-between;
     border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
   .lib-card .nm{font-weight:700;font-size:14px}
@@ -25,7 +26,7 @@
 
 <div class="wrap">
   <section class="card">
-    <h2>ملازم اللغة العربية الجاهزة</h2>
+    <h2>الملازم الجاهزة</h2>
     <p class="sub">كل ملزمة بتنزل على طول من هنا (ملف PDF كامل)، ومش محتاجة تجهيز. تقدر كمان تختارها لعميل من صفحته فتنزل مع باقي ملفاته.</p>
     <div id="list"></div>
     <p id="msg" class="empty">بتجيب القائمة…</p>
@@ -46,39 +47,72 @@
   var list = document.getElementById('list');
   var msg = document.getElementById('msg');
 
+  function metaLine(b) {
+    var bits = [];
+    if (b.pages) bits.push(b.pages + ' صفحة');
+    if (b.tests) bits.push(b.tests + ' اختبار');
+    if (b.bytes) bits.push((b.bytes / 1048576).toFixed(1) + ' ميجا');
+    return bits.join(' · ');
+  }
+
+  function card(b) {
+    var el = document.createElement('div');
+    el.className = 'lib-card';
+    var info = document.createElement('div');
+    var nm = document.createElement('div');
+    nm.className = 'nm';
+    nm.textContent = 'الجزء ' + b.part + ' — ' + (b.kind || b.name || '');
+    var meta = document.createElement('span');
+    meta.className = 'meta';
+    meta.textContent = metaLine(b);
+    info.appendChild(nm);
+    info.appendChild(meta);
+    var a = document.createElement('a');
+    a.className = 'btn teal';
+    a.href = b.file;
+    a.setAttribute('download', '');
+    a.textContent = 'نزّل';
+    el.appendChild(info);
+    el.appendChild(a);
+    return el;
+  }
+
+  function heading(text, cls) {
+    var h = document.createElement('div');
+    h.className = cls;
+    h.textContent = text;
+    return h;
+  }
+
+  function byPart(a, b) { return a.part - b.part; }
+
   fetch('library/index.json', { cache: 'no-cache' })
     .then(function (r) { return r.json(); })
     .then(function (d) {
       var items = (d && d.booklets) || [];
       if (!items.length) { msg.textContent = 'مفيش ملازم متاحة.'; return; }
       msg.hidden = true;
-      ORDER.forEach(function (g) {
+
+      var known = {};
+      ORDER.forEach(function (g) { known[g] = true; });
+      var extraGrades = items.map(function (b) { return b.gradeKey; })
+        .filter(function (g, i, arr) { return g && !known[g] && arr.indexOf(g) === i; });
+
+      ORDER.concat(extraGrades).forEach(function (g) {
         var group = items.filter(function (b) { return b.gradeKey === g; });
         if (!group.length) return;
-        var h = document.createElement('div');
-        h.className = 'lib-grade';
-        h.textContent = GRADES[g] || g;
-        list.appendChild(h);
-        group.sort(function (a, b) { return a.part - b.part; }).forEach(function (b) {
-          var card = document.createElement('div');
-          card.className = 'lib-card';
-          var info = document.createElement('div');
-          var nm = document.createElement('div');
-          nm.className = 'nm';
-          nm.textContent = 'الجزء ' + b.part + ' — ' + b.kind;
-          var meta = document.createElement('span');
-          meta.className = 'meta';
-          meta.textContent = b.pages + ' صفحة · ' + (b.bytes / 1048576).toFixed(1) + ' ميجا';
-          info.appendChild(nm);
-          info.appendChild(meta);
-          var a = document.createElement('a');
-          a.className = 'btn teal';
-          a.href = b.file;
-          a.setAttribute('download', '');
-          a.textContent = 'نزّل';
-          card.appendChild(info);
-          card.appendChild(a);
-          list.appendChild(card);
+        list.appendChild(heading(GRADES[g] || (group[0] && group[0].grade) || g, 'lib-grade'));
+
+        var subjects = [];
+        group.forEach(function (b) {
+          var s = b.subject || '';
+          if (subjects.indexOf(s) < 0) subjects.push(s);
+        });
+
+        subjects.forEach(function (s) {
+          var sub = group.filter(function (b) { return (b.subject || '') === s; });
+          if (subjects.length > 1) list.appendChild(heading(s || 'ملازم', 'lib-subj'));
+          sub.sort(byPart).forEach(function (b) { list.appendChild(card(b)); });
         });
       });
     })

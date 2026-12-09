@@ -210,29 +210,40 @@
     return (p.chapters || []).slice();
   }
 
-  function libPack() {
-    if (!LIB.length) return null;
-    var pages = LIB.reduce(function (a, b) { return a + (b.pages || 0); }, 0);
-    return {
-      id: 'library',
-      isLibrary: true,
-      subjectName: 'اللغة العربية',
-      gradeName: 'ملازم جاهزة (PDF)',
-      term: 1,
-      pages: pages,
-      chapters: LIB.map(function (b) {
-        return { id: b.id, title: libName(b), pages: b.pages, libraryId: b.id, grade: b.grade };
-      })
-    };
+  function libPacks() {
+    if (!LIB.length) return [];
+    var bySub = {};
+    var subs = [];
+    LIB.forEach(function (b) {
+      var s = b.subject || 'ملازم';
+      if (!bySub[s]) { bySub[s] = []; subs.push(s); }
+      bySub[s].push(b);
+    });
+    return subs.map(function (s) {
+      var books = bySub[s].slice().sort(function (a, b) {
+        return String(a.gradeKey || '').localeCompare(String(b.gradeKey || '')) || (a.part || 0) - (b.part || 0);
+      });
+      var pages = books.reduce(function (a, b) { return a + (b.pages || 0); }, 0);
+      return {
+        id: 'library:' + s,
+        isLibrary: true,
+        subjectName: s,
+        gradeName: 'ملازم جاهزة (PDF)',
+        term: 1,
+        pages: pages,
+        chapters: books.map(function (b) {
+          return { id: b.id, title: libName(b), pages: b.pages, libraryId: b.id, grade: b.grade };
+        })
+      };
+    });
   }
 
   function allPacks() {
-    var lp = libPack();
-    return lp ? packs.concat([lp]) : packs.slice();
+    return packs.concat(libPacks());
   }
 
   function pickLabel(p) {
-    if (p.isLibrary) return 'اللغة العربية — ملازم جاهزة (PDF)';
+    if (p.isLibrary) return p.subjectName + ' — ملازم جاهزة (PDF)';
     return p.subjectName + ' — ' + p.gradeName + ' — الترم ' + termName(p.term);
   }
 
