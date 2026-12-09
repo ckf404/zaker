@@ -31,7 +31,7 @@
     var PAD = Math.round(FS * 0.35);
     var c = document.createElement('canvas');
     var g = c.getContext('2d');
-    var font = (opts.weight || '700') + ' ' + FS + 'px "Noto Kufi Arabic", "Segoe UI", Tahoma, sans-serif';
+    var font = (opts.weight || '700') + ' ' + FS + 'px "Cairo", "Noto Kufi Arabic", "Segoe UI", Tahoma, sans-serif';
     g.font = font;
     var w = Math.ceil(g.measureText(text).width) + PAD * 2;
     var h = Math.ceil(FS * 1.6);
@@ -47,34 +47,72 @@
     return c.toDataURL('image/png');
   }
 
+  /* نجمة صغيرة زي نجمة الفوتر — عشان الاسم والرقم يبانوا جزء من التصميم */
+  function starPng(px) {
+    var S = px || 128;
+    var c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    var g = c.getContext('2d');
+    var cx = S / 2, cy = S / 2, R = S * 0.47, r = R * 0.42;
+    g.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var ang = -Math.PI / 2 + i * Math.PI / 5;
+      var rad = i % 2 ? r : R;
+      var x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad;
+      if (i) { g.lineTo(x, y); } else { g.moveTo(x, y); }
+    }
+    g.closePath();
+    g.fillStyle = '#f7b52c';
+    g.fill();
+    g.lineWidth = S * 0.06;
+    g.strokeStyle = '#dd8f00';
+    g.lineJoin = 'round';
+    g.stroke();
+    return c.toDataURL('image/png');
+  }
+
+  /* خط الملزمة نفسه (Cairo): لو متحمّلش قبل الرسم، النص بيتطلع بخط تاني */
+  var FONT_P = null;
+  function ensureFont() {
+    if (FONT_P) return FONT_P;
+    if (!window.FontFace || !document.fonts) return Promise.resolve();
+    try {
+      FONT_P = new FontFace('Cairo', 'url(content/packs/sci-g4-t1/fonts/Cairo.ttf)', { weight: '100 1000' })
+        .load()
+        .then(function (f) { document.fonts.add(f); return document.fonts.ready; })
+        .catch(function () { FONT_P = null; });
+    } catch (e) { FONT_P = Promise.resolve(); }
+    return FONT_P;
+  }
+
   /* إحداثيات الختم لكل تصميم فوتر. العربي الجاهز فيه خانتين فاضيين (يمين وشمال)،
      وفوتر العلوم شريط واحد فيه رقم الصفحة في النص، فبنسيب مساحة يمين ومساحة شمال. */
   var LAYOUTS = {
     'sci-p4': {
       footer: [
-        { key: 'phone', x0: 0.0420, x1: 0.2520, y: 0.0395, cap: 0.0128 },
-        { key: 'name', x0: 0.7480, x1: 0.9540, y: 0.0395, cap: 0.0145 }
+        { key: 'phone', x0: 0.0420, x1: 0.2520, y: 0.0395, cap: 0.0128, align: 'left' },
+        { key: 'name', x0: 0.7480, x1: 0.9540, y: 0.0395, cap: 0.0145, align: 'right' }
       ],
       cover: false
     },
     'sci-p5': {
       footer: [
-        { key: 'phone', x0: 0.0460, x1: 0.4500, y: 0.0355, cap: 0.0128 },
-        { key: 'name', x0: 0.5490, x1: 0.9500, y: 0.0355, cap: 0.0145 }
+        { key: 'phone', x0: 0.0460, x1: 0.4500, y: 0.0355, cap: 0.0128, align: 'left' },
+        { key: 'name', x0: 0.5490, x1: 0.9500, y: 0.0355, cap: 0.0145, align: 'right' }
       ],
       cover: false
     },
     'sci-p6': {
       footer: [
-        { key: 'phone', x0: 0.0350, x1: 0.4400, y: 0.0535, cap: 0.0128 },
-        { key: 'name', x0: 0.5600, x1: 0.9650, y: 0.0535, cap: 0.0145 }
+        { key: 'phone', x0: 0.0350, x1: 0.4400, y: 0.0535, cap: 0.0128, align: 'left' },
+        { key: 'name', x0: 0.5600, x1: 0.9650, y: 0.0535, cap: 0.0145, align: 'right' }
       ],
       cover: false
     },
     'sci-s1': {
       footer: [
-        { key: 'phone', x0: 0.0710, x1: 0.2350, y: 0.0308, cap: 0.0128 },
-        { key: 'name', x0: 0.7650, x1: 0.9280, y: 0.0308, cap: 0.0145 }
+        { key: 'phone', x0: 0.0710, x1: 0.2350, y: 0.0308, cap: 0.0128, align: 'left' },
+        { key: 'name', x0: 0.7650, x1: 0.9280, y: 0.0308, cap: 0.0145, align: 'right' }
       ],
       cover: false
     },
@@ -87,8 +125,8 @@
     },
     'sci-s3': {
       footer: [
-        { key: 'phone', x0: 0.0400, x1: 0.4200, y: 0.0339, cap: 0.0128 },
-        { key: 'name', x0: 0.5800, x1: 0.9600, y: 0.0339, cap: 0.0145 }
+        { key: 'phone', x0: 0.0400, x1: 0.4200, y: 0.0339, cap: 0.0128, align: 'left' },
+        { key: 'name', x0: 0.5800, x1: 0.9600, y: 0.0339, cap: 0.0145, align: 'right' }
       ],
       cover: false
     }
@@ -98,20 +136,21 @@
   function stampPdf(bytes, opts) {
     var o = opts || {};
     var lay = o.layout && LAYOUTS[o.layout] ? LAYOUTS[o.layout] : null;
-    return ensure().then(function () {
+    return ensureFont().then(ensure).then(function () {
       var PDFLib = window.PDFLib;
       return PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true }).then(function (doc) {
         var jobs = [];
-        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#1f4e8c' })) : Promise.resolve(null));
-        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#1f4e8c' })) : Promise.resolve(null));
+        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#14213d' })) : Promise.resolve(null));
+        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#14213d' })) : Promise.resolve(null));
         var wmImgSrc = o.wmImage || '';
         var wmTxtSrc = (o.wmText && (o.withText !== false || !wmImgSrc)) ? textPng(o.wmText, { size: 200, color: '#14213d' }) : '';
         jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#ffffff' })) : Promise.resolve(null));
         jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#ffffff' })) : Promise.resolve(null));
         jobs.push(wmImgSrc ? doc.embedPng(wmImgSrc) : Promise.resolve(null));
         jobs.push(wmTxtSrc ? doc.embedPng(wmTxtSrc) : Promise.resolve(null));
+        jobs.push(doc.embedPng(starPng(160)));
         return Promise.all(jobs).then(function (imgs) {
-          var namePng = imgs[0], phonePng = imgs[1], coverNamePng = imgs[2], coverPhonePng = imgs[3], wmImgPng = imgs[4], wmTxtPng = imgs[5];
+          var namePng = imgs[0], phonePng = imgs[1], coverNamePng = imgs[2], coverPhonePng = imgs[3], wmImgPng = imgs[4], wmTxtPng = imgs[5], starImg = imgs[6];
           var angle = typeof o.wmAngle === 'number' ? o.wmAngle : -18;
           var sizePct = typeof o.wmSize === 'number' ? o.wmSize : 70;
           var alpha = Math.max(0.02, Math.min(1, (typeof o.wmOpacity === 'number' ? o.wmOpacity : 8) / 100));
@@ -125,7 +164,7 @@
             if (lay) {
               pills = lay.footer.map(function (sl) {
                 return {
-                  x0: sl.x0, x1: sl.x1, cy: sl.y, cap: sl.cap, align: sl.align || '',
+                  x0: sl.x0, x1: sl.x1, cy: sl.y, cap: sl.cap, align: sl.align || '', mark: sl.mark !== false,
                   png: sl.key === 'phone' ? phonePng : namePng
                 };
               });
@@ -140,14 +179,28 @@
               var px0 = w * pl.x0, px1 = w * pl.x1;
               var ih = h * pl.cap * 2.22;
               var iw = ih * (pl.png.width / pl.png.height);
-              var maxW = (px1 - px0) - 14;
+              var narrow = (px1 - px0) < w * 0.20;
+              var markW = pl.mark && starImg ? ih * (narrow ? 0.68 : 0.86) : 0;
+              var gap = markW ? ih * 0.34 : 0;
+              var maxW = (px1 - px0) - 14 - (markW ? markW + gap : 0);
               if (iw > maxW) { ih = ih * (maxW / iw); iw = maxW; }
-              var dx = pl.align === 'left' ? px0
-                : pl.align === 'right' ? px1 - iw
-                : (px0 + px1) / 2 - iw / 2;
+              var blockW = iw + (markW ? markW + gap : 0);
+              var edge = ih * (narrow ? 0.22 : 0.10);
+              var bx = pl.align === 'left' ? px0 + edge
+                : pl.align === 'right' ? px1 - blockW - edge
+                : (px0 + px1) / 2 - blockW / 2;
+              var cy = h * pl.cy;
+              var textX = bx, markX = bx;
+              if (markW) {
+                if (pl.align === 'right') { markX = bx + blockW - markW; textX = bx; }
+                else { markX = bx; textX = bx + markW + gap; }
+              }
+              if (markW) {
+                page.drawImage(starImg, { x: markX, y: cy - markW / 2, width: markW, height: markW });
+              }
               page.drawImage(pl.png, {
-                x: dx,
-                y: h * pl.cy - ih / 2,
+                x: textX,
+                y: cy - ih / 2,
                 width: iw, height: ih
               });
             });
