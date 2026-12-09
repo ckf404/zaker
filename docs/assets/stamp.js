@@ -50,10 +50,45 @@
   /* إحداثيات الختم لكل تصميم فوتر. العربي الجاهز فيه خانتين فاضيين (يمين وشمال)،
      وفوتر العلوم شريط واحد فيه رقم الصفحة في النص، فبنسيب مساحة يمين ومساحة شمال. */
   var LAYOUTS = {
-    science: {
+    'sci-p4': {
       footer: [
-        { key: 'phone', x0: 0.0384, x1: 0.2843, y: 0.0285, cap: 0.0128 },
-        { key: 'name', x0: 0.5620, x1: 0.9594, y: 0.0285, cap: 0.0145 }
+        { key: 'phone', x0: 0.0420, x1: 0.2520, y: 0.0395, cap: 0.0128 },
+        { key: 'name', x0: 0.7480, x1: 0.9540, y: 0.0395, cap: 0.0145 }
+      ],
+      cover: false
+    },
+    'sci-p5': {
+      footer: [
+        { key: 'phone', x0: 0.0460, x1: 0.4500, y: 0.0355, cap: 0.0128 },
+        { key: 'name', x0: 0.5490, x1: 0.9500, y: 0.0355, cap: 0.0145 }
+      ],
+      cover: false
+    },
+    'sci-p6': {
+      footer: [
+        { key: 'phone', x0: 0.0350, x1: 0.4400, y: 0.0535, cap: 0.0128 },
+        { key: 'name', x0: 0.5600, x1: 0.9650, y: 0.0535, cap: 0.0145 }
+      ],
+      cover: false
+    },
+    'sci-s1': {
+      footer: [
+        { key: 'phone', x0: 0.0710, x1: 0.2350, y: 0.0308, cap: 0.0128 },
+        { key: 'name', x0: 0.7650, x1: 0.9280, y: 0.0308, cap: 0.0145 }
+      ],
+      cover: false
+    },
+    'sci-s2': {
+      footer: [
+        { key: 'phone', x0: 0.1120, x1: 0.4000, y: 0.0414, cap: 0.0128, align: 'left' },
+        { key: 'name', x0: 0.6000, x1: 0.8880, y: 0.0414, cap: 0.0145, align: 'right' }
+      ],
+      cover: false
+    },
+    'sci-s3': {
+      footer: [
+        { key: 'phone', x0: 0.0400, x1: 0.4200, y: 0.0339, cap: 0.0128 },
+        { key: 'name', x0: 0.5800, x1: 0.9600, y: 0.0339, cap: 0.0145 }
       ],
       cover: false
     }
@@ -90,7 +125,7 @@
             if (lay) {
               pills = lay.footer.map(function (sl) {
                 return {
-                  x0: sl.x0, x1: sl.x1, cy: sl.y, cap: sl.cap,
+                  x0: sl.x0, x1: sl.x1, cy: sl.y, cap: sl.cap, align: sl.align || '',
                   png: sl.key === 'phone' ? phonePng : namePng
                 };
               });
@@ -107,8 +142,11 @@
               var iw = ih * (pl.png.width / pl.png.height);
               var maxW = (px1 - px0) - 14;
               if (iw > maxW) { ih = ih * (maxW / iw); iw = maxW; }
+              var dx = pl.align === 'left' ? px0
+                : pl.align === 'right' ? px1 - iw
+                : (px0 + px1) / 2 - iw / 2;
               page.drawImage(pl.png, {
-                x: (px0 + px1) / 2 - iw / 2,
+                x: dx,
                 y: h * pl.cy - ih / 2,
                 width: iw, height: ih
               });

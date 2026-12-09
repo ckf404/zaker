@@ -184,8 +184,9 @@
    "part": 1,
    "kind": "ملخص المنهج والخرائط الذهنية",
    "file": "library/sci-p4-1.pdf",
-   "bytes": 7485411,
-   "pages": 50
+   "bytes": 7245876,
+   "pages": 50,
+   "stampLayout": "sci-p4"
   },
   {
    "id": "sci-p4-2",
@@ -195,9 +196,10 @@
    "part": 2,
    "kind": "الاختبارات الشاملة",
    "file": "library/sci-p4-2.pdf",
-   "bytes": 18523679,
+   "bytes": 18473026,
    "pages": 154,
-   "tests": 53
+   "tests": 53,
+   "stampLayout": "sci-p4"
   },
   {
    "id": "sci-p4-3",
@@ -207,8 +209,9 @@
    "part": 3,
    "kind": "نماذج الإجابة",
    "file": "library/sci-p4-3.pdf",
-   "bytes": 7812447,
-   "pages": 49
+   "bytes": 7576994,
+   "pages": 49,
+   "stampLayout": "sci-p4"
   },
   {
    "id": "sci-p5-1",
@@ -218,8 +221,9 @@
    "part": 1,
    "kind": "ملخص المنهج والخرائط الذهنية",
    "file": "library/sci-p5-1.pdf",
-   "bytes": 10661889,
-   "pages": 51
+   "bytes": 6934839,
+   "pages": 51,
+   "stampLayout": "sci-p5"
   },
   {
    "id": "sci-p5-2",
@@ -229,8 +233,9 @@
    "part": 2,
    "kind": "الاختبارات الشاملة — جزء 1",
    "file": "library/sci-p5-2.pdf",
-   "bytes": 15496666,
-   "pages": 100
+   "bytes": 14062831,
+   "pages": 100,
+   "stampLayout": "sci-p5"
   },
   {
    "id": "sci-p5-3",
@@ -240,8 +245,9 @@
    "part": 3,
    "kind": "الاختبارات الشاملة — جزء 2",
    "file": "library/sci-p5-3.pdf",
-   "bytes": 13859090,
-   "pages": 98
+   "bytes": 13305742,
+   "pages": 98,
+   "stampLayout": "sci-p5"
   },
   {
    "id": "sci-p5-4",
@@ -251,8 +257,9 @@
    "part": 4,
    "kind": "نماذج الإجابة",
    "file": "library/sci-p5-4.pdf",
-   "bytes": 11075490,
-   "pages": 65
+   "bytes": 6319941,
+   "pages": 65,
+   "stampLayout": "sci-p5"
   },
   {
    "id": "sci-p6-1",
@@ -262,8 +269,9 @@
    "part": 1,
    "kind": "ملخص المنهج والخرائط الذهنية",
    "file": "library/sci-p6-1.pdf",
-   "bytes": 9903263,
-   "pages": 51
+   "bytes": 8807810,
+   "pages": 51,
+   "stampLayout": "sci-p6"
   },
   {
    "id": "sci-p6-2",
@@ -273,8 +281,9 @@
    "part": 2,
    "kind": "الاختبارات الشاملة — جزء 1",
    "file": "library/sci-p6-2.pdf",
-   "bytes": 13108133,
-   "pages": 91
+   "bytes": 13083118,
+   "pages": 91,
+   "stampLayout": "sci-p6"
   },
   {
    "id": "sci-p6-3",
@@ -284,8 +293,9 @@
    "part": 3,
    "kind": "الاختبارات الشاملة — جزء 2",
    "file": "library/sci-p6-3.pdf",
-   "bytes": 13534912,
-   "pages": 94
+   "bytes": 13579984,
+   "pages": 94,
+   "stampLayout": "sci-p6"
   },
   {
    "id": "sci-p6-4",
@@ -295,8 +305,9 @@
    "part": 4,
    "kind": "نماذج الإجابة",
    "file": "library/sci-p6-4.pdf",
-   "bytes": 11904093,
-   "pages": 69
+   "bytes": 10424883,
+   "pages": 69,
+   "stampLayout": "sci-p6"
   },
   {
    "id": "sci-s1-1",
@@ -306,8 +317,9 @@
    "part": 1,
    "kind": "ملخص المنهج والخرائط الذهنية",
    "file": "library/sci-s1-1.pdf",
-   "bytes": 10883992,
-   "pages": 101
+   "bytes": 10859263,
+   "pages": 101,
+   "stampLayout": "sci-s1"
   },
   {
    "id": "sci-s1-2",
@@ -317,8 +329,9 @@
    "part": 2,
    "kind": "الاختبارات الشاملة — جزء 1",
    "file": "library/sci-s1-2.pdf",
-   "bytes": 10328347,
-   "pages": 96
+   "bytes": 10346245,
+   "pages": 96,
+   "stampLayout": "sci-s1"
   },
   {
    "id": "sci-s1-3",
@@ -328,8 +341,9 @@
    "part": 3,
    "kind": "الاختبارات الشاملة — جزء 2",
    "file": "library/sci-s1-3.pdf",
-   "bytes": 11337361,
-   "pages": 114
+   "bytes": 11357495,
+   "pages": 114,
+   "stampLayout": "sci-s1"
   },
   {
    "id": "sci-s1-4",
@@ -339,8 +353,9 @@
    "part": 4,
    "kind": "نماذج الإجابة — جزء 1",
    "file": "library/sci-s1-4.pdf",
-   "bytes": 11370125,
-   "pages": 69
+   "bytes": 11353931,
+   "pages": 69,
+   "stampLayout": "sci-s1"
   },
   {
    "id": "sci-s1-5",
@@ -350,8 +365,9 @@
    "part": 5,
    "kind": "نماذج الإجابة — جزء 2",
    "file": "library/sci-s1-5.pdf",
-   "bytes": 10957900,
-   "pages": 70
+   "bytes": 10940797,
+   "pages": 70,
+   "stampLayout": "sci-s1"
   },
   {
    "id": "sci-s2-1",
@@ -361,8 +377,9 @@
    "part": 1,
    "kind": "ملخص المنهج والخرائط الذهنية",
    "file": "library/sci-s2-1.pdf",
-   "bytes": 8398375,
-   "pages": 101
+   "bytes": 8359835,
+   "pages": 101,
+   "stampLayout": "sci-s2"
   },
   {
    "id": "sci-s2-2",
@@ -372,9 +389,10 @@
    "part": 2,
    "kind": "الاختبارات الشاملة",
    "file": "library/sci-s2-2.pdf",
-   "bytes": 19060068,
+   "bytes": 18973077,
    "pages": 191,
-   "tests": 64
+   "tests": 64,
+   "stampLayout": "sci-s2"
   },
   {
    "id": "sci-s2-3",
@@ -384,8 +402,9 @@
    "part": 3,
    "kind": "نماذج الإجابة",
    "file": "library/sci-s2-3.pdf",
-   "bytes": 5217869,
-   "pages": 66
+   "bytes": 5189823,
+   "pages": 66,
+   "stampLayout": "sci-s2"
   },
   {
    "id": "sci-s3-1",
@@ -397,7 +416,7 @@
    "file": "library/sci-s3-1.pdf",
    "bytes": 9514530,
    "pages": 101,
-   "stampLayout": "science"
+   "stampLayout": "sci-s3"
   },
   {
    "id": "sci-s3-2",
@@ -409,7 +428,7 @@
    "file": "library/sci-s3-2.pdf",
    "bytes": 12596023,
    "pages": 120,
-   "stampLayout": "science"
+   "stampLayout": "sci-s3"
   },
   {
    "id": "sci-s3-3",
@@ -421,7 +440,7 @@
    "file": "library/sci-s3-3.pdf",
    "bytes": 12013227,
    "pages": 119,
-   "stampLayout": "science"
+   "stampLayout": "sci-s3"
   },
   {
    "id": "sci-s3-4",
@@ -433,7 +452,7 @@
    "file": "library/sci-s3-4.pdf",
    "bytes": 9308904,
    "pages": 89,
-   "stampLayout": "science"
+   "stampLayout": "sci-s3"
   }
  ]
 }
