@@ -141,7 +141,8 @@
    "kind": "الملخصات والخرائط",
    "file": "library/lib-35.pdf",
    "bytes": 7928364,
-   "pages": 94
+   "pages": 94,
+   "stampLayout": "ar-lib"
   },
   {
    "id": "36",
@@ -152,7 +153,8 @@
    "kind": "تمارين على المقرر",
    "file": "library/lib-36.pdf",
    "bytes": 8110801,
-   "pages": 86
+   "pages": 86,
+   "stampLayout": "ar-lib"
   },
   {
    "id": "15",
