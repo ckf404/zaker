@@ -45,14 +45,6 @@
     try { g.direction = 'rtl'; } catch (e) {}
     g.fillStyle = opts.color || '#14213d';
     g.fillText(text, c.width / 2, h / 2);
-    /* تسمين حرفي بسيط: خط الملزمة نفسه رفيع شوية، فبنزوّد سماكة الحد
-       عشان وزن الاسم والرقم يساوي وزن العنوان */
-    if (opts.thicken) {
-      g.lineWidth = FS * opts.thicken;
-      g.strokeStyle = opts.color || '#14213d';
-      g.lineJoin = 'round';
-      g.strokeText(text, c.width / 2, h / 2);
-    }
     return c.toDataURL('image/png');
   }
 
@@ -162,7 +154,7 @@
       ],
       cover: true,
       coverY: { name: 0.7565, phone: 0.2838 },
-      font: { family: 'Amiri', url: 'assets/fonts/Amiri-Bold.ttf', weight: '700', thicken: 0.030 }
+      font: { family: 'Amiri', url: 'assets/fonts/Amiri-Bold.ttf', weight: '700' }
     }
   };
 
@@ -171,18 +163,17 @@
     var o = opts || {};
     var lay = o.layout && LAYOUTS[o.layout] ? LAYOUTS[o.layout] : null;
     var fam = (lay && lay.font && lay.font.family) || '';
-    var thick = (lay && lay.font && lay.font.thicken) || 0;
     var famLoad = (lay && lay.font) ? ensureFamily(lay.font.family, lay.font.url, lay.font.weight) : Promise.resolve();
     return famLoad.then(ensureFont).then(ensure).then(function () {
       var PDFLib = window.PDFLib;
       return PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true }).then(function (doc) {
         var jobs = [];
-        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#14213d', family: fam, weight: o.nameWeight, thicken: thick })) : Promise.resolve(null));
-        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#14213d', family: fam, weight: o.phoneWeight, thicken: thick })) : Promise.resolve(null));
+        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#14213d', family: fam, weight: o.nameWeight })) : Promise.resolve(null));
+        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#14213d', family: fam, weight: o.phoneWeight })) : Promise.resolve(null));
         var wmImgSrc = o.wmImage || '';
         var wmTxtSrc = (o.wmText && (o.withText !== false || !wmImgSrc)) ? textPng(o.wmText, { size: 200, color: '#14213d' }) : '';
-        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#ffffff', family: fam, weight: o.nameWeight, thicken: thick })) : Promise.resolve(null));
-        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#ffffff', family: fam, weight: o.phoneWeight, thicken: thick })) : Promise.resolve(null));
+        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#ffffff', family: fam, weight: o.nameWeight })) : Promise.resolve(null));
+        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#ffffff', family: fam, weight: o.phoneWeight })) : Promise.resolve(null));
         jobs.push(wmImgSrc ? doc.embedPng(wmImgSrc) : Promise.resolve(null));
         jobs.push(wmTxtSrc ? doc.embedPng(wmTxtSrc) : Promise.resolve(null));
         jobs.push(doc.embedPng(starPng(160)));
