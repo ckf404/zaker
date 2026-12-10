@@ -31,7 +31,8 @@
     var PAD = Math.round(FS * 0.35);
     var c = document.createElement('canvas');
     var g = c.getContext('2d');
-    var font = (opts.weight || '700') + ' ' + FS + 'px "Cairo", "Noto Kufi Arabic", "Segoe UI", Tahoma, sans-serif';
+    var fam = opts.family ? '"' + opts.family + '", ' : '"Cairo", "Noto Kufi Arabic", ';
+    var font = (opts.weight || '700') + ' ' + FS + 'px ' + fam + '"Segoe UI", Tahoma, sans-serif';
     g.font = font;
     var w = Math.ceil(g.measureText(text).width) + PAD * 2;
     var h = Math.ceil(FS * 1.6);
@@ -69,6 +70,19 @@
     g.lineJoin = 'round';
     g.stroke();
     return c.toDataURL('image/png');
+  }
+
+  /* تحميل أي خط عربي قبل الرسم: لو متحمّلش، النص بيتطلع بخط تاني */
+  var FAM = {};
+  function ensureFamily(fam, url, weight) {
+    if (!fam || !url || !window.FontFace || !document.fonts) return Promise.resolve();
+    if (FAM[fam]) return FAM[fam];
+    try {
+      FAM[fam] = new FontFace(fam, 'url(' + url + ')', { weight: weight || '400 1000' })
+        .load().then(function (f) { document.fonts.add(f); return document.fonts.ready; })
+        .catch(function () { FAM[fam] = null; });
+    } catch (e) { FAM[fam] = Promise.resolve(); }
+    return FAM[fam];
   }
 
   /* خط الملزمة نفسه (Cairo): لو متحمّلش قبل الرسم، النص بيتطلع بخط تاني */
@@ -135,11 +149,12 @@
        والرقم تحت بيل «العام الدراسي» في مساحة فاضية قبل الفوتر. */
     'ar-lib': {
       footer: [
-        { key: 'phone', x0: 0.0384, x1: 0.2843, y: 0.0393, cap: 0.0128, mark: false },
-        { key: 'name', x0: 0.5620, x1: 0.9594, y: 0.0393, cap: 0.0145, mark: false }
+        { key: 'phone', x0: 0.0384, x1: 0.2843, y: 0.0393, cap: 0.0146, mark: false },
+        { key: 'name', x0: 0.5620, x1: 0.9594, y: 0.0393, cap: 0.0182, mark: false }
       ],
       cover: true,
-      coverY: { name: 0.7565, phone: 0.2838 }
+      coverY: { name: 0.7565, phone: 0.2838 },
+      font: { family: 'Amiri', url: 'assets/fonts/Amiri-Bold.ttf', weight: '700' }
     }
   };
 
@@ -147,16 +162,18 @@
   function stampPdf(bytes, opts) {
     var o = opts || {};
     var lay = o.layout && LAYOUTS[o.layout] ? LAYOUTS[o.layout] : null;
-    return ensureFont().then(ensure).then(function () {
+    var fam = (lay && lay.font && lay.font.family) || '';
+    var famLoad = (lay && lay.font) ? ensureFamily(lay.font.family, lay.font.url, lay.font.weight) : Promise.resolve();
+    return famLoad.then(ensureFont).then(ensure).then(function () {
       var PDFLib = window.PDFLib;
       return PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true }).then(function (doc) {
         var jobs = [];
-        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#14213d' })) : Promise.resolve(null));
-        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#14213d' })) : Promise.resolve(null));
+        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#14213d', family: fam, weight: o.nameWeight })) : Promise.resolve(null));
+        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#14213d', family: fam, weight: o.phoneWeight })) : Promise.resolve(null));
         var wmImgSrc = o.wmImage || '';
         var wmTxtSrc = (o.wmText && (o.withText !== false || !wmImgSrc)) ? textPng(o.wmText, { size: 200, color: '#14213d' }) : '';
-        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#ffffff' })) : Promise.resolve(null));
-        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#ffffff' })) : Promise.resolve(null));
+        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#ffffff', family: fam, weight: o.nameWeight })) : Promise.resolve(null));
+        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#ffffff', family: fam, weight: o.phoneWeight })) : Promise.resolve(null));
         jobs.push(wmImgSrc ? doc.embedPng(wmImgSrc) : Promise.resolve(null));
         jobs.push(wmTxtSrc ? doc.embedPng(wmTxtSrc) : Promise.resolve(null));
         jobs.push(doc.embedPng(starPng(160)));
