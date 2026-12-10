@@ -130,15 +130,16 @@
       ],
       cover: false
     },
-    /* ملازم اللغة العربية في المكتبة: نفس خانات الفوتر الافتراضية (شمال الرقم،
-       يمين الاسم) من غير نجمة، ومن غير ختم على الغلاف: غلاف الملزمة فيه شعار
-       «ذاكر» في نفس مكان اسم المدرس، فالاسم والرقم بيتكتبوا في خانات الفوتر بس. */
+    /* ملازم اللغة العربية في المكتبة: خانات الفوتر الافتراضية (شمال الرقم، يمين
+       الاسم) من غير نجمة. اسم الغلاف في نفس مكان ختم الملازم التانية (٢٤.٣٥٪)،
+       والرقم تحت بيل «العام الدراسي» في مساحة فاضية قبل الفوتر. */
     'ar-lib': {
       footer: [
         { key: 'phone', x0: 0.0384, x1: 0.2843, y: 0.0393, cap: 0.0128, mark: false },
         { key: 'name', x0: 0.5620, x1: 0.9594, y: 0.0393, cap: 0.0145, mark: false }
       ],
-      cover: false
+      cover: true,
+      coverY: { name: 0.7565, phone: 0.2838 }
     }
   };
 
@@ -216,13 +217,15 @@
             });
             /* الغلاف: خانة اسم المعلم فوق وخانة سطر التواصل تحت — فاضيين في الأصل */
             if (pageIdx === 0 && !(lay && !lay.cover)) {
+              var cvNameY = (lay && lay.coverY && lay.coverY.name) || 0.7565;
+              var cvPhoneY = (lay && lay.coverY && lay.coverY.phone) || 0.3218;
               if (coverNamePng) {
                 var cvh = h * 0.030 * 2.22;
                 var cvw = cvh * (coverNamePng.width / coverNamePng.height);
                 var cvMax = w * 0.31;
                 if (cvw > cvMax) { cvh = cvh * (cvMax / cvw); cvw = cvMax; }
                 page.drawImage(coverNamePng, {
-                  x: w * 0.5007 - cvw / 2, y: h * 0.7565 - cvh / 2, width: cvw, height: cvh
+                  x: w * 0.5007 - cvw / 2, y: h * cvNameY - cvh / 2, width: cvw, height: cvh
                 });
               }
               if (coverPhonePng) {
@@ -231,7 +234,7 @@
                 var phMax = w * 0.23;
                 if (phw > phMax) { phh = phh * (phMax / phw); phw = phMax; }
                 page.drawImage(coverPhonePng, {
-                  x: w * 0.5007 - phw / 2, y: h * 0.3218 - phh / 2, width: phw, height: phh
+                  x: w * 0.5007 - phw / 2, y: h * cvPhoneY - phh / 2, width: phw, height: phh
                 });
               }
             }
