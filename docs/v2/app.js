@@ -131,6 +131,7 @@
     var crow = h('div', 'crow');
     crow.appendChild(tico(b.type));
     crow.appendChild(h('h3', null, b.kind));
+    if (b.tag) { crow.appendChild(h('span', 'tag', b.tag)); }
     body.appendChild(crow);
     body.appendChild(h('p', 'desc', b.desc));
 

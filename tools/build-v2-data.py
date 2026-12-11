@@ -182,7 +182,10 @@ PART_WORDS = {1: "الجزء الأول", 2: "الجزء الثاني", 3: "ال
 # ---------- أسعار العربي والعلوم (مؤكدة من فارس) ----------
 AR_PKG_PRICE = {"p4": 150, "p5": 165, "p6": 190, "s1": 200, "s2": 250, "s3": 300}
 AR_T3_PRICE = {"p4": 100, "p5": 100, "p6": 100, "s1": 120, "s2": 120, "s3": 150}
-# أسعار الجزء الأول (الملخصات) والثاني (التمارين) — مستنية أرقام فارس
+# شكل تاب العربي الجديد (باكدج + منتج واحد للتمارين والاختبارات) — بيتفعّل لما فارس يأكد
+AR_NEW_SHAPE = False
+# سعر «تمارين على المقرر + ٣٠ اختبار» كمنتج واحد — مستني رقم فارس
+AR_PAIR_PRICE = {}
 AR_P1_PRICE = {}
 AR_P2_PRICE = {}
 AR_PART_PRICE = {}
@@ -237,16 +240,36 @@ def restructure(items):
         p1, p2, p3 = parts.get(1), parts.get(2), parts.get(3)
         gname = GRADES[g][0]
         if s == "din":
-            for part in (1, 2):
-                it = dict(parts[part])
-                it["price"] = PRICES.get(("din", g)) if part == 1 else None
-                if it["price"] is None:
-                    it["priceSoon"] = True
-                it["details"] = {"inc": list(it["details"]["inc"]) + [ANS_LINE["din"]],
-                                 "org": it["details"]["org"]}
-                out.append(it)
+            # كارت واحد: «الملزمة الكاملة + ملف الإجابة»
+            one = dict(p1)
+            one["kind"] = "الملزمة الكاملة + ملف الإجابة"
+            one["pages"] = p1["pages"] + (p2["pages"] if p2 else 0)
+            one["price"] = PRICES.get(("din", g))
+            inc = list(p1["details"]["inc"])
+            if p2:
+                inc.append("ملف إجابة كل الأسئلة معاه (ملف منفصل)")
+            inc.append(ANS_LINE["din"])
+            one["details"] = {"inc": inc, "org": p1["details"]["org"]}
+            one["order"] = "التربية الدينية — %s — الملزمة الكاملة + ملف الإجابة" % gname
+            out.append(one)
+        elif s == "ar" and AR_NEW_SHAPE:
+            # كارت ١: «الملخصات والخرائط» وعليه لافتة «الباكدج الكامل» وبسعر الباكدج
+            pkg = dict(p1)
+            pkg["tag"] = "الباكدج الكامل"
+            pkg["price"] = AR_PKG_PRICE[g]
+            pkg["details"] = {"inc": list(p1["details"]["inc"]) + [ANS_LINE["ar"]],
+                              "org": p1["details"]["org"]}
+            pkg["order"] = "اللغة العربية — %s — الملخصات والخرائط (الباكدج الكامل)" % gname
+            out.append(pkg)
+            # كارت ٢: «تمارين على المقرر» + «٣٠ اختبار» كمنتج واحد
+            pair = _packed([p2, p3], "ar-pair-" + g, "تمارين على المقرر + ٣٠ اختبارًا شاملًا", "ملزمة",
+                          "تمارين على كل درس بنمط امتحان الوزارة، ومعاها ٣٠ اختبارًا شاملًا على المنهج، والإجابات في آخر الملزمة.",
+                          AR_PAIR_PRICE.get(g), "اللغة العربية — %s — تمارين على المقرر + ٣٠ اختبارًا شاملًا" % gname,
+                          p2, "التمارين مرتبة على دروس المنهج درس ورا درس، وبعدها ٣٠ اختبارًا كاملًا بدرجاته.")
+            if pair["price"] is None:
+                pair["priceSoon"] = True
+            out.append(pair)
         elif s == "ar":
-            # كل جزء كارت لوحده بسعره وعينته — مفيش كارت باكدج
             for part in (1, 2, 3):
                 it = dict(parts[part])
                 pr = AR_PART_PRICE.get((g, part))
@@ -258,13 +281,14 @@ def restructure(items):
                                      "org": it["details"]["org"]}
                 out.append(it)
         else:
-            # كل ملف كارت لوحده — الملخص بسعره، والاختبارات ونماذج الإجابة مستنيين سعرهم من فارس
-            for part in (1, 2, 3):
-                it = dict(parts[part])
-                it["price"] = SCI_PRICE[g][0] if part == 1 else None
-                if it["price"] is None:
-                    it["priceSoon"] = True
-                out.append(it)
+            summ = dict(p1)
+            summ["price"] = SCI_PRICE[g][0]
+            out.append(summ)
+            tests = _packed([p2, p3], "sci-%s-t" % g, "الاختبارات الشاملة + نماذج الإجابة", "اختبارات",
+                            "الاختبارات الشاملة على المنهج كله، ومعاها نماذج الإجابة بتوزيع الدرجات.",
+                            SCI_PRICE[g][1], "العلوم — %s — الاختبارات الشاملة + نماذج الإجابة" % gname, p2,
+                            "الاختبارات الأول، وبعدها نماذج الإجابة مرتبة بنفس ترتيب الاختبارات.")
+            out.append(tests)
 
     for it in items:
         if it["s"] in ("ar", "sci", "din"):
