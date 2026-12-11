@@ -11,6 +11,25 @@
     phy: '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1.9" fill="currentColor"/><ellipse cx="12" cy="12" rx="9" ry="3.9" fill="none" stroke="currentColor" stroke-width="1.3"/><ellipse cx="12" cy="12" rx="9" ry="3.9" fill="none" stroke="currentColor" stroke-width="1.3" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.9" fill="none" stroke="currentColor" stroke-width="1.3" transform="rotate(120 12 12)"/></svg>'
   };
 
+  var TYPE_ICONS = {
+    summary: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 5.5h6.5a1.8 1.8 0 0 1 1.8 1.8V19a1.8 1.8 0 0 0-1.8-1.8H4z"/><path d="M20 5.5h-6.5A1.8 1.8 0 0 0 11.7 7.3V19a1.8 1.8 0 0 1 1.8-1.8H20z"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 4.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H5z"/><path d="M19 4.5h-4a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h4z"/><path d="M7 8h3M7 11h3"/></svg>',
+    bank: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h3M4 12h3M4 17h3"/><path d="M10.5 7h9.5M10.5 12h9.5M10.5 17h9.5"/></svg>',
+    quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M13 3L5.5 14H10l-1 7 8-11h-4.5z"/></svg>',
+    tests: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6 3.5h7.5L18 8v12.5H6z"/><path d="M13.5 3.5V8H18"/><path d="M9 14.5l2 2 4-4.5"/></svg>',
+    answers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12.5l4 4 6.5-7.5"/><path d="M11 15.5l2.5 2.5L21 8"/></svg>',
+    laws: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M10 20V8a3 3 0 0 1 3-3"/><path d="M6.5 11h7"/><path d="M13.5 11l5 9M18.5 11l-5 9"/></svg>',
+    assess: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="5" y="5" width="14" height="15.5" rx="2"/><path d="M9 5V3.5h6V5"/><path d="M9 12.5l2 2 4-4"/></svg>',
+    review: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M6.5 21V4"/><path d="M6.5 4h10.5l-2 4 2 4H6.5z"/></svg>',
+    bundle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/></svg>'
+  };
+  function tico(type) {
+    var s = document.createElement('span');
+    s.className = 'tico';
+    s.innerHTML = TYPE_ICONS[type] || TYPE_ICONS.summary;
+    return s;
+  }
+
   var state = { s: D.subjects[0].key, g: 'all' };
   var qs = new URLSearchParams(location.search);
   var EAGER = qs.get('eager') === '1';
@@ -109,7 +128,10 @@
     kicker.appendChild(dot(b.s));
     kicker.appendChild(document.createTextNode(subjOf(b.s).short + ' · ' + gradeOf(b.g).short));
     body.appendChild(kicker);
-    body.appendChild(h('h3', null, b.kind));
+    var crow = h('div', 'crow');
+    crow.appendChild(tico(b.type));
+    crow.appendChild(h('h3', null, b.kind));
+    body.appendChild(crow);
     body.appendChild(h('p', 'desc', b.desc));
 
     var meta = h('div', 'meta');
@@ -152,7 +174,10 @@
     list.forEach(function (o) {
       var row = h('div', 'offer');
       var t = h('div', 'offer-t');
-      t.appendChild(h('b', null, o.name));
+      var on = h('div', 'offer-name');
+      on.appendChild(tico(o.type || 'bundle'));
+      on.appendChild(h('b', null, o.name));
+      t.appendChild(on);
       t.appendChild(h('span', null, 'الفيزياء · ' + gradeOf('b2').short));
       row.appendChild(t);
       row.appendChild(h('div', 'offer-p', o.price + ' ج.م'));

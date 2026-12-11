@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "docs/library/index.json")
 OUT = os.path.join(ROOT, "docs/v2/data.js")
 
-WHATSAPP = "201092977623"
+WHATSAPP = "201061742814"
 
 GRADES = {
     "p4": ("الصف الرابع الابتدائي", "رابعة ابتدائي"),
@@ -47,6 +47,12 @@ SUBJECT_BY_SRC = {
 }
 
 # اسم الجزء + وصف سطرين
+TYPES = {
+    ("ar", 1): "summary", ("ar", 2): "bank", ("ar", 3): "tests",
+    ("sci", 1): "summary", ("sci", 2): "tests", ("sci", 3): "answers",
+    ("din", 1): "book", ("din", 2): "answers",
+}
+
 PARTS = {
     ("ar", 1): ("الملخصات والخرائط",
                 "ملخص كل درس في صفحات قليلة، وخرائط ذهنية بتربط أفكار الدرس في شكل واحد."),
@@ -112,9 +118,9 @@ PHYS = [
 ]
 
 BUNDLES = [
-    {"id": "bundle-terms", "s": "phy", "name": "باكدج الفصلين", "price": 500,
+    {"id": "bundle-terms", "s": "phy", "type": "bundle", "name": "باكدج الفصلين", "price": 500,
      "order": "الفيزياء — الصف الثاني الثانوي (بكالوريا) — باكدج الفصلين"},
-    {"id": "bundle-full", "s": "phy", "name": "الباكدج الكامل", "price": 550,
+    {"id": "bundle-full", "s": "phy", "type": "bundle", "name": "الباكدج الكامل", "price": 550,
      "order": "الفيزياء — الصف الثاني الثانوي (بكالوريا) — الباكدج الكامل"},
 ]
 
@@ -140,6 +146,7 @@ def main():
             "part": part,
             "badge": PART_WORDS.get(part, "الجزء %d" % part),
             "kind": kname,
+            "type": TYPES[(skey, part)],
             "desc": desc,
             "pages": b.get("pages") or 0,
             "note": "",
@@ -150,6 +157,9 @@ def main():
             "order": "%s — %s — %s (%s)" % (sname, gname, PART_WORDS.get(part, part), kname),
         })
 
+    PHY_TYPES = {"phy-01": "explain", "phy-02": "bank", "phy-05": "quiz", "phy-07": "laws",
+                 "phy-03": "explain", "phy-04": "bank", "phy-06": "quiz", "phy-08": "laws",
+                 "phy-09": "assess", "phy-10": "tests", "phy-11": "review"}
     for pid, part, sec, kind, pages, price, note, has_sample, desc in PHYS:
         items.append({
             "id": pid,
@@ -159,6 +169,7 @@ def main():
             "part": part,
             "badge": "الجزء %d" % part,
             "kind": kind,
+            "type": PHY_TYPES[pid],
             "desc": desc,
             "pages": pages,
             "note": note,
