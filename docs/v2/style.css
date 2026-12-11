@@ -290,3 +290,8 @@ body.cart-open{overflow:hidden}
 .price.soon{color:#8a6d1f;background:#fdf5e2;border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700}
 .crow .tag{background:#eef2fb;color:#26357a;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;margin-inline-start:6px;white-space:nowrap}
 .btn-add.locked{background:#efece6;color:#8a8378;border-color:#ded8cd;cursor:not-allowed;box-shadow:none}
+
+/* صورة الكتاب المفتوح في أول الموقع */
+.hero-book{margin:10px 0 4px;padding:0}
+.hero-book img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 10px 24px rgba(24,20,12,.12)}
+@media (max-width:420px){ .hero-book{margin:8px 0 2px} }
