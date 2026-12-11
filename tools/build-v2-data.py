@@ -81,12 +81,12 @@ PRICES = {
 
 # العينات الموجودة على الموقع (دين: عينة واحدة لكل صف)
 SAMPLES = {
-    "p4": "../samples/din-p4.pdf",
-    "p5": "../samples/din-p5.pdf",
-    "p6": "../samples/din-p6.pdf",
-    "s1": "../samples/din-s1.pdf",
-    "s2": "../samples/din-s2.pdf",
-    "s3": "../samples/din-s3.pdf",
+    "p4": "samples/din-p4.pdf",
+    "p5": "samples/din-p5.pdf",
+    "p6": "samples/din-p6.pdf",
+    "s1": "samples/din-s1.pdf",
+    "s2": "samples/din-s2.pdf",
+    "s3": "samples/din-s3.pdf",
 }
 
 # فيزياء تانية بكالوريا — 11 جزء + باكدجين.
