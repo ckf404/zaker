@@ -131,6 +131,9 @@ BUNDLES = [
 PART_WORDS = {1: "الجزء الأول", 2: "الجزء الثاني", 3: "الجزء الثالث"}
 
 
+SKIPPED = []
+
+
 def main():
     lib = json.load(open(SRC, encoding="utf-8"))["booklets"]
     items = []
@@ -140,6 +143,9 @@ def main():
             continue  # الفيزياء بتتبني من قايمة PHYS تحت (ملفاته phy-b2-*)
         skey = SUBJECT_BY_SRC[b["subject"]]
         gkey = b["gradeKey"]
+        if gkey not in GRADES:
+            SKIPPED.append(b["id"])
+            continue  # صف مش موجود في الموقع (مثال: دين أولى-تالتة ابتدائي) — محتاج قرار فارس
         part = int(b["part"])
         kname, desc = PARTS[(skey, part)]
         gname = GRADES[gkey][0]
@@ -157,7 +163,8 @@ def main():
             "pages": b.get("pages") or 0,
             "note": "",
             "price": PRICES.get((skey, gkey)),
-            "sample": SAMPLES.get(gkey) if skey == "din" else None,
+            "sample": ("samples/%s.pdf" % b["id"]) if skey in ("ar", "sci")
+                      else (SAMPLES.get(gkey) if skey == "din" else None),
             "cover": "covers/%s.webp" % b["id"],
             "title": "%s — %s" % (sname, gname),
             "order": "%s — %s — %s (%s)" % (sname, gname, PART_WORDS.get(part, part), kname),
@@ -185,6 +192,9 @@ def main():
             "title": "الفيزياء — " + GRADES["b2"][0],
             "order": "الفيزياء — %s — الجزء %d (%s)" % (GRADES["b2"][0], part, kind),
         })
+
+    if SKIPPED:
+        print("skipped (grade not on site):", SKIPPED)
 
     subjects = []
     for s in SUBJECTS:

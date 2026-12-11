@@ -156,7 +156,7 @@
       acts.appendChild(soon);
     }
     var o = h('a', 'btn-order', 'اطلب على واتساب');
-    o.href = waLink(ORDER + b.order + '.');
+    o.href = waLink(ORDER + b.order + (b.price ? ' — السعر: ' + b.price + ' ج.م.' : '.'));
     o.target = '_blank';
     o.rel = 'noopener';
     acts.appendChild(o);
@@ -182,7 +182,7 @@
       row.appendChild(t);
       row.appendChild(h('div', 'offer-p', o.price + ' ج.م'));
       var a = h('a', 'btn-order sm', 'اطلب');
-      a.href = waLink(ORDER + o.order + '.');
+      a.href = waLink(ORDER + o.order + (o.price ? ' — السعر: ' + o.price + ' ج.م.' : '.'));
       a.target = '_blank';
       a.rel = 'noopener';
       row.appendChild(a);
