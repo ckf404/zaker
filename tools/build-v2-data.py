@@ -257,6 +257,7 @@ def restructure(items):
             # كارت ١: «الملخصات والخرائط» وعليه لافتة «الباكدج الكامل» وبسعر الباكدج
             pkg = dict(p1)
             pkg["tag"] = "الباكدج الكامل"
+            pkg["type"] = "bundle"
             pkg["price"] = AR_PKG_PRICE[g]
             pkg["details"] = {"inc": list(p1["details"]["inc"]) + [ANS_LINE["ar"]],
                               "org": p1["details"]["org"]}
