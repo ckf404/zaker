@@ -182,6 +182,16 @@ PART_WORDS = {1: "الجزء الأول", 2: "الجزء الثاني", 3: "ال
 # ---------- أسعار العربي والعلوم (مؤكدة من فارس) ----------
 AR_PKG_PRICE = {"p4": 150, "p5": 165, "p6": 190, "s1": 200, "s2": 250, "s3": 300}
 AR_T3_PRICE = {"p4": 100, "p5": 100, "p6": 100, "s1": 120, "s2": 120, "s3": 150}
+# أسعار الجزء الأول (الملخصات) والثاني (التمارين) — مستنية أرقام فارس
+AR_P1_PRICE = {}
+AR_P2_PRICE = {}
+AR_PART_PRICE = {}
+for _g, _v in AR_P1_PRICE.items():
+    AR_PART_PRICE[(_g, 1)] = _v
+for _g, _v in AR_P2_PRICE.items():
+    AR_PART_PRICE[(_g, 2)] = _v
+for _g, _v in AR_T3_PRICE.items():
+    AR_PART_PRICE[(_g, 3)] = _v
 SCI_PRICE = {"p4": (100, 140, 200), "p5": (100, 140, 200), "p6": (100, 140, 200),
              "s1": (120, 170, 250), "s2": (150, 210, 300), "s3": (150, 210, 300)}
 
@@ -241,20 +251,17 @@ def restructure(items):
                           "الملزمة الأول، وملف الإجابات بعده مرتب على نفس الدروس.")
             out.append(pkg)
         elif s == "ar":
-            for part in (1, 2):
+            # كل جزء كارت لوحده بسعره وعينته — مفيش كارت باكدج
+            for part in (1, 2, 3):
                 it = dict(parts[part])
-                it["price"] = None
-                it["inBundle"] = True
+                pr = AR_PART_PRICE.get((g, part))
+                it["price"] = pr
+                if pr is None:
+                    it["priceSoon"] = True
+                if part == 3:
+                    it["details"] = {"inc": list(it["details"]["inc"]) + [ANS_LINE["ar"]],
+                                     "org": it["details"]["org"]}
                 out.append(it)
-            t3 = dict(p3)
-            t3["price"] = AR_T3_PRICE[g]
-            t3["details"] = {"inc": list(p3["details"]["inc"]) + [ANS_LINE["ar"]], "org": p3["details"]["org"]}
-            out.append(t3)
-            pkg = _packed([p1, p2, p3], "ar-pkg-" + g, "الباكدج الكامل (3 أجزاء)", "باكدج",
-                          "التلات أجزاء مع بعض: الملخصات والخرائط، التمارين، والـ٣٠ اختبار.",
-                          AR_PKG_PRICE[g], "اللغة العربية — %s — الباكدج الكامل (3 أجزاء)" % gname, p1,
-                          "الملزمة ٣ أجزاء بالترتيب: الملخصات والخرائط، بعدين التمارين، وبعدين ٣٠ اختبارًا شاملًا.")
-            out.append(pkg)
         else:
             summ = dict(p1)
             summ["price"] = SCI_PRICE[g][0]
@@ -302,9 +309,7 @@ def build_offers():
         out.append({"id": "o-sci-" + g, "s": "sci", "label": "العلوم كاملة — " + sh,
                     "ids": ["sci-" + g + "-1", "sci-" + g + "-t"], "price": SCI_PRICE[g][2],
                     "note": "الملخص + الاختبارات مع بعض"})
-    out.append({"id": "o-ar-all", "s": "ar", "label": "العربي كله (٦ صفوف)",
-                "ids": ["ar-pkg-" + g for g in OFFER_GRADES], "price": O3_AR,
-                "note": "الباكدجات الستة مع بعض"})
+
     out.append({"id": "o-sci-all", "s": "sci", "label": "العلوم كله (٦ صفوف)",
                 "ids": ["sci-" + g + "-pkg" for g in OFFER_GRADES], "price": O3_SCI,
                 "note": "الباكدجات الستة مع بعض"})

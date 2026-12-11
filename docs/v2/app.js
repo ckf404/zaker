@@ -159,7 +159,8 @@
     meta.appendChild(b.price
       ? h('span', 'price', b.price + ' ج.م')
       : (b.inBundle ? h('span', 'price inbundle', 'ضمن الباكدج')
-                    : h('span', 'price ask', 'اسأل عن السعر')));
+                    : (b.priceSoon ? h('span', 'price soon', 'السعر قريبًا')
+                                   : h('span', 'price ask', 'اسأل عن السعر'))));
     body.appendChild(meta);
     el.appendChild(body);
 
@@ -175,7 +176,7 @@
       soon.setAttribute('aria-disabled', 'true');
       acts.appendChild(soon);
     }
-    if (!b.inBundle) { acts.appendChild(addBtn(b)); }
+    if (!b.inBundle && !b.priceSoon) { acts.appendChild(addBtn(b)); }
     el.appendChild(acts);
 
     return el;
@@ -256,7 +257,8 @@
   function money(n) { return n + ' ج.م'; }
   function priceText(it) {
     if (it.price) { return money(it.price); }
-    return it.inBundle ? 'ضمن الباكدج' : 'اسأل عن السعر';
+    if (it.inBundle) { return 'ضمن الباكدج'; }
+    return it.priceSoon ? 'السعر قريبًا' : 'اسأل عن السعر';
   }
 
   /* ---------- العروض: أرخص سعر ممكن للسلة ---------- */
