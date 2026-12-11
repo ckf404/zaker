@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "docs/library/index.json")
 OUT = os.path.join(ROOT, "docs/v2/data.js")
 
-WHATSAPP = "201061742814"
+WHATSAPP = "201063711693"
 
 GRADES = {
     "p4": ("الصف الرابع الابتدائي", "رابعة ابتدائي"),
