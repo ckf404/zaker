@@ -158,7 +158,8 @@
     if (b.note) { meta.appendChild(h('span', 'note', b.note)); }
     meta.appendChild(b.price
       ? h('span', 'price', b.price + ' ج.م')
-      : h('span', 'price ask', 'اسأل عن السعر'));
+      : (b.inBundle ? h('span', 'price inbundle', 'ضمن الباكدج')
+                    : h('span', 'price ask', 'اسأل عن السعر')));
     body.appendChild(meta);
     el.appendChild(body);
 
@@ -174,29 +175,58 @@
       soon.setAttribute('aria-disabled', 'true');
       acts.appendChild(soon);
     }
-    acts.appendChild(addBtn(b));
+    if (!b.inBundle) { acts.appendChild(addBtn(b)); }
     el.appendChild(acts);
 
     return el;
   }
 
+  function offerSaving(o) {
+    var list = 0;
+    o.ids.forEach(function (x) { var it = itemById(x); if (it && it.price) { list += it.price; } });
+    return list - o.price;
+  }
+
   function offers(skey) {
-    var list = (D.bundles || []).filter(function (x) { return x.s === skey; });
-    if (!list.length) { return null; }
+    var subs = (D.offers || []).filter(function (o) { return o.s === skey; });
+    var bundles = (D.bundles || []).filter(function (x) { return x.s === skey; });
+    if (!subs.length && !bundles.length) { return null; }
     var box = h('section', 'offers');
     box.id = 'offers';
-    box.appendChild(h('h2', 'offers-h', 'عروض الباكدجات'));
-    list.forEach(function (o) {
+    box.appendChild(h('h2', 'offers-h', 'العروض'));
+    bundles.forEach(function (o) {
       var row = h('div', 'offer');
       var t = h('div', 'offer-t');
       var on = h('div', 'offer-name');
       on.appendChild(tico(o.type || 'bundle'));
       on.appendChild(h('b', null, o.name));
       t.appendChild(on);
-      t.appendChild(h('span', null, 'الفيزياء · ' + gradeOf('b2').short));
+      t.appendChild(h('span', null, 'باكدج جاهز'));
       row.appendChild(t);
       row.appendChild(h('div', 'offer-p', o.price + ' ج.م'));
       row.appendChild(addBtn(o));
+      box.appendChild(row);
+    });
+    subs.forEach(function (o) {
+      var save = offerSaving(o);
+      var row = h('div', 'offer');
+      var t = h('div', 'offer-t');
+      var on = h('div', 'offer-name');
+      on.appendChild(tico('bundle'));
+      on.appendChild(h('b', null, o.label));
+      t.appendChild(on);
+      if (o.note) { t.appendChild(h('span', null, o.note)); }
+      row.appendChild(t);
+      var pr = h('div', 'offer-p');
+      if (save > 0) {
+        pr.appendChild(h('span', 'offer-old', money(save + o.price)));
+        pr.appendChild(document.createTextNode(' '));
+        pr.appendChild(h('b', null, money(o.price)));
+        pr.appendChild(h('span', 'offer-save', 'وفّر ' + money(save)));
+      } else {
+        pr.appendChild(h('b', null, money(o.price)));
+      }
+      row.appendChild(pr);
       box.appendChild(row);
     });
     return box;
@@ -224,7 +254,10 @@
     return cartIds.map(itemById).filter(function (x) { return !!x; });
   }
   function money(n) { return n + ' ج.م'; }
-  function priceText(it) { return it.price ? money(it.price) : 'اسأل عن السعر'; }
+  function priceText(it) {
+    if (it.price) { return money(it.price); }
+    return it.inBundle ? 'ضمن الباكدج' : 'اسأل عن السعر';
+  }
 
   /* ---------- العروض: أرخص سعر ممكن للسلة ---------- */
   function bestOfferSet(ids) {
@@ -493,10 +526,8 @@
       elResults.appendChild(grid);
     });
 
-    if (state.g === 'all') {
-      var off = offers(state.s);
-      if (off) { elResults.appendChild(off); }
-    }
+    var off = offers(state.s);
+    if (off) { elResults.appendChild(off); }
   }
 
   /* ---------- wire ---------- */

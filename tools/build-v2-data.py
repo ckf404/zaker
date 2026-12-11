@@ -227,27 +227,34 @@ def restructure(items):
         p1, p2, p3 = parts.get(1), parts.get(2), parts.get(3)
         gname = GRADES[g][0]
         if s == "din":
-            merged = dict(p1)
-            merged["kind"] = "الملزمة الكاملة + ملف الإجابات"
-            merged["pages"] = p1["pages"] + (p2["pages"] if p2 else 0)
-            inc = list(p1["details"]["inc"])
-            if p2:
-                inc.append("ملف إجابات كل الأسئلة معاه (ملف منفصل)")
-            inc.append(ANS_LINE["din"])
-            merged["details"] = {"inc": inc, "org": p1["details"]["org"]}
-            merged["price"] = PRICES.get(("din", g))
-            merged["order"] = "التربية الدينية — %s — الملزمة الكاملة + ملف الإجابات" % gname
-            out.append(merged)
+            for part in (1, 2):
+                it = dict(parts[part])
+                it["price"] = None
+                it["inBundle"] = True
+                it["details"] = {"inc": list(it["details"]["inc"]) + [ANS_LINE["din"]],
+                                 "org": it["details"]["org"]}
+                out.append(it)
+            pkg = _packed([p1, p2], "din-pkg-" + g, "الباكدج الكامل (الملزمة + ملف الإجابات)", "باكدج",
+                          "الملزمة وملف الإجابات مع بعض بسعر واحد.",
+                          PRICES.get(("din", g)),
+                          "التربية الدينية — %s — الباكدج الكامل (الملزمة + ملف الإجابات)" % gname, p1,
+                          "الملزمة الأول، وملف الإجابات بعده مرتب على نفس الدروس.")
+            out.append(pkg)
         elif s == "ar":
+            for part in (1, 2):
+                it = dict(parts[part])
+                it["price"] = None
+                it["inBundle"] = True
+                out.append(it)
+            t3 = dict(p3)
+            t3["price"] = AR_T3_PRICE[g]
+            t3["details"] = {"inc": list(p3["details"]["inc"]) + [ANS_LINE["ar"]], "org": p3["details"]["org"]}
+            out.append(t3)
             pkg = _packed([p1, p2, p3], "ar-pkg-" + g, "الباكدج الكامل (3 أجزاء)", "باكدج",
                           "التلات أجزاء مع بعض: الملخصات والخرائط، التمارين، والـ٣٠ اختبار.",
                           AR_PKG_PRICE[g], "اللغة العربية — %s — الباكدج الكامل (3 أجزاء)" % gname, p1,
                           "الملزمة ٣ أجزاء بالترتيب: الملخصات والخرائط، بعدين التمارين، وبعدين ٣٠ اختبارًا شاملًا.")
             out.append(pkg)
-            t3 = dict(p3)
-            t3["price"] = AR_T3_PRICE[g]
-            t3["details"] = {"inc": list(p3["details"]["inc"]) + [ANS_LINE["ar"]], "org": p3["details"]["org"]}
-            out.append(t3)
         else:
             summ = dict(p1)
             summ["price"] = SCI_PRICE[g][0]
@@ -288,22 +295,27 @@ OFFER_GRADES = ["p4", "p5", "p6", "s1", "s2", "s3"]
 
 
 def build_offers():
+    """عروض جوه المادة الواحدة بس — مفيش خلط مواد."""
     out = []
     for g in OFFER_GRADES:
         sh = GRADES[g][1]
-        out.append({"id": "o1-" + g, "label": "خصم عربي + علوم — " + sh,
-                    "ids": ["ar-pkg-" + g, "sci-" + g + "-pkg"], "price": O1[g]})
-        out.append({"id": "o2-" + g, "label": "خصم عربي + علوم + دين — " + sh,
-                    "ids": ["ar-pkg-" + g, "sci-" + g + "-pkg", "din-" + g + "-1"], "price": O2[g]})
-    out.append({"id": "o3-ar", "label": "خصم العربي كله (٦ صفوف)",
-                "ids": ["ar-pkg-" + g for g in OFFER_GRADES], "price": O3_AR})
-    out.append({"id": "o3-sci", "label": "خصم العلوم كله (٦ صفوف)",
-                "ids": ["sci-" + g + "-pkg" for g in OFFER_GRADES], "price": O3_SCI})
-    out.append({"id": "o4-all", "label": "خصم كل المواد (١٢ باكدج)",
-                "ids": ["ar-pkg-" + g for g in OFFER_GRADES] + ["sci-" + g + "-pkg" for g in OFFER_GRADES],
-                "price": O4})
+        out.append({"id": "o-sci-" + g, "s": "sci", "label": "العلوم كاملة — " + sh,
+                    "ids": ["sci-" + g + "-1", "sci-" + g + "-t"], "price": SCI_PRICE[g][2],
+                    "note": "الملخص + الاختبارات مع بعض"})
+    out.append({"id": "o-ar-all", "s": "ar", "label": "العربي كله (٦ صفوف)",
+                "ids": ["ar-pkg-" + g for g in OFFER_GRADES], "price": O3_AR,
+                "note": "الباكدجات الستة مع بعض"})
+    out.append({"id": "o-sci-all", "s": "sci", "label": "العلوم كله (٦ صفوف)",
+                "ids": ["sci-" + g + "-pkg" for g in OFFER_GRADES], "price": O3_SCI,
+                "note": "الباكدجات الستة مع بعض"})
+    out.append({"id": "o-phy-terms", "s": "phy", "label": "باكدج الفصلين",
+                "ids": ["phy-01", "phy-02", "phy-05", "phy-07", "phy-03", "phy-04", "phy-06", "phy-08"],
+                "price": 500, "note": "الميكانيكا والموجات مع بعض"})
+    out.append({"id": "o-phy-full", "s": "phy", "label": "الباكدج الكامل",
+                "ids": ["phy-01", "phy-02", "phy-05", "phy-07", "phy-03", "phy-04", "phy-06", "phy-08",
+                        "phy-09", "phy-10", "phy-11"],
+                "price": 550, "note": "كل أجزاء الترم"})
     return out
-
 
 SKIPPED = []
 
