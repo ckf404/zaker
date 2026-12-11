@@ -37,7 +37,8 @@ SUBJECTS = [
      "grades": ["b2"],
      "groups": [("mech", "الفصل الأول — الميكانيكا"),
                 ("waves", "الفصل الثاني — الموجات"),
-                ("rev", "مراجعة واختبارات")]},
+                ("rev", "مراجعة واختبارات"),
+                ("pkg", "الباكدجات")]},
 ]
 
 SUBJECT_BY_SRC = {
@@ -395,6 +396,30 @@ def main():
             "cover": "covers/%s.webp" % pid,
             "title": "الفيزياء — " + GRADES["b2"][0],
             "order": "الفيزياء — %s — الجزء %d (%s)" % (GRADES["b2"][0], part, kind),
+        })
+
+    # باكدجات الفيزياء في آخر التاب (بعد ما الأجزاء اتضافت) — الأسعار المعتمدة: باكدج الفصلين 500، الباكدج الكامل 550
+    PHY_BUNDLES = [
+        ("phy-pkg-terms", "باكدج الفصلين", 500,
+         ["phy-01", "phy-02", "phy-05", "phy-07", "phy-03", "phy-04", "phy-06", "phy-08"],
+         "الميكانيكا والموجات مع بعض بسعر واحد."),
+        ("phy-pkg-full", "الباكدج الكامل", 550,
+         ["phy-01", "phy-02", "phy-05", "phy-07", "phy-03", "phy-04", "phy-06", "phy-08",
+          "phy-09", "phy-10", "phy-11"],
+         "كل أجزاء الترم — الميكانيكا والموجات والمراجعة والاختبارات."),
+    ]
+    by_id = {it["id"]: it for it in items}
+    for bid, bname, bprice, parts_ids, bdesc in PHY_BUNDLES:
+        base = by_id[parts_ids[0]]
+        inc = ["%s (%d صفحة)" % (by_id[x]["kind"], by_id[x]["pages"]) for x in parts_ids]
+        items.append({
+            "id": bid, "s": "phy", "g": "b2", "grp": "pkg", "part": 0,
+            "badge": "باكدج", "kind": bname, "type": "bundle", "desc": bdesc,
+            "pages": sum(by_id[x]["pages"] for x in parts_ids), "note": "",
+            "price": bprice, "sample": base["sample"],
+            "details": {"inc": inc, "org": "الأجزاء اللي جوه الباكدج بترتيبها."},
+            "cover": base["cover"], "title": base["title"],
+            "order": "الفيزياء — %s — %s" % (GRADES["b2"][0], bname),
         })
 
     items = restructure(items)
