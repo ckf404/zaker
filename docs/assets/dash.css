@@ -220,3 +220,11 @@ textarea{min-height:70px;resize:vertical}
 .pickItem input{width:18px;height:18px;margin:0;flex:none;accent-color:var(--green)}
 .pickItem.on{background:#eaf4f0}
 .pickItem.done{opacity:.6}
+
+/* تفاصيل ملفات الفيزياء في اختيار الملازم (الوحدة / الباكدج / اللي جوه الملف) */
+.pickItem{align-items:flex-start}
+.pickTxt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.pickName{font-weight:600}
+.pickDet{font-size:11.5px;color:#4a5b57;line-height:1.65;font-weight:400}
+.pickDet b{color:#0f5c5c;font-weight:800}
+.pickDet em{font-style:normal;color:#6b7a76;display:block}

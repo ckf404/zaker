@@ -232,7 +232,8 @@
         term: 1,
         pages: pages,
         chapters: books.map(function (b) {
-          return { id: b.id, title: libName(b), pages: b.pages, libraryId: b.id, grade: b.grade };
+          return { id: b.id, title: libName(b), pages: b.pages, libraryId: b.id, grade: b.grade,
+                   detail: DET[b.id] || null };
         })
       };
     });
@@ -296,9 +297,19 @@
     box.innerHTML = list.map(function (c) {
       var done = !!have[c.id || ''];
       var on = !!pickSel[c.id || ''] && !done;
+      var det = c.detail;
+      var detHtml = '';
+      if (det) {
+        detHtml = '<span class="pickDet">' +
+          '<b>' + esc(det.unit) + '</b>' +
+          (det.bundles && det.bundles.length ? ' · ' + esc(det.bundles.join(' · ')) : '') +
+          (det.desc ? '<br>' + esc(det.desc) : '') +
+          (det.inc && det.inc.length ? '<em>' + esc(det.inc.join(' · ')) + '</em>' : '') +
+          '</span>';
+      }
       return '<label class="pickItem' + (done ? ' done' : '') + (on ? ' on' : '') + '">' +
         '<input type="checkbox" data-ch="' + esc(c.id) + '"' + (on ? ' checked' : '') + (done ? ' disabled' : '') + '>' +
-        '<span>' + esc(c.title) + (c.pages ? ' — ' + c.pages + ' صفحة' : '') + (done ? ' ✓ اتضاف' : '') + '</span>' +
+        '<span class="pickTxt"><span class="pickName">' + esc(c.title) + (c.pages ? ' — ' + c.pages + ' صفحة' : '') + (done ? ' ✓ اتضاف' : '') + '</span>' + detHtml + '</span>' +
         '</label>';
     }).join('') || '<p class="empty">مفيش أقسام.</p>';
     [].forEach.call(box.querySelectorAll('input[data-ch]'), function (cb) {
@@ -517,13 +528,23 @@
 
   /* ---------- ملازم جاهزة (PDF من مكتبة المدرس) ---------- */
   var LIB = [];
+  var DET = {};
 
-  function libName(b) { return b.grade + ' — ج' + b.part + ' ' + b.kind; }
+  function libName(b) {
+    return b.grade + ' — ج' + b.part + ' ' + b.kind + (/إنجليزي/.test(b.title || '') ? ' (إنجليزي)' : '');
+  }
 
-  fetch('library/index.json', { cache: 'no-cache' })
-    .then(function (r) { return r.json(); })
-    .then(function (d) { LIB = (d && d.booklets) || []; renderPicker(); })
-    .catch(function () {});
+  Promise.all([
+    fetch('library/index.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); }).catch(function () { return null; }),
+    fetch('library/phy-details.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); }).catch(function () { return null; })
+  ]).then(function (res) {
+    var d = res[0], dd = res[1];
+    LIB = (d && d.booklets) || [];
+    DET = (dd && dd.booklets) || {};
+    renderPicker();
+  });
 
   /* ---------- تجهيز الملازم ---------- */
   var busy = false;

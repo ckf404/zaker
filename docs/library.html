@@ -12,6 +12,15 @@
     border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff}
   .lib-card .nm{font-weight:700;font-size:14px}
   .lib-card .meta{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+  .lib-card{align-items:flex-start}
+  .lib-card .info{flex:1;min-width:0}
+  .lib-card .unit{display:block;font-size:11.5px;font-weight:800;color:#0f5c5c;margin-top:3px}
+  .lib-card .bchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .lib-card .bchip{background:#eef2fb;color:#26357a;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700}
+  .lib-card details.dd{margin-top:5px;font-size:12px;color:#4a5b57}
+  .lib-card details.dd summary{cursor:pointer;color:#0f5c5c;font-weight:800;font-size:12px}
+  .lib-card details.dd p.ddesc{margin:6px 0 0;line-height:1.7}
+  .lib-card details.dd ul{margin:6px 0 0;padding-inline-start:18px;line-height:1.7}
   .lib-card a.btn{flex:none}
 </style>
 </head>
@@ -57,17 +66,58 @@
   }
 
   function card(b) {
+    var det = DET[b.id];
     var el = document.createElement('div');
     el.className = 'lib-card';
     var info = document.createElement('div');
+    info.className = 'info';
     var nm = document.createElement('div');
     nm.className = 'nm';
-    nm.textContent = 'الجزء ' + b.part + ' — ' + (b.kind || b.name || '');
+    nm.textContent = 'الجزء ' + b.part + ' — ' + (b.kind || b.name || '') +
+      (/إنجليزي/.test(b.title || '') ? ' (إنجليزي)' : '');
+    info.appendChild(nm);
+    if (det && det.unit) {
+      var un = document.createElement('span');
+      un.className = 'unit';
+      un.textContent = det.unit;
+      info.appendChild(un);
+      if (det.bundles && det.bundles.length) {
+        var chips = document.createElement('div');
+        chips.className = 'bchips';
+        det.bundles.forEach(function (x) {
+          var sp = document.createElement('span');
+          sp.className = 'bchip';
+          sp.textContent = x;
+          chips.appendChild(sp);
+        });
+        info.appendChild(chips);
+      }
+    }
     var meta = document.createElement('span');
     meta.className = 'meta';
     meta.textContent = metaLine(b);
-    info.appendChild(nm);
     info.appendChild(meta);
+    if (det && det.inc && det.inc.length) {
+      var dd = document.createElement('details');
+      dd.className = 'dd';
+      var sm = document.createElement('summary');
+      sm.textContent = 'التفاصيل';
+      dd.appendChild(sm);
+      if (det.desc) {
+        var pp = document.createElement('p');
+        pp.className = 'ddesc';
+        pp.textContent = det.desc;
+        dd.appendChild(pp);
+      }
+      var ul = document.createElement('ul');
+      det.inc.forEach(function (x) {
+        var li = document.createElement('li');
+        li.textContent = x;
+        ul.appendChild(li);
+      });
+      dd.appendChild(ul);
+      info.appendChild(dd);
+    }
     var a = document.createElement('a');
     a.className = 'btn teal';
     a.href = b.file;
@@ -87,9 +137,7 @@
 
   function byPart(a, b) { return a.part - b.part; }
 
-  fetch('library/index.json', { cache: 'no-cache' })
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
+  function render(d) {
       var items = (d && d.booklets) || [];
       if (!items.length) { msg.textContent = 'مفيش ملازم متاحة.'; return; }
       msg.hidden = true;
@@ -116,8 +164,20 @@
           sub.sort(byPart).forEach(function (b) { list.appendChild(card(b)); });
         });
       });
-    })
-    .catch(function () { msg.textContent = 'مش قادر أجيب قائمة الملازم.'; });
+  }
+
+  var DET = {};
+  Promise.all([
+    fetch('library/index.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); }).catch(function () { return null; }),
+    fetch('library/phy-details.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); }).catch(function () { return null; })
+  ]).then(function (res) {
+    var d = res[0], dd = res[1];
+    DET = (dd && dd.booklets) || {};
+    if (!d) { msg.textContent = 'مش قادر أجيب قائمة الملازم.'; return; }
+    render(d);
+  });
 })();
 </script>
 </body>
