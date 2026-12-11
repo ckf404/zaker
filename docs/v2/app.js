@@ -380,9 +380,13 @@
   function syncAddButtons() {
     var btns = document.querySelectorAll('.btn-add');
     for (var i = 0; i < btns.length; i++) {
-      var on = cartHas(btns[i].getAttribute('data-id'));
+      var id = btns[i].getAttribute('data-id');
+      var on = cartHas(id);
+      var locked = !on && !!pkgInCartFor(id);
       btns[i].classList.toggle('on', on);
-      btns[i].textContent = on ? 'في السلة ✓' : 'ضيف للسلة';
+      btns[i].classList.toggle('locked', locked);
+      btns[i].disabled = locked;
+      btns[i].textContent = on ? 'في السلة ✓' : (locked ? 'جوّه الباكدج' : 'ضيف للسلة');
     }
   }
 
@@ -393,9 +397,22 @@
     setTimeout(function () { if (t.parentNode) { t.parentNode.removeChild(t); } }, 1900);
   }
 
+  function pkgInCartFor(id) {
+    for (var i = 0; i < cartIds.length; i++) {
+      var it = itemById(cartIds[i]);
+      if (it && it.contains && it.contains.indexOf(id) >= 0) { return it; }
+    }
+    return null;
+  }
+
   function addToCart(id) {
-    if (!cartHas(id)) { cartIds.push(id); cartSave(); }
-    cartCountRefresh(); syncAddButtons(); renderCart();
+    if (pkgInCartFor(id)) { return; }
+    var self = itemById(id);
+    if (self && self.contains) {
+      cartIds = cartIds.filter(function (x) { return self.contains.indexOf(x) < 0; });
+    }
+    if (!cartHas(id)) { cartIds.push(id); }
+    cartSave(); cartCountRefresh(); syncAddButtons(); renderCart();
   }
 
   function removeFromCart(id) {
@@ -490,11 +507,15 @@
 
   function addBtn(item) {
     var on = cartHas(item.id);
-    var b = h('button', 'btn-add' + (on ? ' on' : ''), on ? 'في السلة ✓' : 'ضيف للسلة');
+    var locked = !on && !!pkgInCartFor(item.id);
+    var b = h('button', 'btn-add' + (on ? ' on' : '') + (locked ? ' locked' : ''),
+              on ? 'في السلة ✓' : (locked ? 'جوّه الباكدج' : 'ضيف للسلة'));
     b.type = 'button';
     b.setAttribute('data-id', item.id);
+    b.disabled = locked;
     b.addEventListener('click', function () {
       if (cartHas(item.id)) { openCart(); return; }
+      if (pkgInCartFor(item.id)) { return; }
       addToCart(item.id);
       toast('اتضافت للسلة');
     });

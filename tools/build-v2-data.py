@@ -261,6 +261,7 @@ def restructure(items):
             pkg["details"] = {"inc": list(p1["details"]["inc"]) + [ANS_LINE["ar"]],
                               "org": p1["details"]["org"]}
             pkg["order"] = "اللغة العربية — %s — الملخصات والخرائط (الباكدج الكامل)" % gname
+            pkg["contains"] = ["ar-pair-" + g]
             out.append(pkg)
             # كارت ٢: «تمارين على المقرر» + «٣٠ اختبار» كمنتج واحد
             pair = _packed([p2, p3], "ar-pair-" + g, "تمارين على المقرر + ٣٠ اختبار شامل + الإجابة", "ملزمة",
@@ -420,6 +421,7 @@ def main():
             "details": {"inc": inc, "org": "الأجزاء اللي جوه الباكدج بترتيبها."},
             "cover": base["cover"], "title": base["title"],
             "order": "الفيزياء — %s — %s" % (GRADES["b2"][0], bname),
+            "contains": list(parts_ids),
         })
 
     items = restructure(items)
