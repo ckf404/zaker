@@ -179,6 +179,95 @@ BUNDLES = [
 PART_WORDS = {1: "الجزء الأول", 2: "الجزء الثاني", 3: "الجزء الثالث"}
 
 
+# ---------- أسعار العربي والعلوم (مؤكدة من فارس) ----------
+AR_PKG_PRICE = {"p4": 150, "p5": 165, "p6": 190, "s1": 200, "s2": 250, "s3": 300}
+AR_T3_PRICE = {"p4": 100, "p5": 100, "p6": 100, "s1": 120, "s2": 120, "s3": 150}
+SCI_PRICE = {"p4": (100, 140, 200), "p5": (100, 140, 200), "p6": (100, 140, 200),
+             "s1": (120, 170, 250), "s2": (150, 210, 300), "s3": (150, 210, 300)}
+
+# سطر «نظام الإجابات» في قسم «الملزمة بتشمل»
+ANS_LINE = {
+    "ar": "الإجابات في آخر الملزمة، مرتبة بنفس ترتيب الأسئلة، وكل سؤال له إجابة.",
+    "sci": "الإجابات في آخر الملزمة مع توزيع الدرجات، وكل سؤال له إجابة.",
+    "din": "إجابات كل الأسئلة في آخر الملزمة، مرتبة بنفس ترتيب الدروس.",
+    "phy": "إجابات الأسئلة في آخر الملزمة.",
+}
+PHY_HAS_ANS = ("bank", "quiz", "assess", "tests", "review")
+
+
+def _packed(parts, pid, kind, badge, desc, price, order, sample_from, org):
+    base = sample_from or parts[0]
+    inc = ["%s: %s (%d صفحة)" % (PART_WORDS.get(p["part"], p["part"]), p["kind"], p["pages"]) for p in parts]
+    inc.append(ANS_LINE[base["s"]])
+    return {
+        "id": pid, "s": base["s"], "g": base["g"], "grp": base["grp"],
+        "part": parts[0]["part"], "badge": badge, "kind": kind, "type": "bundle",
+        "desc": desc, "pages": sum(p["pages"] for p in parts), "note": "",
+        "price": price, "sample": base["sample"],
+        "details": {"inc": inc, "org": org},
+        "cover": base["cover"], "title": base["title"], "order": order,
+    }
+
+
+def restructure(items):
+    out = []
+    by = {}
+    for it in items:
+        if it["s"] in ("ar", "sci"):
+            by.setdefault((it["s"], it["g"]), {})[it["part"]] = it
+    order_keys = []
+    for it in items:
+        k = (it["s"], it["g"])
+        if k in by and k not in order_keys:
+            order_keys.append(k)
+
+    for key in order_keys:
+        s, g = key
+        parts = by[key]
+        p1, p2, p3 = parts.get(1), parts.get(2), parts.get(3)
+        gname = GRADES[g][0]
+        if s == "ar":
+            pkg = _packed([p1, p2, p3], "ar-pkg-" + g, "الباكدج الكامل (3 أجزاء)", "باكدج",
+                          "التلات أجزاء مع بعض: الملخصات والخرائط، التمارين، والـ٣٠ اختبار.",
+                          AR_PKG_PRICE[g], "اللغة العربية — %s — الباكدج الكامل (3 أجزاء)" % gname, p1,
+                          "الملزمة ٣ أجزاء بالترتيب: الملخصات والخرائط، بعدين التمارين، وبعدين ٣٠ اختبارًا شاملًا.")
+            out.append(pkg)
+            t3 = dict(p3)
+            t3["price"] = AR_T3_PRICE[g]
+            t3["details"] = {"inc": list(p3["details"]["inc"]) + [ANS_LINE["ar"]], "org": p3["details"]["org"]}
+            out.append(t3)
+        else:
+            summ = dict(p1)
+            summ["price"] = SCI_PRICE[g][0]
+            summ["kind"] = "ملخص المنهج والخرائط"
+            summ["details"] = {"inc": list(p1["details"]["inc"]), "org": p1["details"]["org"]}
+            out.append(summ)
+            tests = _packed([p2, p3], "sci-%s-t" % g, "اختبارات + إجابات", "اختبارات",
+                            "الاختبارات الشاملة على المنهج كله، ومعاها نماذج الإجابة بتوزيع الدرجات.",
+                            SCI_PRICE[g][1], "العلوم — %s — اختبارات + إجابات" % gname, p2,
+                            "الاختبارات الأول، وبعدها نماذج الإجابة مرتبة بنفس ترتيب الاختبارات.")
+            out.append(tests)
+            pkg = _packed([p1, p2, p3], "sci-%s-pkg" % g, "الباكدج الكامل", "باكدج",
+                          "الملخص والاختبارات ونماذج الإجابة في باكدج واحد.",
+                          SCI_PRICE[g][2], "العلوم — %s — الباكدج الكامل" % gname, p1,
+                          "الملخص الأول، بعدين الاختبارات، وبعدين نماذج الإجابة.")
+            out.append(pkg)
+
+    for it in items:
+        if it["s"] in ("ar", "sci"):
+            continue
+        det = it.get("details") or {}
+        if it["s"] == "phy" and it.get("type") not in PHY_HAS_ANS:
+            out.append(it)
+            continue
+        inc = list(det.get("inc") or [])
+        if inc and ANS_LINE[it["s"]] not in inc:
+            inc.append(ANS_LINE[it["s"]])
+        it["details"] = {"inc": inc, "org": det.get("org", "")}
+        out.append(it)
+    return out
+
+
 SKIPPED = []
 
 
@@ -242,6 +331,8 @@ def main():
             "title": "الفيزياء — " + GRADES["b2"][0],
             "order": "الفيزياء — %s — الجزء %d (%s)" % (GRADES["b2"][0], part, kind),
         })
+
+    items = restructure(items)
 
     if SKIPPED:
         print("skipped (grade not on site):", SKIPPED)
