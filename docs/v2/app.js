@@ -226,20 +226,104 @@
   function money(n) { return n + ' ج.م'; }
   function priceText(it) { return it.price ? money(it.price) : 'اسأل عن السعر'; }
 
-  function orderMessage(items) {
+  /* ---------- العروض: أرخص سعر ممكن للسلة ---------- */
+  function bestOfferSet(ids) {
+    var offs = (D.offers || []).filter(function (o) {
+      return o.ids.every(function (x) { return ids.indexOf(x) >= 0; });
+    });
+    if (offs.length > 14) { offs = offs.slice(0, 14); }
+    var n = offs.length, best = null;
+    for (var mask = 1; mask < (1 << n); mask++) {
+      var used = {}, price = 0, list = 0, picked = [], ok = true;
+      for (var i = 0; i < n && ok; i++) {
+        if (!(mask & (1 << i))) { continue; }
+        var o = offs[i];
+        for (var j = 0; j < o.ids.length; j++) {
+          var x = o.ids[j];
+          if (used[x]) { ok = false; break; }
+          used[x] = 1;
+          var it = itemById(x);
+          list += (it && it.price) ? it.price : 0;
+        }
+        if (!ok) { break; }
+        price += o.price; picked.push(o);
+      }
+      if (!ok || !picked.length) { continue; }
+      var save = list - price;
+      if (save > 0 && (!best || save > best.save)) { best = { save: save, price: price, offers: picked }; }
+    }
+    return best;
+  }
+
+  function cartPricing() {
+    var items = cartItems();
+    var ids = items.map(function (x) { return x.id; });
+    var best = bestOfferSet(ids);
+    var disc = {}, labels = [], unknown = 0, list = 0;
+    items.forEach(function (it) { if (it.price) { list += it.price; } else { unknown += 1; } });
+    if (best) {
+      var keys = [];
+      best.offers.forEach(function (o) {
+        labels.push(o.label);
+        o.ids.forEach(function (x) { if (keys.indexOf(x) < 0) { keys.push(x); } });
+      });
+      var listIn = 0;
+      keys.forEach(function (x) { var it = itemById(x); listIn += (it && it.price) ? it.price : 0; });
+      var pool = best.price;
+      keys.forEach(function (x, i) {
+        var it = itemById(x), pr = (it && it.price) ? it.price : 0;
+        var v = (i === keys.length - 1) ? pool : Math.round(best.price * pr / listIn);
+        if (v > pool) { v = pool; }
+        pool -= v; disc[x] = v;
+      });
+    }
+    var total = 0;
+    items.forEach(function (it) {
+      total += (disc[it.id] !== undefined) ? disc[it.id] : (it.price || 0);
+    });
+    return { items: items, ids: ids, disc: disc, labels: labels,
+             list: list, total: total, unknown: unknown, saving: list - total };
+  }
+
+  function offerHints(ids) {
+    var out = [];
+    (D.offers || []).forEach(function (o) {
+      var missing = o.ids.filter(function (x) { return ids.indexOf(x) < 0; });
+      if (missing.length !== 1) { return; }
+      var list = 0;
+      o.ids.forEach(function (x) { var it = itemById(x); list += (it && it.price) ? it.price : 0; });
+      var save = list - o.price;
+      var m = itemById(missing[0]);
+      if (save <= 0 || !m) { return; }
+      out.push({ save: save, text: 'ضيف ' + (m.kind || m.name) + ' (' + subjOf(m.s).short + ' · ' +
+                gradeOf(m.g).short + ') كمان ووفّر ' + money(save) });
+    });
+    out.sort(function (a, b) { return b.save - a.save; });
+    return out.slice(0, 2);
+  }
+
+  function orderMessage() {
+    var P = cartPricing();
     var out = ['*طلب جديد من موقع ذاكر*', ''];
-    var total = 0, unknown = 0;
-    items.forEach(function (it, i) {
-      if (it.price) { total += it.price; } else { unknown += 1; }
-      out.push((i + 1) + ') ' + it.order + ' — ' + priceText(it));
+    P.items.forEach(function (it, i) {
+      var v = (P.disc[it.id] !== undefined) ? P.disc[it.id] : it.price;
+      var line = (i + 1) + ') ' + it.order + ' — ' + (v ? money(v) : 'اسأل عن السعر');
+      if (P.disc[it.id] !== undefined && it.price && P.disc[it.id] < it.price) {
+        line += ' (بدل ' + money(it.price) + ')';
+      }
+      out.push(line);
     });
     out.push('');
-    if (total) { out.push('*الإجمالي: ' + money(total) + '*'); }
-    if (unknown) {
-      out.push(unknown === 1 ? 'ومعاها ملزمة سعرها يتأكد على واتساب.'
-                              : 'ومعاهم ' + unknown + ' ملازم سعرهم يتأكد على واتساب.');
+    if (P.labels.length) {
+      out.push('*' + P.labels.join(' + ') + '*');
+      out.push('الخصم: −' + money(P.saving));
     }
-    if (!total && !unknown) { out.push('*الإجمالي:* يتأكد على واتساب.'); }
+    if (P.total) { out.push('*الإجمالي النهائي: ' + money(P.total) + '*'); }
+    if (P.unknown) {
+      out.push(P.unknown === 1 ? 'ومعاها ملزمة سعرها يتأكد على واتساب.'
+                               : 'ومعاهم ' + P.unknown + ' ملازم سعرهم يتأكد على واتساب.');
+    }
+    if (!P.total && !P.unknown) { out.push('*الإجمالي:* يتأكد على واتساب.'); }
     return out.join('\n');
   }
 
@@ -286,6 +370,7 @@
   function renderCart() {
     if (!elCartList) { return; }
     var items = cartItems();
+    var P = cartPricing();
     elCartList.textContent = '';
     if (!items.length) {
       var e = h('div', 'cart-empty');
@@ -302,29 +387,48 @@
         ? subjOf(it.s).short + ' · باكدج'
         : subjOf(it.s).short + ' · ' + gradeOf(it.g).short + (it.badge ? ' · ' + it.badge : '')));
       row.appendChild(info);
-      row.appendChild(h('span', 'cart-price' + (it.price ? '' : ' ask'), priceText(it)));
+      var dp = P.disc[it.id];
+      if (dp !== undefined && it.price && dp < it.price) {
+        var pw = h('span', 'cart-pricewrap');
+        pw.appendChild(h('span', 'cart-price-old', money(it.price)));
+        pw.appendChild(h('span', 'cart-price new', money(dp)));
+        row.appendChild(pw);
+      } else {
+        row.appendChild(h('span', 'cart-price' + (it.price ? '' : ' ask'), priceText(it)));
+      }
       var x = h('button', 'cart-del', '×');
       x.type = 'button';
       x.setAttribute('aria-label', 'شيل ' + it.kind);
       x.addEventListener('click', function () { removeFromCart(it.id); });
       row.appendChild(x);
       elCartList.appendChild(row);
-      if (it.price) { total += it.price; } else { unknown += 1; }
     });
+    var total = P.total, unknown = P.unknown;
 
     elCartFoot.textContent = '';
     if (!items.length) { return; }
     var sum = h('div', 'cart-sum');
     sum.appendChild(h('span', null, 'الإجمالي'));
-    sum.appendChild(h('b', null, total ? money(total) : 'يتأكد على واتساب'));
+    sum.appendChild(h('b', null, P.list ? money(P.list) : 'يتأكد على واتساب'));
     elCartFoot.appendChild(sum);
+    if (P.saving > 0) {
+      elCartFoot.appendChild(h('div', 'cart-disc', 'الخصم: −' + money(P.saving)));
+      var fin = h('div', 'cart-final');
+      fin.appendChild(h('span', null, 'الإجمالي النهائي'));
+      fin.appendChild(h('b', null, money(P.total)));
+      elCartFoot.appendChild(fin);
+      elCartFoot.appendChild(h('p', 'cart-note', 'طبّقنا ' + P.labels.join(' + ') + ' — وفّرت ' + money(P.saving) + '.'));
+    }
+    offerHints(P.ids).forEach(function (hint) {
+      elCartFoot.appendChild(h('p', 'cart-hint', hint.text));
+    });
     if (unknown) {
       elCartFoot.appendChild(h('p', 'cart-note', unknown === 1
         ? 'ومعاها ملزمة سعرها يتأكد على واتساب.'
         : 'ومعاهم ' + unknown + ' ملازم سعرهم يتأكد على واتساب.'));
     }
     var o = h('a', 'btn-order wide', 'اطلب الكل على واتساب');
-    o.href = waLink(orderMessage(items));
+    o.href = waLink(orderMessage());
     o.target = '_blank';
     o.rel = 'noopener';
     elCartFoot.appendChild(o);

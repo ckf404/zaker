@@ -213,7 +213,7 @@ def restructure(items):
     out = []
     by = {}
     for it in items:
-        if it["s"] in ("ar", "sci"):
+        if it["s"] in ("ar", "sci", "din"):
             by.setdefault((it["s"], it["g"]), {})[it["part"]] = it
     order_keys = []
     for it in items:
@@ -226,7 +226,19 @@ def restructure(items):
         parts = by[key]
         p1, p2, p3 = parts.get(1), parts.get(2), parts.get(3)
         gname = GRADES[g][0]
-        if s == "ar":
+        if s == "din":
+            merged = dict(p1)
+            merged["kind"] = "الملزمة الكاملة + ملف الإجابات"
+            merged["pages"] = p1["pages"] + (p2["pages"] if p2 else 0)
+            inc = list(p1["details"]["inc"])
+            if p2:
+                inc.append("ملف إجابات كل الأسئلة معاه (ملف منفصل)")
+            inc.append(ANS_LINE["din"])
+            merged["details"] = {"inc": inc, "org": p1["details"]["org"]}
+            merged["price"] = PRICES.get(("din", g))
+            merged["order"] = "التربية الدينية — %s — الملزمة الكاملة + ملف الإجابات" % gname
+            out.append(merged)
+        elif s == "ar":
             pkg = _packed([p1, p2, p3], "ar-pkg-" + g, "الباكدج الكامل (3 أجزاء)", "باكدج",
                           "التلات أجزاء مع بعض: الملخصات والخرائط، التمارين، والـ٣٠ اختبار.",
                           AR_PKG_PRICE[g], "اللغة العربية — %s — الباكدج الكامل (3 أجزاء)" % gname, p1,
@@ -254,7 +266,7 @@ def restructure(items):
             out.append(pkg)
 
     for it in items:
-        if it["s"] in ("ar", "sci"):
+        if it["s"] in ("ar", "sci", "din"):
             continue
         det = it.get("details") or {}
         if it["s"] == "phy" and it.get("type") not in PHY_HAS_ANS:
@@ -265,6 +277,31 @@ def restructure(items):
             inc.append(ANS_LINE[it["s"]])
         it["details"] = {"inc": inc, "org": det.get("org", "")}
         out.append(it)
+    return out
+
+
+# ---------- العروض والخصومات (معتمدة من فارس) ----------
+O1 = {"p4": 315, "p5": 330, "p6": 350, "s1": 405, "s2": 495, "s3": 540}
+O2 = {"p4": 385, "p5": 400, "p6": 420, "s1": 480, "s2": 570, "s3": 610}
+O3_AR, O3_SCI, O4 = 1050, 1220, 2250
+OFFER_GRADES = ["p4", "p5", "p6", "s1", "s2", "s3"]
+
+
+def build_offers():
+    out = []
+    for g in OFFER_GRADES:
+        sh = GRADES[g][1]
+        out.append({"id": "o1-" + g, "label": "خصم عربي + علوم — " + sh,
+                    "ids": ["ar-pkg-" + g, "sci-" + g + "-pkg"], "price": O1[g]})
+        out.append({"id": "o2-" + g, "label": "خصم عربي + علوم + دين — " + sh,
+                    "ids": ["ar-pkg-" + g, "sci-" + g + "-pkg", "din-" + g + "-1"], "price": O2[g]})
+    out.append({"id": "o3-ar", "label": "خصم العربي كله (٦ صفوف)",
+                "ids": ["ar-pkg-" + g for g in OFFER_GRADES], "price": O3_AR})
+    out.append({"id": "o3-sci", "label": "خصم العلوم كله (٦ صفوف)",
+                "ids": ["sci-" + g + "-pkg" for g in OFFER_GRADES], "price": O3_SCI})
+    out.append({"id": "o4-all", "label": "خصم كل المواد (١٢ باكدج)",
+                "ids": ["ar-pkg-" + g for g in OFFER_GRADES] + ["sci-" + g + "-pkg" for g in OFFER_GRADES],
+                "price": O4})
     return out
 
 
@@ -351,6 +388,7 @@ def main():
         "grades": [{"key": k, "name": n, "short": sh} for k, (n, sh) in GRADES.items()],
         "booklets": items,
         "bundles": BUNDLES,
+        "offers": build_offers(),
     }
     js = "window.ZAKER = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     open(OUT, "w", encoding="utf-8").write(js)
