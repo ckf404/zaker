@@ -134,6 +134,25 @@
     body.appendChild(crow);
     body.appendChild(h('p', 'desc', b.desc));
 
+    if (b.details && b.details.inc && b.details.inc.length) {
+      var det = document.createElement('details');
+      det.className = 'cd';
+      var sm = document.createElement('summary');
+      sm.textContent = 'التفاصيل';
+      det.appendChild(sm);
+      var box = h('div', 'cd-box');
+      box.appendChild(h('b', null, 'الملزمة بتشمل'));
+      var ul = document.createElement('ul');
+      b.details.inc.forEach(function (x) { ul.appendChild(h('li', null, x)); });
+      box.appendChild(ul);
+      if (b.details.org) {
+        box.appendChild(h('b', null, 'طريقة التنظيم'));
+        box.appendChild(h('p', null, b.details.org));
+      }
+      det.appendChild(box);
+      body.appendChild(det);
+    }
+
     var meta = h('div', 'meta');
     if (b.pages) { meta.appendChild(h('span', 'pages', b.pages + ' صفحة')); }
     if (b.note) { meta.appendChild(h('span', 'note', b.note)); }
