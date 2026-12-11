@@ -419,6 +419,72 @@
    "stampLayout": "sci-s3"
   },
   {
+   "id": "din-p1-1",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الأول الابتدائي",
+   "gradeKey": "p1",
+   "part": 1,
+   "kind": "الملزمة الكاملة",
+   "file": "library/din-p1-1.pdf",
+   "bytes": 1209006,
+   "pages": 30
+  },
+  {
+   "id": "din-p1-2",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الأول الابتدائي",
+   "gradeKey": "p1",
+   "part": 2,
+   "kind": "ملف الإجابات",
+   "file": "library/din-p1-2.pdf",
+   "bytes": 1000284,
+   "pages": 24
+  },
+  {
+   "id": "din-p2-1",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الثاني الابتدائي",
+   "gradeKey": "p2",
+   "part": 1,
+   "kind": "الملزمة الكاملة",
+   "file": "library/din-p2-1.pdf",
+   "bytes": 1260376,
+   "pages": 31
+  },
+  {
+   "id": "din-p2-2",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الثاني الابتدائي",
+   "gradeKey": "p2",
+   "part": 2,
+   "kind": "ملف الإجابات",
+   "file": "library/din-p2-2.pdf",
+   "bytes": 1070286,
+   "pages": 28
+  },
+  {
+   "id": "din-p3-1",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الثالث الابتدائي",
+   "gradeKey": "p3",
+   "part": 1,
+   "kind": "الملزمة الكاملة",
+   "file": "library/din-p3-1.pdf",
+   "bytes": 1101604,
+   "pages": 26
+  },
+  {
+   "id": "din-p3-2",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الثالث الابتدائي",
+   "gradeKey": "p3",
+   "part": 2,
+   "kind": "ملف الإجابات",
+   "file": "library/din-p3-2.pdf",
+   "bytes": 956396,
+   "pages": 25
+  },
+  {
    "id": "din-p4-1",
    "subject": "التربية الدينية الإسلامية",
    "grade": "الصف الرابع الابتدائي",
