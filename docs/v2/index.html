@@ -20,7 +20,16 @@
       <i>ملازم ومراجعات</i>
     </span>
   </a>
-  <a class="wa-top" id="waTop" href="#" target="_blank" rel="noopener">واتساب</a>
+  <div class="hdr-r">
+    <a class="wa-top" id="waTop" href="#" target="_blank" rel="noopener">واتساب</a>
+    <button class="cart-btn" id="cartBtn" type="button" aria-label="سلة الطلب">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 4h2.2l2.3 10.4a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 7H6"/>
+        <circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>
+      </svg>
+      <span class="cart-count" id="cartCount" hidden>0</span>
+    </button>
+  </div>
 </header>
 
 <main>
@@ -50,6 +59,18 @@
   <p>ذاكر — ملازم ومراجعات من الرابع الابتدائي لتانية بكالوريا.<br>
   الأسعار بالجنيه المصري، والسعر النهائي بيتأكد على واتساب قبل الطلب.</p>
 </footer>
+
+<div class="cart-wrap" id="cartWrap" hidden>
+  <div class="cart-backdrop" id="cartBackdrop"></div>
+  <aside class="cart" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <div class="cart-h">
+      <h2 id="cartTitle">سلة الطلب</h2>
+      <button class="cart-x" id="cartClose" type="button" aria-label="اقفل السلة">&times;</button>
+    </div>
+    <div class="cart-list" id="cartList"></div>
+    <div class="cart-f" id="cartFoot"></div>
+  </aside>
+</div>
 
 <script src="data.js"></script>
 <script src="app.js"></script>
