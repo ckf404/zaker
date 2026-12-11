@@ -185,6 +185,7 @@ AR_PKG_PRICE = {"p4": 150, "p5": 165, "p6": 190, "s1": 200, "s2": 250, "s3": 300
 AR_T3_PRICE = {"p4": 100, "p5": 100, "p6": 100, "s1": 120, "s2": 120, "s3": 150}
 # شكل تاب العربي الجديد (باكدج + منتج واحد للتمارين والاختبارات) — بيتفعّل لما فارس يأكد
 AR_NEW_SHAPE = True
+AR_PKG_IDS = {}
 # سعر «تمارين على المقرر + ٣٠ اختبار» كمنتج واحد — مستني رقم فارس
 AR_PAIR_PRICE = {"p4": 100, "p5": 100, "p6": 100, "s1": 120, "s2": 120, "s3": 150}
 AR_P1_PRICE = {}
@@ -263,6 +264,7 @@ def restructure(items):
                               "org": p1["details"]["org"]}
             pkg["order"] = "اللغة العربية — %s — الملخصات والخرائط (الباكدج الكامل)" % gname
             pkg["contains"] = ["ar-pair-" + g]
+            AR_PKG_IDS[g] = pkg["id"]
             out.append(pkg)
             # كارت ٢: «تمارين على المقرر» + «٣٠ اختبار» كمنتج واحد
             pair = _packed([p2, p3], "ar-pair-" + g, "تمارين على المقرر + ٣٠ اختبار شامل + الإجابة", "ملزمة",
@@ -316,24 +318,26 @@ OFFER_GRADES = ["p4", "p5", "p6", "s1", "s2", "s3"]
 
 
 def build_offers():
-    """عروض جوه المادة الواحدة بس — مفيش خلط مواد."""
+    """عروض السلة بس (مش على الكروت)."""
     out = []
+    O1 = {"p4": 315, "p5": 330, "p6": 350, "s1": 405, "s2": 495, "s3": 540}
+    O2 = {"p4": 385, "p5": 400, "p6": 420, "s1": 480, "s2": 570, "s3": 610}
     for g in OFFER_GRADES:
         sh = GRADES[g][1]
-        out.append({"id": "o-sci-" + g, "s": "sci", "label": "العلوم كاملة — " + sh,
-                    "ids": ["sci-" + g + "-1", "sci-" + g + "-t"], "price": SCI_PRICE[g][2],
-                    "note": "الملخص + الاختبارات مع بعض"})
-
-    out.append({"id": "o-sci-all", "s": "sci", "label": "العلوم كله (٦ صفوف)",
-                "ids": ["sci-" + g + "-pkg" for g in OFFER_GRADES], "price": O3_SCI,
-                "note": "الباكدجات الستة مع بعض"})
-    out.append({"id": "o-phy-terms", "s": "phy", "label": "باكدج الفصلين",
-                "ids": ["phy-01", "phy-02", "phy-05", "phy-07", "phy-03", "phy-04", "phy-06", "phy-08"],
-                "price": 500, "note": "الميكانيكا والموجات مع بعض"})
-    out.append({"id": "o-phy-full", "s": "phy", "label": "الباكدج الكامل",
-                "ids": ["phy-01", "phy-02", "phy-05", "phy-07", "phy-03", "phy-04", "phy-06", "phy-08",
-                        "phy-09", "phy-10", "phy-11"],
-                "price": 550, "note": "كل أجزاء الترم"})
+        sci = ["sci-%s-1" % g, "sci-%s-t" % g]
+        out.append({"id": "o1-" + g, "s": "ar", "label": "عرض عربي + علوم — " + sh,
+                    "ids": [AR_PKG_IDS[g]] + sci, "price": O1[g]})
+        out.append({"id": "o2-" + g, "s": "ar", "label": "عرض عربي + علوم + دين — " + sh,
+                    "ids": [AR_PKG_IDS[g]] + sci + ["din-%s-1" % g], "price": O2[g]})
+    out.append({"id": "o3-ar", "s": "ar", "label": "العربي كله (٦ صفوف)",
+                "ids": [AR_PKG_IDS[g] for g in OFFER_GRADES], "price": 1050})
+    sci_all = []
+    for g in OFFER_GRADES:
+        sci_all += ["sci-%s-1" % g, "sci-%s-t" % g]
+    out.append({"id": "o3-sci", "s": "sci", "label": "العلوم كله (٦ صفوف)",
+                "ids": sci_all, "price": 1220})
+    out.append({"id": "o4-all", "s": "ar", "label": "كل حاجة مع بعض",
+                "ids": [AR_PKG_IDS[g] for g in OFFER_GRADES] + sci_all, "price": 2250})
     return out
 
 SKIPPED = []
@@ -444,7 +448,7 @@ def main():
         "grades": [{"key": k, "name": n, "short": sh} for k, (n, sh) in GRADES.items()],
         "booklets": items,
         "bundles": [],
-        "offers": [],
+        "offers": build_offers(),
     }
     js = "window.ZAKER = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     open(OUT, "w", encoding="utf-8").write(js)

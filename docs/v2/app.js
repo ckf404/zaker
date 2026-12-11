@@ -322,6 +322,7 @@
   }
 
   function offerHints(ids) {
+    return [];
     var out = [];
     (D.offers || []).forEach(function (o) {
       var missing = o.ids.filter(function (x) { return ids.indexOf(x) < 0; });
@@ -550,8 +551,7 @@
       elResults.appendChild(grid);
     });
 
-    var off = offers(state.s);
-    if (off) { elResults.appendChild(off); }
+    /* العروض بقت في السلة بس */
   }
 
   /* ---------- wire ---------- */
