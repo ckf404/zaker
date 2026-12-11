@@ -5,3 +5,4 @@ out/
 .DS_Store
 docs/__audit.html
 !docs/library/*.pdf
+!docs/v2/samples/*.pdf
