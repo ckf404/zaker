@@ -239,17 +239,12 @@ def restructure(items):
         if s == "din":
             for part in (1, 2):
                 it = dict(parts[part])
-                it["price"] = None
-                it["inBundle"] = True
+                it["price"] = PRICES.get(("din", g)) if part == 1 else None
+                if it["price"] is None:
+                    it["priceSoon"] = True
                 it["details"] = {"inc": list(it["details"]["inc"]) + [ANS_LINE["din"]],
                                  "org": it["details"]["org"]}
                 out.append(it)
-            pkg = _packed([p1, p2], "din-pkg-" + g, "الباكدج الكامل (الملزمة + ملف الإجابات)", "باكدج",
-                          "الملزمة وملف الإجابات مع بعض بسعر واحد.",
-                          PRICES.get(("din", g)),
-                          "التربية الدينية — %s — الباكدج الكامل (الملزمة + ملف الإجابات)" % gname, p1,
-                          "الملزمة الأول، وملف الإجابات بعده مرتب على نفس الدروس.")
-            out.append(pkg)
         elif s == "ar":
             # كل جزء كارت لوحده بسعره وعينته — مفيش كارت باكدج
             for part in (1, 2, 3):
@@ -263,21 +258,13 @@ def restructure(items):
                                      "org": it["details"]["org"]}
                 out.append(it)
         else:
-            summ = dict(p1)
-            summ["price"] = SCI_PRICE[g][0]
-            summ["kind"] = "ملخص المنهج والخرائط"
-            summ["details"] = {"inc": list(p1["details"]["inc"]), "org": p1["details"]["org"]}
-            out.append(summ)
-            tests = _packed([p2, p3], "sci-%s-t" % g, "اختبارات + إجابات", "اختبارات",
-                            "الاختبارات الشاملة على المنهج كله، ومعاها نماذج الإجابة بتوزيع الدرجات.",
-                            SCI_PRICE[g][1], "العلوم — %s — اختبارات + إجابات" % gname, p2,
-                            "الاختبارات الأول، وبعدها نماذج الإجابة مرتبة بنفس ترتيب الاختبارات.")
-            out.append(tests)
-            pkg = _packed([p1, p2, p3], "sci-%s-pkg" % g, "الباكدج الكامل", "باكدج",
-                          "الملخص والاختبارات ونماذج الإجابة في باكدج واحد.",
-                          SCI_PRICE[g][2], "العلوم — %s — الباكدج الكامل" % gname, p1,
-                          "الملخص الأول، بعدين الاختبارات، وبعدين نماذج الإجابة.")
-            out.append(pkg)
+            # كل ملف كارت لوحده — الملخص بسعره، والاختبارات ونماذج الإجابة مستنيين سعرهم من فارس
+            for part in (1, 2, 3):
+                it = dict(parts[part])
+                it["price"] = SCI_PRICE[g][0] if part == 1 else None
+                if it["price"] is None:
+                    it["priceSoon"] = True
+                out.append(it)
 
     for it in items:
         if it["s"] in ("ar", "sci", "din"):
@@ -404,8 +391,8 @@ def main():
         "subjects": subjects,
         "grades": [{"key": k, "name": n, "short": sh} for k, (n, sh) in GRADES.items()],
         "booklets": items,
-        "bundles": BUNDLES,
-        "offers": build_offers(),
+        "bundles": [],
+        "offers": [],
     }
     js = "window.ZAKER = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     open(OUT, "w", encoding="utf-8").write(js)
