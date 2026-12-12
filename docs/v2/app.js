@@ -58,34 +58,13 @@
   var ASK = 'السلام عليكم، عايز أسأل عن ملازم ذاكر.';
   var ORDER = 'السلام عليكم، عايز أطلب من ذاكر: ';
 
-  /* ---------- العرض الافتتاحي (خصم) ---------- */
-  function promoOn() {
-    var p = window.ZAKER_PROMO;
-    return !!(p && p.on());
-  }
-  function pz(n) {
-    var p = window.ZAKER_PROMO;
-    if (!p || !p.on() || !n) { return n; }
-    var raw = n * (100 - p.pct) / 100;
-    // قرّب لأقرب 5 جنيه، ونص الطريق (زي 97.5) ينزل لتحت: 150 → 95 و315 → 205
-    return Math.ceil(raw / 5 - 0.5) * 5;
-  }
+  /* الأسعار بأصلها — مفيش أي خصم أو عرض على الموقع */
+  function pz(n) { return n; }
+
   function priceNode(n, cls) {
     var w = document.createElement('span');
     w.className = cls || 'price';
-    if (promoOn() && n) {
-      var b = document.createElement('b');
-      b.className = 'promo-now';
-      b.textContent = money(pz(n));
-      var was = document.createElement('s');
-      was.className = 'promo-was';
-      was.textContent = money(n);
-      w.appendChild(b);
-      w.appendChild(document.createTextNode(' '));
-      w.appendChild(was);
-    } else {
-      w.textContent = money(n);
-    }
+    w.textContent = money(n);
     return w;
   }
 
@@ -327,8 +306,6 @@
 
   /* ---------- العروض: أرخص سعر ممكن للسلة ---------- */
   function bestOfferSet(ids) {
-    /* عرض الافتتاح شغال = خصم واحد بس، من غير عروض المواد فوقه */
-    if (window.ZAKER_PROMO && window.ZAKER_PROMO.on()) { return null; }
     var offs = (D.offers || []).filter(function (o) {
       return o.ids.every(function (x) { return ids.indexOf(x) >= 0; });
     });
@@ -432,10 +409,7 @@
       });
     });
     out.push('');
-    var pr = window.ZAKER_PROMO;
-    if (pr && pr.on() && P.orig > P.total) {
-      out.push('بعد الخصم: الإجمالي ' + money(P.total));
-    } else if (P.total) {
+    if (P.total) {
       out.push('الإجمالي: ' + money(P.total));
     } else {
       out.push('الإجمالي: يتأكد على واتساب');
@@ -527,11 +501,6 @@
         pw.appendChild(h('span', 'cart-price-old', money(base)));
         pw.appendChild(h('span', 'cart-price new', money(dp)));
         row.appendChild(pw);
-      } else if (it.price && window.ZAKER_PROMO && window.ZAKER_PROMO.on() && pz(it.price) < it.price) {
-        var pwP = h('span', 'cart-pricewrap');
-        pwP.appendChild(h('span', 'cart-price-old', money(it.price)));
-        pwP.appendChild(h('span', 'cart-price new', money(pz(it.price))));
-        row.appendChild(pwP);
       } else {
         row.appendChild(h('span', 'cart-price' + (it.price ? '' : ' ask'), priceText(it)));
       }
@@ -557,7 +526,6 @@
     elCartFoot.appendChild(sum);
     if (P.orig > P.total) {
       var bits = [];
-      if (window.ZAKER_PROMO && window.ZAKER_PROMO.on()) { bits.push('عرض الافتتاح ' + window.ZAKER_PROMO.pct + '%'); }
       if (P.labels.length) { bits.push(P.labels.join(' + ')); }
       elCartFoot.appendChild(h('p', 'cart-note', 'طبّقنا ' + bits.join(' + ') +
         ' — وفّرت ' + money(P.orig - P.total) + '.'));
@@ -663,11 +631,6 @@
   });
   cartCountRefresh();
   renderCart();
-
-  document.addEventListener('promo:change', function () {
-    render();
-    renderCart();
-  });
 
   drawTabs();
   drawTerms();

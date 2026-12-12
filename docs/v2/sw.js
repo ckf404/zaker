@@ -5,14 +5,13 @@
    - ملفات ثابتة (css/js/صور/خطوط): من الكاش فورًا مع تحديث في الخلفية.
    - العينات (pdf) وملفات تانية: من الشبكة عادي، من غير كاش (حجمها كبير ومتغيّرة).
 */
-var CACHE = 'zaker-v2-2';
+var CACHE = 'zaker-v2-3';
 var SHELL = [
   './',
   './index.html',
   './style.css',
   './fonts.css',
   './app.js',
-  './promo.js',
   './data.js',
   './logo.svg',
   './favicon.svg',
