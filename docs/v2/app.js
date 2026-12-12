@@ -496,6 +496,11 @@
         pw.appendChild(h('span', 'cart-price-old', money(base)));
         pw.appendChild(h('span', 'cart-price new', money(dp)));
         row.appendChild(pw);
+      } else if (it.price && window.ZAKER_PROMO && window.ZAKER_PROMO.on() && pz(it.price) < it.price) {
+        var pwP = h('span', 'cart-pricewrap');
+        pwP.appendChild(h('span', 'cart-price-old', money(it.price)));
+        pwP.appendChild(h('span', 'cart-price new', money(pz(it.price))));
+        row.appendChild(pwP);
       } else {
         row.appendChild(h('span', 'cart-price' + (it.price ? '' : ' ask'), priceText(it)));
       }
