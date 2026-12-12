@@ -36,6 +36,14 @@
   </div>
 </header>
 
+<div class="promo-bar" id="promoBar" hidden>
+  <span class="pb-badge">خصم <b data-promo-pct>35%</b></span>
+  <span class="pb-txt">العرض بينتهي بعد</span>
+  <b class="pb-clock" id="pbClock">24:00:00</b>
+  <button class="pb-btn" id="pbApply" type="button">طبّق الخصم</button>
+  <button class="pb-more" id="pbOpen" type="button" aria-label="تفاصيل العرض">؟</button>
+</div>
+
 <main>
   <figure class="hero-book">
     <img src="art/hero-book.webp" width="1000" height="787" alt="ملزمة ذاكر مفتوحة: الغلاف وفهرس المحتوى" fetchpriority="high" decoding="async">
@@ -80,6 +88,19 @@
   </aside>
 </div>
 
+
+<div class="promo-modal" id="promoModal" hidden>
+  <div class="promo-card" role="dialog" aria-modal="true" aria-labelledby="promoT">
+    <button class="promo-x" id="pmClose" type="button" aria-label="اقفل">&times;</button>
+    <p class="promo-kicker">عرض افتتاحي</p>
+    <h2 id="promoT" class="promo-h">خصم <span data-promo-pct>35%</span><br>على كل الملازم</h2>
+    <p class="promo-sub">العرض بينتهي بعد</p>
+    <div class="promo-clock" id="pmClock">24:00:00</div>
+    <button class="promo-apply" id="pmApply" type="button">طبّق الخصم</button>
+    <button class="promo-later" id="pmLater" type="button">بعدين</button>
+  </div>
+</div>
+
 <script>
 /* تحميل النسخة الجديدة دايمًا: بنقرا version.json من غير كاش وبنجيب الملفات بالنسخة الجديدة */
 (function () {
@@ -97,8 +118,10 @@
   }
   function boot(v) {
     css('style.css' + (v ? '?v=' + v : ''));
-    js('data.js' + (v ? '?v=' + v : ''), function () {
-      js('app.js' + (v ? '?v=' + v : ''));
+    js('promo.js' + (v ? '?v=' + v : ''), function () {
+      js('data.js' + (v ? '?v=' + v : ''), function () {
+        js('app.js' + (v ? '?v=' + v : ''));
+      });
     });
   }
   if (!window.fetch) { boot(''); return; }
