@@ -297,19 +297,11 @@
     box.innerHTML = list.map(function (c) {
       var done = !!have[c.id || ''];
       var on = !!pickSel[c.id || ''] && !done;
-      var det = c.detail;
-      var detHtml = '';
-      if (det) {
-        detHtml = '<span class="pickDet">' +
-          '<b>' + esc(det.unit) + '</b>' +
-          (det.bundles && det.bundles.length ? ' · ' + esc(det.bundles.join(' · ')) : '') +
-          (det.desc ? '<br>' + esc(det.desc) : '') +
-          (det.inc && det.inc.length ? '<em>' + esc(det.inc.join(' · ')) + '</em>' : '') +
-          '</span>';
-      }
+      var lb = c.libraryId ? libById[c.libraryId] : null;
+      var nameTxt = lb ? shortLine(lb) : c.title;
       return '<label class="pickItem' + (done ? ' done' : '') + (on ? ' on' : '') + '">' +
         '<input type="checkbox" data-ch="' + esc(c.id) + '"' + (on ? ' checked' : '') + (done ? ' disabled' : '') + '>' +
-        '<span class="pickTxt"><span class="pickName">' + esc(c.title) + (c.pages ? ' — ' + c.pages + ' صفحة' : '') + (done ? ' ✓ اتضاف' : '') + '</span>' + detHtml + '</span>' +
+        '<span class="pickTxt"><span class="pickName">' + esc(nameTxt) + (c.pages ? ' — ' + c.pages + ' صفحة' : '') + (done ? ' ✓ اتضاف' : '') + '</span></span>' +
         '</label>';
     }).join('') || '<p class="empty">مفيش أقسام.</p>';
     [].forEach.call(box.querySelectorAll('input[data-ch]'), function (cb) {
@@ -529,6 +521,26 @@
   /* ---------- ملازم جاهزة (PDF من مكتبة المدرس) ---------- */
   var LIB = [];
   var DET = {};
+  var libById = {};
+
+
+  /* سطر قصير واحد على الكارت: نوع الملف — الجزء — الوحدة */
+  function shortLine(b) {
+    if (!b) return '';
+    var K = {
+      'الشرح': 'شرح', 'بنك الأسئلة': 'بنك أسئلة', 'الكويزات': 'كويزات',
+      'الملخصات والخرائط': 'ملخصات', 'التقييمات والأداءات': 'تقييمات وأداءات',
+      'الاختبارات الشاملة': 'اختبارات شاملة', 'المراجعة النهائية': 'مراجعة نهائية'
+    };
+    var t = String(b.title || '');
+    var kind = K[b.kind] || b.kind || '';
+    var en = /إنجليزي/.test(t) ? ' (إنجليزي)' : '';
+    var topic = '';
+    if (/الميكانيكا|ميكانيكا/.test(t)) topic = 'الميكانيكا';
+    else if (/الموجات|موجات/.test(t)) topic = 'الموجات';
+    var part = topic === 'الميكانيكا' ? 'الجزء الأول' : (topic === 'الموجات' ? 'الجزء الثاني' : '');
+    return [kind + en, part, topic].filter(function (x) { return !!x; }).join(' — ');
+  }
 
   function libName(b) {
     return b.grade + ' — ج' + b.part + ' ' + b.kind + (/إنجليزي/.test(b.title || '') ? ' (إنجليزي)' : '');
@@ -543,6 +555,7 @@
     var d = res[0], dd = res[1];
     LIB = (d && d.booklets) || [];
     DET = (dd && dd.booklets) || {};
+    LIB.forEach(function (b) { libById[b.id] = b; });
     renderPicker();
   });
 

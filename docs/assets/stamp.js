@@ -170,19 +170,11 @@
   function stampPdf(bytes, opts) {
     var o = opts || {};
     var lay = o.layout && LAYOUTS[o.layout] ? LAYOUTS[o.layout] : null;
-    var skipPage1 = !!(o.cover && o.cover.isCover === false);
-    var cov = o.cover || COVERS[o.layout || 'phy'] || null;
+    var cov = null;
     if (o.cover) {
-      if (o.cover.isCover === false) cov = null;
-      else cov = {
-        chip: o.cover.bg || '#0e1f37',
-        pubChip: o.cover.pubBg || o.cover.bg || '#0e1f37',
-        brandBox: o.cover.brandBox ? { x0: o.cover.brandBox[0], y0: o.cover.brandBox[1], x1: o.cover.brandBox[2], y1: o.cover.brandBox[3] } : null,
-        nameRight: o.cover.nameRight, nameCy: o.cover.nameCy, nameCap: o.cover.nameCap,
-        pubBox: o.cover.pubBox ? { x0: o.cover.pubBox[0], y0: o.cover.pubBox[1], x1: o.cover.pubBox[2], y1: o.cover.pubBox[3] } : null,
-        phoneCx: o.cover.phoneCx, phoneCy: o.cover.phoneCy, phoneCap: o.cover.phoneCap,
-        footerName: COVERS['phy'].footerName, footerPhone: COVERS['phy'].footerPhone
-      };
+      cov = {};
+      for (var k in o.cover) { if (Object.prototype.hasOwnProperty.call(o.cover, k)) cov[k] = o.cover[k]; }
+      if (COVERS['phy']) { cov.footerName = COVERS['phy'].footerName; cov.footerPhone = COVERS['phy'].footerPhone; }
     }
     return ensureFont().then(ensure).then(function () {
       var PDFLib = window.PDFLib;
@@ -229,7 +221,7 @@
                 { x0: 0.5620, x1: 0.9594, cy: 0.0393, png: namePng, cap: 0.0145 }
               ];
             }
-            if (pageIdx === 0 && (cov || skipPage1)) { pills = []; }
+            if (pageIdx === 0 && cov) { pills = []; }
             pills.forEach(function (pl) {
               if (!pl.png) return;
               var px0 = w * pl.x0, px1 = w * pl.x1;
@@ -262,45 +254,46 @@
             });
             /* الغلاف: بنطمس العلامة القديمة فوق يمين ونكتب اسم العميل مكانها،
                وبنطمس سطر «ذاكر للإصدارات التعليمية» تحت ونكتب التليفون مكانه. */
+            /* أول صفحة: نمسح البراند القديم بلون خلفيته نفسه، ونكتب الاسم والتليفون في مكانهم */
             if (pageIdx === 0 && cov) {
-              var bgc = hexRgb(cov.chip || cov.bg || '#0e1f37');
-              var bgColor = PDFLib.rgb(bgc.r, bgc.g, bgc.b);
-              if (cov.brandBox) {
-                page.drawRectangle({
-                  x: w * cov.brandBox.x0, y: h * (1 - cov.brandBox.y1),
-                  width: w * (cov.brandBox.x1 - cov.brandBox.x0),
-                  height: h * (cov.brandBox.y1 - cov.brandBox.y0),
-                  color: bgColor
+              var boxRect = function (bb) {
+                return { x: w * bb[0], y: h * (1 - bb[3]), width: w * (bb[2] - bb[0]), height: h * (bb[3] - bb[1]) };
+              };
+              var fillBox = function (bb, hex) {
+                var c = hexRgb(hex || '#0e1f37');
+                var rr = boxRect(bb);
+                page.drawRectangle({ x: rr.x, y: rr.y, width: rr.width, height: rr.height, color: PDFLib.rgb(c.r, c.g, c.b) });
+              };
+              var isLight = function (hex) {
+                var c = hexRgb(hex || '#0e1f37');
+                return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) > 0.55;
+              };
+              if (cov.brandBox) fillBox(cov.brandBox, cov.brandBg);
+              if (cov.nameBox) fillBox(cov.nameBox, cov.nameBg || cov.brandBg);
+              if (cov.pubBox) fillBox(cov.pubBox, cov.pubBg || cov.brandBg);
+              var nslot = cov.nameBox || cov.brandBox || cov.pubBox;
+              var nbg = cov.nameBox ? (cov.nameBg || cov.brandBg) : (cov.brandBox ? cov.brandBg : cov.pubBg);
+              var npng = isLight(nbg) ? namePng : coverNamePng;
+              if (npng && nslot) {
+                var nh = h * (cov.nameCap || 0.02) * 1.35;
+                var nw = nh * (npng.width / npng.height);
+                page.drawImage(npng, {
+                  x: w * nslot[2] - nw,
+                  y: h * (1 - (nslot[1] + nslot[3]) / 2) - nh / 2,
+                  width: nw, height: nh
                 });
               }
               if (cov.pubBox) {
-                bgColor = PDFLib.rgb.apply(null, (function(h){var c=hexRgb(cov.pubChip||cov.chip);return [c.r,c.g,c.b];})(cov.pubChip));
-                page.drawRectangle({
-                  x: w * cov.pubBox.x0, y: h * (1 - cov.pubBox.y1),
-                  width: w * (cov.pubBox.x1 - cov.pubBox.x0),
-                  height: h * (cov.pubBox.y1 - cov.pubBox.y0),
-                  color: bgColor
-                });
-              }
-              if (coverNamePng) {
-                var cvh = h * cov.nameCap * 1.35;
-                var cvw = cvh * (coverNamePng.width / coverNamePng.height);
-                var cvMax = w * 0.33;
-                if (cvw > cvMax) { cvh = cvh * (cvMax / cvw); cvw = cvMax; }
-                page.drawImage(coverNamePng, {
-                  x: w * cov.nameRight - cvw, y: h * (1 - cov.nameCy) - cvh / 2,
-                  width: cvw, height: cvh
-                });
-              }
-              if (coverPhonePng) {
-                var phh = h * cov.phoneCap * 1.35;
-                var phw = phh * (coverPhonePng.width / coverPhonePng.height);
-                var phMax = w * 0.30;
-                if (phw > phMax) { phh = phh * (phMax / phw); phw = phMax; }
-                page.drawImage(coverPhonePng, {
-                  x: w * cov.phoneCx - phw / 2, y: h * (1 - cov.phoneCy) - phh / 2,
-                  width: phw, height: phh
-                });
+                var ppng = isLight(cov.pubBg) ? phonePng : coverPhonePng;
+                if (ppng) {
+                  var ph2 = h * (cov.phoneCap || 0.016) * 1.35;
+                  var pw2 = ph2 * (ppng.width / ppng.height);
+                  page.drawImage(ppng, {
+                    x: w * (cov.pubBox[0] + cov.pubBox[2]) / 2 - pw2 / 2,
+                    y: h * (1 - (cov.pubBox[1] + cov.pubBox[3]) / 2) - ph2 / 2,
+                    width: pw2, height: ph2
+                  });
+                }
               }
             }
             /* العلامة المائية: الاسم والصورة مع بعض لو الاتنين موجودين */

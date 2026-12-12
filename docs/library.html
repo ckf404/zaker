@@ -70,6 +70,22 @@
     return bits.join(' · ');
   }
 
+  function shortLine(b) {
+    var K = {
+      'الشرح': 'شرح', 'بنك الأسئلة': 'بنك أسئلة', 'الكويزات': 'كويزات',
+      'الملخصات والخرائط': 'ملخصات', 'التقييمات والأداءات': 'تقييمات وأداءات',
+      'الاختبارات الشاملة': 'اختبارات شاملة', 'المراجعة النهائية': 'مراجعة نهائية'
+    };
+    var t = String(b.title || '');
+    var kind = K[b.kind] || b.kind || b.name || '';
+    var en = /إنجليزي/.test(t) ? ' (إنجليزي)' : '';
+    var topic = '';
+    if (/الميكانيكا|ميكانيكا/.test(t)) topic = 'الميكانيكا';
+    else if (/الموجات|موجات/.test(t)) topic = 'الموجات';
+    var part = topic === 'الميكانيكا' ? 'الجزء الأول' : (topic === 'الموجات' ? 'الجزء الثاني' : '');
+    return [kind + en, part, topic].filter(function (x) { return !!x; }).join(' — ');
+  }
+
   function card(b) {
     var det = DET[b.id];
     var el = document.createElement('div');
@@ -78,8 +94,7 @@
     info.className = 'info';
     var nm = document.createElement('div');
     nm.className = 'nm';
-    nm.textContent = 'الجزء ' + b.part + ' — ' + (b.kind || b.name || '') +
-      (/إنجليزي/.test(b.title || '') ? ' (إنجليزي)' : '');
+    nm.textContent = shortLine(b);
     info.appendChild(nm);
     if (det && det.unit) {
       var un = document.createElement('span');
