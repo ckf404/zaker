@@ -229,32 +229,45 @@
     var k = KIND_ORDER[b && b.kind];
     return k === undefined ? 9 : k;
   }
+  function libIsPhy(b) { return /فيزياء/.test(String((b && b.subject) || '')); }
   function libSort(a, b) {
-    return (libLang(a) - libLang(b)) ||
-      (libTopic(a) - libTopic(b)) ||
-      (libKind(a) - libKind(b)) ||
-      ((a.part || 0) - (b.part || 0));
+    var d = libLang(a) - libLang(b);
+    if (d) return d;
+    if (libIsPhy(a) && libIsPhy(b)) {
+      d = libTopic(a) - libTopic(b);
+      if (d) return d;
+      d = libKind(a) - libKind(b);
+      if (d) return d;
+    }
+    return (a.part || 0) - (b.part || 0);
   }
+
+  var GRADE_RANK = { p1: 1, p2: 2, p3: 3, p4: 4, p5: 5, p6: 6, s1: 7, s2: 8, s3: 9, b1: 10, b2: 11 };
 
   function libPacks() {
     if (!LIB.length) return [];
-    var bySub = {};
-    var subs = [];
+    var groups = {};
+    var order = [];
     LIB.forEach(function (b) {
       var s = b.subject || 'ملازم';
-      if (!bySub[s]) { bySub[s] = []; subs.push(s); }
-      bySub[s].push(b);
+      var g = b.gradeKey || '';
+      var key = s + '|' + g;
+      if (!groups[key]) {
+        groups[key] = { subject: s, gradeKey: g, grade: b.grade || '', books: [] };
+        order.push(key);
+      }
+      groups[key].books.push(b);
     });
-    return subs.map(function (s) {
-      var books = bySub[s].slice().sort(function (a, b) {
-        return (String(a.gradeKey || '').localeCompare(String(b.gradeKey || ''))) || libSort(a, b);
-      });
+    return order.map(function (key) {
+      var grp = groups[key];
+      var books = grp.books.slice().sort(libSort);
       var pages = books.reduce(function (a, b) { return a + (b.pages || 0); }, 0);
       return {
-        id: 'library:' + s,
+        id: 'library:' + grp.subject + ':' + grp.gradeKey,
         isLibrary: true,
-        subjectName: s,
-        gradeName: 'ملازم جاهزة (PDF)',
+        subjectName: grp.subject,
+        gradeName: grp.grade,
+        gradeKey: grp.gradeKey,
         term: 1,
         pages: pages,
         chapters: books.map(function (b) {
@@ -262,6 +275,8 @@
                    detail: DET[b.id] || null };
         })
       };
+    }).sort(function (a, b) {
+      return (GRADE_RANK[a.gradeKey] || 99) - (GRADE_RANK[b.gradeKey] || 99);
     });
   }
 
@@ -270,7 +285,7 @@
   }
 
   function pickLabel(p) {
-    if (p.isLibrary) return p.subjectName + ' — ملازم جاهزة (PDF)';
+    if (p.isLibrary) return p.subjectName + ' — ' + (p.gradeName || '') + ' — ملازم جاهزة (PDF)';
     return p.subjectName + ' — ' + p.gradeName + ' — الترم ' + termName(p.term);
   }
 
@@ -550,22 +565,37 @@
   var libById = {};
 
 
-  /* سطر قصير واحد على الكارت: نوع الملف — الجزء — الوحدة */
+  /* سطر قصير واحد على الكارت: نوع الملف (لغة) — الصف — الجزء — الوحدة */
+  var KIND_SHORT = {
+    'الشرح': 'شرح', 'بنك الأسئلة': 'بنك أسئلة', 'الكويزات': 'كويزات',
+    'الملخصات والخرائط': 'ملخصات', 'التقييمات والأداءات': 'تقييمات وأداءات',
+    'الاختبارات الشاملة': 'اختبارات شاملة', 'المراجعة النهائية': 'مراجعة نهائية',
+    'تمارين على المقرر': 'تمارين', '٣٠ اختباراً شاملاً': '٣٠ اختبار شامل',
+    'ملخص المنهج والخرائط الذهنية': 'ملخص المنهج', 'نماذج الإجابة': 'نماذج الإجابة',
+    'الملزمة الكاملة': 'الملزمة الكاملة', 'ملف الإجابات': 'ملف الإجابات'
+  };
+  var ORD = { 1: 'الأول', 2: 'الثاني', 3: 'الثالث', 4: 'الرابع', 5: 'الخامس', 6: 'السادس', 7: 'السابع', 8: 'الثامن' };
+  function hasEnglish(subject) {
+    for (var i = 0; i < LIB.length; i++) {
+      if (LIB[i].subject === subject && /إنجليزي/.test(String(LIB[i].title || ''))) return true;
+    }
+    return false;
+  }
   function shortLine(b) {
     if (!b) return '';
-    var K = {
-      'الشرح': 'شرح', 'بنك الأسئلة': 'بنك أسئلة', 'الكويزات': 'كويزات',
-      'الملخصات والخرائط': 'ملخصات', 'التقييمات والأداءات': 'تقييمات وأداءات',
-      'الاختبارات الشاملة': 'اختبارات شاملة', 'المراجعة النهائية': 'مراجعة نهائية'
-    };
     var t = String(b.title || '');
-    var kind = K[b.kind] || b.kind || '';
-    var en = /إنجليزي/.test(t) ? ' (إنجليزي)' : ' (عربي)';
-    var topic = '';
-    if (/الميكانيكا|ميكانيكا/.test(t)) topic = 'الميكانيكا';
-    else if (/الموجات|موجات/.test(t)) topic = 'الموجات';
-    var part = topic === 'الميكانيكا' ? 'الجزء الأول' : (topic === 'الموجات' ? 'الجزء الثاني' : '');
-    return [kind + en, part, topic].filter(function (x) { return !!x; }).join(' — ');
+    var kind = KIND_SHORT[b.kind] || b.kind || '';
+    var lang = '';
+    if (hasEnglish(b.subject)) lang = /إنجليزي/.test(t) ? ' (إنجليزي)' : ' (عربي)';
+    var topic = /ميكانيكا/.test(t) ? 'الميكانيكا' : (/موجات/.test(t) ? 'الموجات' : '');
+    var part = topic
+      ? (topic === 'الميكانيكا' ? 'الجزء الأول' : 'الجزء الثاني')
+      : (b.part && ORD[b.part] ? 'الجزء ' + ORD[b.part] : '');
+    var bits = [kind + lang];
+    if (b.grade) bits.push(b.grade);
+    if (part) bits.push(part);
+    if (topic) bits.push(topic);
+    return bits.join(' — ');
   }
 
   function libName(b) {

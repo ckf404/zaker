@@ -59,6 +59,7 @@
     b2: 'الثانية بكالوريا'
   };
   var ORDER = ['p4', 'p5', 'p6', 's1', 's2', 's3', 'b2'];
+  var ALL = [];
   var list = document.getElementById('list');
   var msg = document.getElementById('msg');
 
@@ -70,20 +71,35 @@
     return bits.join(' · ');
   }
 
+  var KIND_SHORT = {
+    'الشرح': 'شرح', 'بنك الأسئلة': 'بنك أسئلة', 'الكويزات': 'كويزات',
+    'الملخصات والخرائط': 'ملخصات', 'التقييمات والأداءات': 'تقييمات وأداءات',
+    'الاختبارات الشاملة': 'اختبارات شاملة', 'المراجعة النهائية': 'مراجعة نهائية',
+    'تمارين على المقرر': 'تمارين', '٣٠ اختباراً شاملاً': '٣٠ اختبار شامل',
+    'ملخص المنهج والخرائط الذهنية': 'ملخص المنهج', 'نماذج الإجابة': 'نماذج الإجابة',
+    'الملزمة الكاملة': 'الملزمة الكاملة', 'ملف الإجابات': 'ملف الإجابات'
+  };
+  var ORD = { 1: 'الأول', 2: 'الثاني', 3: 'الثالث', 4: 'الرابع', 5: 'الخامس', 6: 'السادس', 7: 'السابع', 8: 'الثامن' };
+  function hasEnglish(subject) {
+    for (var i = 0; i < ALL.length; i++) {
+      if (ALL[i].subject === subject && /إنجليزي/.test(String(ALL[i].title || ''))) return true;
+    }
+    return false;
+  }
   function shortLine(b) {
-    var K = {
-      'الشرح': 'شرح', 'بنك الأسئلة': 'بنك أسئلة', 'الكويزات': 'كويزات',
-      'الملخصات والخرائط': 'ملخصات', 'التقييمات والأداءات': 'تقييمات وأداءات',
-      'الاختبارات الشاملة': 'اختبارات شاملة', 'المراجعة النهائية': 'مراجعة نهائية'
-    };
     var t = String(b.title || '');
-    var kind = K[b.kind] || b.kind || b.name || '';
-    var en = /إنجليزي/.test(t) ? ' (إنجليزي)' : ' (عربي)';
-    var topic = '';
-    if (/الميكانيكا|ميكانيكا/.test(t)) topic = 'الميكانيكا';
-    else if (/الموجات|موجات/.test(t)) topic = 'الموجات';
-    var part = topic === 'الميكانيكا' ? 'الجزء الأول' : (topic === 'الموجات' ? 'الجزء الثاني' : '');
-    return [kind + en, part, topic].filter(function (x) { return !!x; }).join(' — ');
+    var kind = KIND_SHORT[b.kind] || b.kind || b.name || '';
+    var lang = '';
+    if (hasEnglish(b.subject)) lang = /إنجليزي/.test(t) ? ' (إنجليزي)' : ' (عربي)';
+    var topic = /ميكانيكا/.test(t) ? 'الميكانيكا' : (/موجات/.test(t) ? 'الموجات' : '');
+    var part = topic
+      ? (topic === 'الميكانيكا' ? 'الجزء الأول' : 'الجزء الثاني')
+      : (b.part && ORD[b.part] ? 'الجزء ' + ORD[b.part] : '');
+    var bits = [kind + lang];
+    if (b.grade) bits.push(b.grade);
+    if (part) bits.push(part);
+    if (topic) bits.push(topic);
+    return bits.join(' — ');
   }
 
   function card(b) {
@@ -155,10 +171,37 @@
     return h;
   }
 
-  function byPart(a, b) { return a.part - b.part; }
+  function libLang(b) { return /إنجليزي/.test(String((b && b.title) || '')) ? 1 : 0; }
+  function libTopic(b) {
+    var t = String((b && b.title) || '');
+    if (/ميكانيكا/.test(t)) return 0;
+    if (/موجات/.test(t)) return 1;
+    return 2;
+  }
+  var KIND_ORDER = {
+    'الشرح': 0, 'بنك الأسئلة': 1, 'الكويزات': 2, 'الملخصات والخرائط': 3,
+    'التقييمات والأداءات': 4, 'الاختبارات الشاملة': 5, 'المراجعة النهائية': 6
+  };
+  function libKind(b) {
+    var k = KIND_ORDER[b && b.kind];
+    return k === undefined ? 9 : k;
+  }
+  function libIsPhy(b) { return /فيزياء/.test(String((b && b.subject) || '')); }
+  function byPart(a, b) {
+    var d = libLang(a) - libLang(b);
+    if (d) return d;
+    if (libIsPhy(a) && libIsPhy(b)) {
+      d = libTopic(a) - libTopic(b);
+      if (d) return d;
+      d = libKind(a) - libKind(b);
+      if (d) return d;
+    }
+    return (a.part || 0) - (b.part || 0);
+  }
 
   function render(d) {
       var items = (d && d.booklets) || [];
+      ALL = items;
       if (!items.length) { msg.textContent = 'مفيش ملازم متاحة.'; return; }
       msg.hidden = true;
 
