@@ -10,6 +10,19 @@
 import json
 import os
 
+# نسخة الموقع: بتتغير لوحدها مع كل rebuild عشان المتصفح ما يفضلش على نسخة قديمة
+import time as _time
+
+BUILD_V = _time.strftime('%Y%m%d%H%M%S', _time.gmtime())
+
+
+def with_v(path):
+    if not path:
+        return path
+    sep = '&' if '?' in path else '?'
+    return path + sep + 'v=' + BUILD_V
+
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "docs/library/index.json")
 OUT = os.path.join(ROOT, "docs/v2/data.js")
@@ -372,8 +385,8 @@ def main():
             "pages": b.get("pages") or 0,
             "note": "",
             "price": PRICES.get((skey, gkey)),
-            "sample": ("samples/%s.pdf" % b["id"]) if skey in ("ar", "sci")
-                      else (SAMPLES.get(gkey) if skey == "din" else None),
+            "sample": with_v(("samples/%s.pdf" % b["id"]) if skey in ("ar", "sci")
+                             else (SAMPLES.get(gkey) if skey == "din" else None)),
             "details": DETAILS.get((skey, part)),
             "cover": "covers/%s.webp" % b["id"],
             "title": "%s — %s" % (sname, gname),
@@ -397,7 +410,7 @@ def main():
             "pages": pages,
             "note": note,
             "price": price,
-            "sample": ("samples/%s.pdf" % pid) if has_sample else None,
+            "sample": with_v(("samples/%s.pdf" % pid)) if has_sample else None,
             "details": {"inc": PHY_DETAILS.get(pid, ([], ""))[0], "org": PHY_DETAILS.get(pid, ([], ""))[1]},
             "cover": "covers/%s.webp" % pid,
             "title": "الفيزياء — " + GRADES["b2"][0],
@@ -452,6 +465,12 @@ def main():
     }
     js = "window.ZAKER = " + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
     open(OUT, "w", encoding="utf-8").write(js)
+    # ملف النسخة: الصفحة بتقراه بـno-store وبتجيب كل الملفات بنسخة جديدة
+    import os as _os
+    _vpath = _os.path.join(_os.path.dirname(OUT), "version.json")
+    with open(_vpath, "w", encoding="utf-8") as _f:
+        json.dump({"v": BUILD_V, "built": _time.strftime("%Y-%m-%d %H:%M:%S", _time.gmtime()) + " UTC"}, _f)
+    print("version", BUILD_V)
     print("wrote %s (%d booklets, %d bundles, %.1f KB)" % (OUT, len(items), len(BUNDLES), len(js.encode()) / 1024))
 
 

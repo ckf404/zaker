@@ -9,11 +9,13 @@
     python3 tools/build-samples.py            # يبني كل العينات
     python3 tools/build-samples.py --check    # جدول بس من غير كتابة
 """
-import json
+import io
+import math
 import os
 import sys
 
 import pymupdf
+from PIL import Image, ImageDraw, ImageFont
 
 LIB = 'docs/library'
 OUT_V2 = 'docs/v2/samples'
@@ -66,7 +68,9 @@ def targets():
 
 
 def pages_for(total):
-    return LONG_PAGES if total >= LONG_MIN else SHORT_PAGES
+    """الملف الصغير عينته تفضل صغيرة: ربع صفحاته (بحد أدنى 3)، وبحد أقصى 10 أو 20 للطويل."""
+    cap = LONG_PAGES if total >= LONG_MIN else SHORT_PAGES
+    return min(cap, max(3, math.ceil(total * 0.25)))
 
 
 def graphic_score(page):
@@ -124,17 +128,60 @@ def pick_pages(doc, n):
 
 
 DPI, QUALITY = 100, 62
+STAMP = 'عينة مجانية'
+BRAND = (15, 61, 62)
+FONT_CANDIDATES = [
+    '/usr/share/fonts/truetype/noto/NotoKufiArabic-Bold.ttf',
+    '/usr/share/fonts/truetype/noto/NotoSansArabic-Bold.ttf',
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+]
+
+
+def font(size):
+    for path in FONT_CANDIDATES:
+        if os.path.exists(path):
+            try:
+                return ImageFont.truetype(path, size)
+            except Exception:
+                continue
+    return ImageFont.load_default()
+
+
+def stamped(pix, quality):
+    """شريط «عينة مجانية» تحت + علامة مائلة خفيفة في نص الصفحة."""
+    img = Image.frombytes('RGB', (pix.width, pix.height), pix.samples)
+    d = ImageDraw.Draw(img, 'RGBA')
+    w, h = img.size
+
+    band = max(22, int(h * 0.034))
+    d.rectangle([0, h - band, w, h], fill=BRAND + (255,))
+    f1 = font(max(11, int(band * 0.55)))
+    l, t, r, b = d.textbbox((0, 0), STAMP, font=f1)
+    d.text(((w - (r - l)) / 2 - l, h - band + (band - (b - t)) / 2 - t), STAMP, font=f1,
+           fill=(255, 255, 255, 255))
+
+    f2 = font(max(20, int(w * 0.11)))
+    tw2 = d.textlength(STAMP, font=f2)
+    layer = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    ld = ImageDraw.Draw(layer)
+    ld.text(((w - tw2) / 2, h / 2), STAMP, font=f2, fill=BRAND + (46,))
+    layer = layer.rotate(28, resample=Image.BICUBIC, expand=False)
+    img = Image.alpha_composite(img.convert('RGBA'), layer).convert('RGB')
+
+    buf = io.BytesIO()
+    img.save(buf, 'JPEG', quality=quality, optimize=True)
+    return buf.getvalue()
 
 
 def write(doc, picks, path):
-    """بنكتب الصفحات كصور JPEG (زي العينات القديمة) عشان الحجم يفضل معقول."""
+    """الصفحات كصور JPEG وعليها ختم «عينة مجانية» — حجم معقول وجودة واضحة."""
     for dpi, q in ((DPI, QUALITY), (85, 55)):
         out = pymupdf.open()
         for i in picks:
             page = doc[i]
             pix = page.get_pixmap(dpi=dpi)
             p = out.new_page(width=page.rect.width, height=page.rect.height)
-            p.insert_image(p.rect, stream=pix.tobytes('jpeg', jpg_quality=q))
+            p.insert_image(p.rect, stream=stamped(pix, q))
         out.save(path, deflate=True, garbage=3)
         out.close()
         if os.path.getsize(path) <= 3 * 1024 * 1024:
