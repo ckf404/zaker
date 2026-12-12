@@ -62,7 +62,7 @@ def targets():
     for sample, lib_id in DIN.items():
         path = os.path.join(OUT_V2, sample + '.pdf')
         src = os.path.join(LIB, lib_id + '.pdf')
-        if os.path.exists(path) and os.path.exists(src):
+        if os.path.exists(src):          # الملف بيتولد في v2/samples لو مش موجود
             out.append((path, src))
     return out
 
@@ -197,8 +197,13 @@ def main():
             limit = int(a.split('=', 1)[1])
         if a.startswith('--offset='):
             offset = int(a.split('=', 1)[1])
+    only = None
+    for a in sys.argv[1:]:
+        if a.startswith('--only='):
+            only = a.split('=', 1)[1]
     rows = []
-    all_t = targets()[offset:(offset + limit) if limit else None]
+    all_t = [t for t in targets() if (only is None or only in os.path.basename(t[0]))]
+    all_t = all_t[offset:(offset + limit) if limit else None]
     for path, src in all_t:
         doc = pymupdf.open(src)
         picks = pick_pages(doc, pages_for(doc.page_count))
