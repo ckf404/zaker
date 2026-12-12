@@ -217,5 +217,16 @@ def main():
     print('عدد العينات: %d · الحجم: %.1f MB' % (len(rows), sum(r[3] for r in rows) / 1024))
 
 
+def bump_version():
+    """بعد توليد العينات بنعيد بناء data.js عشان النسخة تتغير لوحدها وتلينكات العينات تتجدد."""
+    import subprocess
+    here = os.path.dirname(os.path.abspath(__file__))
+    script = os.path.join(here, 'build-v2-data.py')
+    if os.path.exists(script):
+        subprocess.run([sys.executable, script], check=False)
+
+
 if __name__ == '__main__':
     main()
+    if '--check' not in sys.argv:
+        bump_version()
