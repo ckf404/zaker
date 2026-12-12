@@ -296,6 +296,8 @@
 
   /* ---------- العروض: أرخص سعر ممكن للسلة ---------- */
   function bestOfferSet(ids) {
+    /* عرض الافتتاح شغال = خصم واحد بس، من غير عروض المواد فوقه */
+    if (window.ZAKER_PROMO && window.ZAKER_PROMO.on()) { return null; }
     var offs = (D.offers || []).filter(function (o) {
       return o.ids.every(function (x) { return ids.indexOf(x) >= 0; });
     });
@@ -383,7 +385,7 @@
   function orderMessage() {
     var P = cartPricing();
     var out = [];
-    out.push('*طلب جديد من موقع ذاكر* ✅');
+    out.push('*طلب جديد من موقع ذاكر* ✓');
     var groups = [], seen = {};
     P.items.forEach(function (it) {
       var k = it.s + '|' + it.g;
