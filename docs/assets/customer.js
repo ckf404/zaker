@@ -210,6 +210,32 @@
     return (p.chapters || []).slice();
   }
 
+
+  /* ترتيب الملازم: العربي كله الأول، بعده الإنجليزي كله.
+     وجوه كل لغة: الميكانيكا مع بعض، بعدها الموجات، بعدها التقييمات/الاختبارات/المراجعة،
+     وجوه كل موضوع: شرح، بنك أسئلة، كويزات، ملخصات. */
+  var KIND_ORDER = {
+    'الشرح': 0, 'بنك الأسئلة': 1, 'الكويزات': 2, 'الملخصات والخرائط': 3,
+    'التقييمات والأداءات': 4, 'الاختبارات الشاملة': 5, 'المراجعة النهائية': 6
+  };
+  function libLang(b) { return /إنجليزي/.test(String((b && b.title) || '')) ? 1 : 0; }
+  function libTopic(b) {
+    var t = String((b && b.title) || '');
+    if (/ميكانيكا/.test(t)) return 0;
+    if (/موجات/.test(t)) return 1;
+    return 2;
+  }
+  function libKind(b) {
+    var k = KIND_ORDER[b && b.kind];
+    return k === undefined ? 9 : k;
+  }
+  function libSort(a, b) {
+    return (libLang(a) - libLang(b)) ||
+      (libTopic(a) - libTopic(b)) ||
+      (libKind(a) - libKind(b)) ||
+      ((a.part || 0) - (b.part || 0));
+  }
+
   function libPacks() {
     if (!LIB.length) return [];
     var bySub = {};
@@ -221,7 +247,7 @@
     });
     return subs.map(function (s) {
       var books = bySub[s].slice().sort(function (a, b) {
-        return String(a.gradeKey || '').localeCompare(String(b.gradeKey || '')) || (a.part || 0) - (b.part || 0);
+        return (String(a.gradeKey || '').localeCompare(String(b.gradeKey || ''))) || libSort(a, b);
       });
       var pages = books.reduce(function (a, b) { return a + (b.pages || 0); }, 0);
       return {
@@ -534,7 +560,7 @@
     };
     var t = String(b.title || '');
     var kind = K[b.kind] || b.kind || '';
-    var en = /إنجليزي/.test(t) ? ' (إنجليزي)' : '';
+    var en = /إنجليزي/.test(t) ? ' (إنجليزي)' : ' (عربي)';
     var topic = '';
     if (/الميكانيكا|ميكانيكا/.test(t)) topic = 'الميكانيكا';
     else if (/الموجات|موجات/.test(t)) topic = 'الموجات';
