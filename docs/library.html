@@ -88,15 +88,17 @@
   }
   function shortLine(b) {
     var t = String(b.title || '');
-    var kind = KIND_SHORT[b.kind] || b.kind || b.name || '';
+    var label = b.label ? String(b.label) : '';
+    var kind = label || KIND_SHORT[b.kind] || b.kind || b.name || '';
     var lang = '';
     if (hasEnglish(b.subject)) lang = /إنجليزي/.test(t) ? ' (إنجليزي)' : ' (عربي)';
-    var topic = /ميكانيكا/.test(t) ? 'الميكانيكا' : (/موجات/.test(t) ? 'الموجات' : '');
-    var part = topic
+    var topic = label ? '' : (/ميكانيكا/.test(t) ? 'الميكانيكا' : (/موجات/.test(t) ? 'الموجات' : ''));
+    var part = label ? '' : (topic
       ? (topic === 'الميكانيكا' ? 'الجزء الأول' : 'الجزء الثاني')
-      : (b.part && ORD[b.part] ? 'الجزء ' + ORD[b.part] : '');
+      : (b.part && ORD[b.part] ? 'الجزء ' + ORD[b.part] : ''));
     var bits = [kind + lang];
     if (b.grade) bits.push(b.grade);
+    if (b.term) bits.push('الترم ' + (Number(b.term) === 2 ? 'الثاني' : 'الأول'));
     if (part) bits.push(part);
     if (topic) bits.push(topic);
     return bits.join(' — ');
@@ -188,7 +190,9 @@
   }
   function libIsPhy(b) { return /فيزياء/.test(String((b && b.subject) || '')); }
   function byPart(a, b) {
-    var d = libLang(a) - libLang(b);
+    var d = (Number(a.term) || 1) - (Number(b.term) || 1);
+    if (d) return d;
+    d = libLang(a) - libLang(b);
     if (d) return d;
     if (libIsPhy(a) && libIsPhy(b)) {
       d = libTopic(a) - libTopic(b);
