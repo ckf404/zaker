@@ -230,8 +230,11 @@
     return k === undefined ? 9 : k;
   }
   function libIsPhy(b) { return /فيزياء/.test(String((b && b.subject) || '')); }
+  var GRADE_RANK = { p1: 1, p2: 2, p3: 3, p4: 4, p5: 5, p6: 6, s1: 7, s2: 8, s3: 9, b1: 10, b2: 11 };
   function libSort(a, b) {
-    var d = libLang(a) - libLang(b);
+    var d = (GRADE_RANK[a.gradeKey] || 99) - (GRADE_RANK[b.gradeKey] || 99);
+    if (d) return d;
+    d = libLang(a) - libLang(b);
     if (d) return d;
     if (libIsPhy(a) && libIsPhy(b)) {
       d = libTopic(a) - libTopic(b);
@@ -242,32 +245,23 @@
     return (a.part || 0) - (b.part || 0);
   }
 
-  var GRADE_RANK = { p1: 1, p2: 2, p3: 3, p4: 4, p5: 5, p6: 6, s1: 7, s2: 8, s3: 9, b1: 10, b2: 11 };
-
   function libPacks() {
     if (!LIB.length) return [];
-    var groups = {};
-    var order = [];
+    var bySub = {};
+    var subs = [];
     LIB.forEach(function (b) {
       var s = b.subject || 'ملازم';
-      var g = b.gradeKey || '';
-      var key = s + '|' + g;
-      if (!groups[key]) {
-        groups[key] = { subject: s, gradeKey: g, grade: b.grade || '', books: [] };
-        order.push(key);
-      }
-      groups[key].books.push(b);
+      if (!bySub[s]) { bySub[s] = []; subs.push(s); }
+      bySub[s].push(b);
     });
-    return order.map(function (key) {
-      var grp = groups[key];
-      var books = grp.books.slice().sort(libSort);
+    return subs.map(function (s) {
+      var books = bySub[s].slice().sort(libSort);
       var pages = books.reduce(function (a, b) { return a + (b.pages || 0); }, 0);
       return {
-        id: 'library:' + grp.subject + ':' + grp.gradeKey,
+        id: 'library:' + s,
         isLibrary: true,
-        subjectName: grp.subject,
-        gradeName: grp.grade,
-        gradeKey: grp.gradeKey,
+        subjectName: s,
+        gradeName: 'ملازم جاهزة (PDF)',
         term: 1,
         pages: pages,
         chapters: books.map(function (b) {
@@ -275,8 +269,6 @@
                    detail: DET[b.id] || null };
         })
       };
-    }).sort(function (a, b) {
-      return (GRADE_RANK[a.gradeKey] || 99) - (GRADE_RANK[b.gradeKey] || 99);
     });
   }
 
@@ -285,7 +277,7 @@
   }
 
   function pickLabel(p) {
-    if (p.isLibrary) return p.subjectName + ' — ' + (p.gradeName || '') + ' — ملازم جاهزة (PDF)';
+    if (p.isLibrary) return p.subjectName + ' — ملازم جاهزة (PDF)';
     return p.subjectName + ' — ' + p.gradeName + ' — الترم ' + termName(p.term);
   }
 
