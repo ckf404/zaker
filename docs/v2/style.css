@@ -79,6 +79,26 @@ main{max-width:1120px;margin:0 auto;padding:18px 16px 8px}
 .subj .ico{width:17px;height:17px;flex:none;opacity:.75}
 .subj button[aria-pressed="true"] .ico{opacity:.95}
 
+/* ===== ترم أول / ترم تاني ===== */
+.terms{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 6px;padding:2px 0 2px}
+.terms button{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  font:inherit;font-size:14.5px;font-weight:700;padding:12px 6px;cursor:pointer;
+  border:1.5px solid var(--line);border-radius:13px;background:var(--card);color:var(--ink);
+  transition:background .15s,border-color .15s,color .15s;
+}
+.terms button:hover{border-color:#cfd9d2}
+.terms button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.terms .tcount{
+  font-size:12px;font-weight:700;background:var(--acc-soft);color:var(--acc);
+  border-radius:999px;padding:1px 8px;min-width:22px;text-align:center
+}
+.terms button[aria-pressed="true"] .tcount{background:rgba(255,255,255,.2);color:#fff}
+@media (max-width:400px){
+  .terms button{font-size:13.5px;padding:11px 4px;gap:6px}
+  .terms .tcount{font-size:11px;padding:1px 6px}
+}
+
 /* ===== grade chips ===== */
 .grades{display:flex;flex-wrap:wrap;gap:7px;padding:1px 0 4px}
 .grades button{

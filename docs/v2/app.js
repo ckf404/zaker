@@ -30,16 +30,22 @@
     return s;
   }
 
-  var state = { s: D.subjects[0].key, g: 'all' };
+  var state = { s: D.subjects[0].key, g: 'all', t: 1 };
   var qs = new URLSearchParams(location.search);
   var EAGER = qs.get('eager') === '1';
   if (qs.get('s') && D.subjects.some(function (x) { return x.key === qs.get('s'); })) {
     state.s = qs.get('s');
   }
+  if (qs.get('t') === '2' || qs.get('t') === '1') {
+    state.t = Number(qs.get('t'));
+  } else {
+    try { if (Number(localStorage.getItem('zaker_term_v2')) === 2) { state.t = 2; } } catch (e) {}
+  }
   if (qs.get('g') && D.grades.some(function (x) { return x.key === qs.get('g'); })) {
     state.g = qs.get('g');
   }
 
+  var elTerms = document.getElementById('termChips');
   var elSubj = document.getElementById('subjTabs');
   var elGrades = document.getElementById('gradeChips');
   var elResults = document.getElementById('results');
@@ -105,6 +111,31 @@
   }
 
   /* ---------- controls ---------- */
+  function termOf(b) { return (Number(b.term) || 1); }
+
+  function drawTerms() {
+    if (!elTerms) { return; }
+    elTerms.textContent = '';
+    [1, 2].forEach(function (t) {
+      var n = D.booklets.filter(function (b) { return b.s === state.s && termOf(b) === t; }).length;
+      var b = h('button', null, t === 1 ? 'الترم الأول ' : 'الترم الثاني ');
+      b.type = 'button';
+      b.setAttribute('data-term', String(t));
+      b.setAttribute('aria-pressed', String(state.t === t));
+      b.appendChild(h('span', 'tcount', String(n)));
+      b.addEventListener('click', function () {
+        if (state.t === t) { return; }
+        state.t = t;
+        try { localStorage.setItem('zaker_term_v2', String(t)); } catch (e) {}
+        drawTerms(); render();
+        if (!elEmpty.hidden) {
+          try { elEmpty.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e2) {}
+        }
+      });
+      elTerms.appendChild(b);
+    });
+  }
+
   function drawTabs() {
     elSubj.textContent = '';
     D.subjects.forEach(function (s) {
@@ -117,7 +148,7 @@
         if (state.s === s.key) { return; }
         state.s = s.key;
         state.g = 'all';
-        drawTabs(); drawGrades(); render();
+        drawTabs(); drawTerms(); drawGrades(); render();
       });
       elSubj.appendChild(b);
     });
@@ -588,13 +619,18 @@
     document.body.setAttribute('data-s', state.s);
 
     var list = D.booklets.filter(function (b) {
-      return b.s === state.s && (state.g === 'all' || b.g === state.g);
+      return b.s === state.s && termOf(b) === state.t && (state.g === 'all' || b.g === state.g);
     });
 
     elCount.textContent = list.length
       ? list.length + ' ملزمة' + (state.g === 'all' ? ' في ' + sb.name : ' في ' + gradeOf(state.g).name)
       : '';
     elEmpty.hidden = list.length > 0;
+    if (!list.length) {
+      elEmpty.textContent = state.t === 2
+        ? 'ملازم الترم الثاني لسه ما نزلتش — أول ما تنزل هتلاقيها هنا.'
+        : 'مفيش ملازم في الاختيار ده.';
+    }
     elResults.textContent = '';
     if (!list.length) { return; }
 
@@ -634,6 +670,7 @@
   });
 
   drawTabs();
+  drawTerms();
   drawGrades();
   render();
 })();
