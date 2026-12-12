@@ -221,7 +221,9 @@
                 { x0: 0.5620, x1: 0.9594, cy: 0.0393, png: namePng, cap: 0.0145 }
               ];
             }
-            if (pageIdx === 0 && cov) { pills = []; }
+            /* أول صفحة: الفوتر بيتشال بس لو الغلاف نفسه بيتختم (فيه خانات براند).
+               الملفات اللي ملهاش غلاف (أول صفحتها محتوى) بتاخد الفوتر عادي. */
+            if (pageIdx === 0 && cov && (cov.brandBox || cov.nameBox || cov.pubBox)) { pills = []; }
             pills.forEach(function (pl) {
               if (!pl.png) return;
               var px0 = w * pl.x0, px1 = w * pl.x1;

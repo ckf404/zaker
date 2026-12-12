@@ -1587,7 +1587,26 @@
    "title": "ذاكر - فيزياء - تانية بكالوريا - ترم 2 - شرح المحور الأول (الغازات والحرارة والكهرباء الساكنة)",
    "file": "library/phy-b2-t2-1.pdf",
    "bytes": 1726561,
-   "pages": 38
+   "pages": 38,
+   "stampLayout": "phy",
+   "stampCover": {
+    "nameBox": [
+     0.34,
+     0.596,
+     0.9,
+     0.651
+    ],
+    "nameBg": "#0e2037",
+    "nameCap": 0.026,
+    "pubBox": [
+     0.1,
+     0.596,
+     0.45,
+     0.651
+    ],
+    "pubBg": "#0e2037",
+    "phoneCap": 0.017
+   }
   },
   {
    "id": "phy-b2-t2-2",
@@ -1601,7 +1620,26 @@
    "title": "ذاكر - فيزياء - تانية بكالوريا - ترم 2 - بنك أسئلة المحور الأول",
    "file": "library/phy-b2-t2-2.pdf",
    "bytes": 1481432,
-   "pages": 26
+   "pages": 26,
+   "stampLayout": "phy",
+   "stampCover": {
+    "nameBox": [
+     0.34,
+     0.685,
+     0.9,
+     0.74
+    ],
+    "nameBg": "#0e2037",
+    "nameCap": 0.026,
+    "pubBox": [
+     0.1,
+     0.685,
+     0.45,
+     0.74
+    ],
+    "pubBg": "#0e2037",
+    "phoneCap": 0.017
+   }
   },
   {
    "id": "phy-b2-t2-3",
@@ -1615,7 +1653,26 @@
    "title": "ذاكر - فيزياء - تانية بكالوريا - ترم 2 - شرح المحور الثاني (التيار والمغناطيسية والطبيعة الكمية)",
    "file": "library/phy-b2-t2-3.pdf",
    "bytes": 1655607,
-   "pages": 32
+   "pages": 32,
+   "stampLayout": "phy",
+   "stampCover": {
+    "nameBox": [
+     0.34,
+     0.581,
+     0.9,
+     0.636
+    ],
+    "nameBg": "#0e2037",
+    "nameCap": 0.026,
+    "pubBox": [
+     0.1,
+     0.581,
+     0.45,
+     0.636
+    ],
+    "pubBg": "#0e2037",
+    "phoneCap": 0.017
+   }
   },
   {
    "id": "phy-b2-t2-4",
@@ -1629,7 +1686,26 @@
    "title": "ذاكر - فيزياء - تانية بكالوريا - ترم 2 - بنك أسئلة المحور الثاني",
    "file": "library/phy-b2-t2-4.pdf",
    "bytes": 1356909,
-   "pages": 22
+   "pages": 22,
+   "stampLayout": "phy",
+   "stampCover": {
+    "nameBox": [
+     0.34,
+     0.644,
+     0.9,
+     0.699
+    ],
+    "nameBg": "#0e2037",
+    "nameCap": 0.026,
+    "pubBox": [
+     0.1,
+     0.644,
+     0.45,
+     0.699
+    ],
+    "pubBg": "#0e2037",
+    "phoneCap": 0.017
+   }
   },
   {
    "id": "phy-b2-t2-5",
@@ -1643,7 +1719,26 @@
    "title": "ذاكر - فيزياء - تانية بكالوريا - ترم 2 - ملخص قوانين المحور الأول",
    "file": "library/phy-b2-t2-5.pdf",
    "bytes": 394668,
-   "pages": 3
+   "pages": 3,
+   "stampLayout": "phy",
+   "stampCover": {
+    "nameBox": [
+     0.34,
+     0.819,
+     0.9,
+     0.874
+    ],
+    "nameBg": "#0e2037",
+    "nameCap": 0.026,
+    "pubBox": [
+     0.1,
+     0.819,
+     0.45,
+     0.874
+    ],
+    "pubBg": "#0e2037",
+    "phoneCap": 0.017
+   }
   },
   {
    "id": "phy-b2-t2-6",
@@ -1657,7 +1752,26 @@
    "title": "ذاكر - فيزياء - تانية بكالوريا - ترم 2 - ملخص قوانين المحور الثاني",
    "file": "library/phy-b2-t2-6.pdf",
    "bytes": 376974,
-   "pages": 3
+   "pages": 3,
+   "stampLayout": "phy",
+   "stampCover": {
+    "nameBox": [
+     0.34,
+     0.815,
+     0.9,
+     0.87
+    ],
+    "nameBg": "#0e2037",
+    "nameCap": 0.026,
+    "pubBox": [
+     0.1,
+     0.815,
+     0.45,
+     0.87
+    ],
+    "pubBg": "#0e2037",
+    "phoneCap": 0.017
+   }
   },
   {
    "id": "phy-b2-t2-7",
@@ -1671,7 +1785,9 @@
    "title": "ذاكر - فيزياء - تانية بكالوريا - ترم 2 - التقييمات على نمط الامتحان بمفتاح إجابة",
    "file": "library/phy-b2-t2-7.pdf",
    "bytes": 422583,
-   "pages": 5
+   "pages": 5,
+   "stampLayout": "phy",
+   "stampCover": {}
   },
   {
    "id": "phy-b2-t2-8",
@@ -1685,7 +1801,9 @@
    "title": "ذاكر - فيزياء - تانية بكالوريا - ترم 2 - الاختبارات الشاملة بإجابات محلولة خطوة بخطوة",
    "file": "library/phy-b2-t2-8.pdf",
    "bytes": 409533,
-   "pages": 6
+   "pages": 6,
+   "stampLayout": "phy",
+   "stampCover": {}
   },
   {
    "id": "phy-b2-t2-9",
@@ -1699,7 +1817,9 @@
    "title": "ذاكر - فيزياء - تانية بكالوريا - ترم 2 - المراجعة النهائية (جدول اختيار القانون + أخطاء شائعة + خطة آخر ٣ أيام)",
    "file": "library/phy-b2-t2-9.pdf",
    "bytes": 363063,
-   "pages": 5
+   "pages": 5,
+   "stampLayout": "phy",
+   "stampCover": {}
   },
   {
    "id": "phy-b2-t2-10",
@@ -1713,7 +1833,26 @@
    "title": "ذاكر - فيزياء - تانية بكالوريا - ترم 2 - كويزات المحور الأول",
    "file": "library/phy-b2-t2-10.pdf",
    "bytes": 943884,
-   "pages": 13
+   "pages": 13,
+   "stampLayout": "phy",
+   "stampCover": {
+    "nameBox": [
+     0.34,
+     0.633,
+     0.9,
+     0.688
+    ],
+    "nameBg": "#0e2037",
+    "nameCap": 0.026,
+    "pubBox": [
+     0.1,
+     0.633,
+     0.45,
+     0.688
+    ],
+    "pubBg": "#0e2037",
+    "phoneCap": 0.017
+   }
   },
   {
    "id": "phy-b2-t2-11",
@@ -1727,7 +1866,26 @@
    "title": "ذاكر - فيزياء - تانية بكالوريا - ترم 2 - كويزات المحور الثاني",
    "file": "library/phy-b2-t2-11.pdf",
    "bytes": 886624,
-   "pages": 11
+   "pages": 11,
+   "stampLayout": "phy",
+   "stampCover": {
+    "nameBox": [
+     0.34,
+     0.618,
+     0.9,
+     0.673
+    ],
+    "nameBg": "#0e2037",
+    "nameCap": 0.026,
+    "pubBox": [
+     0.1,
+     0.618,
+     0.45,
+     0.673
+    ],
+    "pubBg": "#0e2037",
+    "phoneCap": 0.017
+   }
   }
  ]
 }
