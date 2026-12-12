@@ -628,6 +628,7 @@
       .then(function (buf) {
         return window.ZakerStamp.stampPdf(buf, {
           layout: (book && book.stampLayout) || '',
+          cover: (book && book.stampCover) || null,
           name: (cust && cust.name) || '',
           phone: (cust && cust.phone) || '',
           wmText: ($('wmText').value || '').trim(),

@@ -138,15 +138,52 @@
         { key: 'phone', x0: 0.0384, x1: 0.2843, y: 0.0393, cap: 0.0128, mark: false },
         { key: 'name', x0: 0.5620, x1: 0.9594, y: 0.0393, cap: 0.0145, mark: false }
       ],
-      cover: true,
-      coverY: { name: 0.7565, phone: 0.2838 }
+      cover: false
     }
   };
+
+  /* غلاف فيزياء: فوق يمين فيه علامة «ذاكر» القديمة، وتحت سطر «ذاكر للإصدارات التعليمية».
+     بنطمس الاتنين بلون الغلاف وبنكتب مكانهم اسم العميل (فوق يمين) وتليفونه (تحت). */
+  var COVERS = {
+    'phy': {
+      bg: '#0e1f37',
+      brandBox: { x0: 0.760, y0: 0.052, x1: 0.945, y1: 0.150 },
+      nameRight: 0.915, nameCy: 0.112, nameCap: 0.030,
+      pubBox: { x0: 0.520, y0: 0.905, x1: 0.930, y1: 0.978 },
+      phoneCx: 0.725, phoneCy: 0.938, phoneCap: 0.020,
+      footerName: { x1: 0.880, cy: 0.9465, cap: 0.0130 },
+      footerPhone: { x0: 0.205, cy: 0.9465, cap: 0.0120 }
+    }
+  };
+
+  function hexRgb(hex) {
+    var h = String(hex || '#000000').replace('#', '');
+    if (h.length === 3) { h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; }
+    return {
+      r: parseInt(h.slice(0, 2), 16) / 255,
+      g: parseInt(h.slice(2, 4), 16) / 255,
+      b: parseInt(h.slice(4, 6), 16) / 255
+    };
+  }
 
   /* bytes: ArrayBuffer/Uint8Array للـPDF، opts: {name, phone, wmText, wmImage, wmAngle, wmSize, wmOpacity} */
   function stampPdf(bytes, opts) {
     var o = opts || {};
     var lay = o.layout && LAYOUTS[o.layout] ? LAYOUTS[o.layout] : null;
+    var skipPage1 = !!(o.cover && o.cover.isCover === false);
+    var cov = o.cover || COVERS[o.layout || 'phy'] || null;
+    if (o.cover) {
+      if (o.cover.isCover === false) cov = null;
+      else cov = {
+        chip: o.cover.bg || '#0e1f37',
+        pubChip: o.cover.pubBg || o.cover.bg || '#0e1f37',
+        brandBox: o.cover.brandBox ? { x0: o.cover.brandBox[0], y0: o.cover.brandBox[1], x1: o.cover.brandBox[2], y1: o.cover.brandBox[3] } : null,
+        nameRight: o.cover.nameRight, nameCy: o.cover.nameCy, nameCap: o.cover.nameCap,
+        pubBox: o.cover.pubBox ? { x0: o.cover.pubBox[0], y0: o.cover.pubBox[1], x1: o.cover.pubBox[2], y1: o.cover.pubBox[3] } : null,
+        phoneCx: o.cover.phoneCx, phoneCy: o.cover.phoneCy, phoneCap: o.cover.phoneCap,
+        footerName: COVERS['phy'].footerName, footerPhone: COVERS['phy'].footerPhone
+      };
+    }
     return ensureFont().then(ensure).then(function () {
       var PDFLib = window.PDFLib;
       return PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true }).then(function (doc) {
@@ -172,7 +209,14 @@
             /* الخانتين في الفوتر فاضيين في الملفات النضيفة، فبنكتب فيهم على طول
                من غير أي طمس: شمال الرقم ويمين الاسم، نفس المكان اللي كان فيه القديم. */
             var pills;
-            if (lay) {
+            if (!lay && cov && cov.footerName) {
+              pills = [
+                { x0: cov.footerPhone.x0, x1: cov.footerPhone.x0 + 0.26, cy: 1 - cov.footerPhone.cy,
+                  cap: cov.footerPhone.cap, align: 'left', mark: false, png: coverPhonePng },
+                { x0: cov.footerName.x1 - 0.34, x1: cov.footerName.x1, cy: 1 - cov.footerName.cy,
+                  cap: cov.footerName.cap, align: 'right', mark: false, png: coverNamePng }
+              ];
+            } else if (lay) {
               pills = lay.footer.map(function (sl) {
                 return {
                   x0: sl.x0, x1: sl.x1, cy: sl.y, cap: sl.cap, align: sl.align || '', mark: sl.mark !== false,
@@ -185,6 +229,7 @@
                 { x0: 0.5620, x1: 0.9594, cy: 0.0393, png: namePng, cap: 0.0145 }
               ];
             }
+            if (pageIdx === 0 && (cov || skipPage1)) { pills = []; }
             pills.forEach(function (pl) {
               if (!pl.png) return;
               var px0 = w * pl.x0, px1 = w * pl.x1;
@@ -215,26 +260,46 @@
                 width: iw, height: ih
               });
             });
-            /* الغلاف: خانة اسم المعلم فوق وخانة سطر التواصل تحت — فاضيين في الأصل */
-            if (pageIdx === 0 && !(lay && !lay.cover)) {
-              var cvNameY = (lay && lay.coverY && lay.coverY.name) || 0.7565;
-              var cvPhoneY = (lay && lay.coverY && lay.coverY.phone) || 0.3218;
+            /* الغلاف: بنطمس العلامة القديمة فوق يمين ونكتب اسم العميل مكانها،
+               وبنطمس سطر «ذاكر للإصدارات التعليمية» تحت ونكتب التليفون مكانه. */
+            if (pageIdx === 0 && cov) {
+              var bgc = hexRgb(cov.chip || cov.bg || '#0e1f37');
+              var bgColor = PDFLib.rgb(bgc.r, bgc.g, bgc.b);
+              if (cov.brandBox) {
+                page.drawRectangle({
+                  x: w * cov.brandBox.x0, y: h * (1 - cov.brandBox.y1),
+                  width: w * (cov.brandBox.x1 - cov.brandBox.x0),
+                  height: h * (cov.brandBox.y1 - cov.brandBox.y0),
+                  color: bgColor
+                });
+              }
+              if (cov.pubBox) {
+                bgColor = PDFLib.rgb.apply(null, (function(h){var c=hexRgb(cov.pubChip||cov.chip);return [c.r,c.g,c.b];})(cov.pubChip));
+                page.drawRectangle({
+                  x: w * cov.pubBox.x0, y: h * (1 - cov.pubBox.y1),
+                  width: w * (cov.pubBox.x1 - cov.pubBox.x0),
+                  height: h * (cov.pubBox.y1 - cov.pubBox.y0),
+                  color: bgColor
+                });
+              }
               if (coverNamePng) {
-                var cvh = h * 0.030 * 2.22;
+                var cvh = h * cov.nameCap * 1.35;
                 var cvw = cvh * (coverNamePng.width / coverNamePng.height);
-                var cvMax = w * 0.31;
+                var cvMax = w * 0.33;
                 if (cvw > cvMax) { cvh = cvh * (cvMax / cvw); cvw = cvMax; }
                 page.drawImage(coverNamePng, {
-                  x: w * 0.5007 - cvw / 2, y: h * cvNameY - cvh / 2, width: cvw, height: cvh
+                  x: w * cov.nameRight - cvw, y: h * (1 - cov.nameCy) - cvh / 2,
+                  width: cvw, height: cvh
                 });
               }
               if (coverPhonePng) {
-                var phh = h * 0.016 * 2.22;
+                var phh = h * cov.phoneCap * 1.35;
                 var phw = phh * (coverPhonePng.width / coverPhonePng.height);
-                var phMax = w * 0.23;
+                var phMax = w * 0.30;
                 if (phw > phMax) { phh = phh * (phMax / phw); phw = phMax; }
                 page.drawImage(coverPhonePng, {
-                  x: w * 0.5007 - phw / 2, y: h * cvPhoneY - phh / 2, width: phw, height: phh
+                  x: w * cov.phoneCx - phw / 2, y: h * (1 - cov.phoneCy) - phh / 2,
+                  width: phw, height: phh
                 });
               }
             }
