@@ -7,6 +7,11 @@
 <meta name="description" content="ملازم ومراجعات جاهزة للطباعة من الرابع الابتدائي لتانية بكالوريا: عربي، علوم، دين، فيزياء. شوف عينة كل ملزمة، واطلبها على واتساب.">
 <meta name="theme-color" content="#f7f3ec">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ذاكر">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="fonts.css">
 </head>
 <body>
@@ -102,6 +107,13 @@
     .then(function (d) { boot(d && d.v ? d.v : ''); })
     .catch(function () { boot(''); });
 })();
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
+}
 </script>
 </body>
 </html>
