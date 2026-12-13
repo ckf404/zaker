@@ -530,6 +530,19 @@
     "3 exam papers",
     "answer key with model answers"
    ]
+  },
+  "phy-b2-t2-en-11": {
+   "unit": "الترم الثاني كامل (22 درس)",
+   "bundles": [
+    "الباكدج الكامل — ترم 2"
+   ],
+   "desc": "Five-day plan, every law of both axes with its condition, the traps that cost marks, expected questions with worked answers, and an exam-room checklist.",
+   "inc": [
+    "five-day plan",
+    "law summaries for both axes",
+    "12 traps",
+    "expected questions with answers"
+   ]
   }
  }
 }
