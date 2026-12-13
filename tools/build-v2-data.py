@@ -318,6 +318,8 @@ def restructure(items):
             inc = list(p1["details"]["inc"])
             if p2:
                 inc.append("ملف إجابة كل الأسئلة معاه (ملف منفصل)")
+            if p2:
+                inc.append("الملزمة %d صفحة + ملف إجابات منفصل %d صفحة" % (p1["pages"], p2["pages"]))
             inc.append(ANS_LINE["din"])
             one["details"] = {"inc": inc, "org": p1["details"]["org"]}
             one["order"] = "التربية الدينية — %s — الملزمة الكاملة + ملف الإجابة" % gname
