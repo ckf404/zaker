@@ -234,14 +234,14 @@
    ]
   },
   "phy-b2-en-9": {
-   "unit": "الترم الأول كله · الوحدتين مع بعض (23 درسًا)",
-   "bundles": [],
-   "desc": "أداءات صفية ومنزلية وتقييم أسبوعي على نمط الوزارة للدروس 1-1 و1-2 و1-3، بالإجابات.",
+   "unit": "الترم الأول كامل (23 درس)",
+   "bundles": [
+    "الباكدج الكامل — ترم 1"
+   ],
+   "desc": "One assessment per lesson: six multiple-choice questions and one written question, with a model answer.",
    "inc": [
-    "الدروس 1-1 و1-2 و1-3",
-    "أداءات صفية ومنزلية لكل درس",
-    "تقييم أسبوعي",
-    "38 سؤالًا بالإجابات"
+    "6 MCQ + 1 written per lesson",
+    "model answer for the written question"
    ]
   },
   "phy-b2-en-10": {
