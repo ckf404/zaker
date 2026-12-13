@@ -94,6 +94,10 @@ main{max-width:1120px;margin:0 auto;padding:18px 16px 8px}
   border-radius:999px;padding:1px 8px;min-width:22px;text-align:center
 }
 .terms button[aria-pressed="true"] .tcount{background:rgba(255,255,255,.2);color:#fff}
+.terms[hidden]{display:none}
+/* تبديل اللغة (فيزياء عربي / إنجليزي) */
+.langs{margin:14px 0 0}
+.langs button{font-size:14px;padding:10px 6px}
 @media (max-width:400px){
   .terms button{font-size:13.5px;padding:11px 4px;gap:6px}
   .terms .tcount{font-size:11px;padding:1px 6px}

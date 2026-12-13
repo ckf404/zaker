@@ -30,7 +30,7 @@
     return s;
   }
 
-  var state = { s: D.subjects[0].key, g: 'all', t: 1 };
+  var state = { s: D.subjects[0].key, g: 'all', t: 1, lang: 'ar' };
   var qs = new URLSearchParams(location.search);
   var EAGER = qs.get('eager') === '1';
   if (qs.get('s') && D.subjects.some(function (x) { return x.key === qs.get('s'); })) {
@@ -44,6 +44,13 @@
   if (qs.get('g') && D.grades.some(function (x) { return x.key === qs.get('g'); })) {
     state.g = qs.get('g');
   }
+  if (qs.get('lang') === 'en' || qs.get('lang') === 'ar') {
+    state.lang = qs.get('lang');
+  } else {
+    try { if (localStorage.getItem('zaker_lang_v1') === 'en') { state.lang = 'en'; } } catch (e) {}
+  }
+
+  var elLang = document.getElementById('langChips');
 
   var elTerms = document.getElementById('termChips');
   var elSubj = document.getElementById('subjTabs');
@@ -91,12 +98,56 @@
 
   /* ---------- controls ---------- */
   function termOf(b) { return (Number(b.term) || 1); }
+  function langOf(b) { return b.lang || 'ar'; }
+  function langsOf(sb) { return (sb && sb.langs) || []; }
+  function normLang() {
+    var L = langsOf(subj());
+    if (!L.length) { state.lang = 'ar'; return; }
+    if (!L.some(function (x) { return x.key === state.lang; })) { state.lang = L[0].key; }
+  }
+
+  function drawLangs() {
+    if (!elLang) { return; }
+    var L = langsOf(subj());
+    elLang.textContent = '';
+    elLang.hidden = L.length < 2;
+    if (L.length < 2) { return; }
+    L.forEach(function (l) {
+      var n = D.booklets.filter(function (b) {
+        return b.s === state.s && langOf(b) === l.key;
+      }).length;
+      var b = h('button', null, l.label);
+      b.type = 'button';
+      b.setAttribute('data-lang', l.key);
+      b.setAttribute('aria-pressed', String(state.lang === l.key));
+      b.appendChild(h('span', 'tcount', String(n)));
+      b.addEventListener('click', function () {
+        if (state.lang === l.key) { return; }
+        state.lang = l.key;
+        try { localStorage.setItem('zaker_lang_v1', l.key); } catch (e) {}
+        drawLangs(); drawTerms(); drawGrades(); render();
+        if (!elEmpty.hidden) {
+          try { elEmpty.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e2) {}
+        }
+      });
+      elLang.appendChild(b);
+    });
+  }
 
   function drawTerms() {
     if (!elTerms) { return; }
+    var counts = [1, 2].map(function (t) {
+      return D.booklets.filter(function (b) {
+        return b.s === state.s && langOf(b) === state.lang && termOf(b) === t;
+      }).length;
+    });
+    var hide = counts[1] === 0 && state.lang !== 'ar';
+    elTerms.hidden = hide;
+    if (hide) { state.t = 1; }
     elTerms.textContent = '';
-    [1, 2].forEach(function (t) {
-      var n = D.booklets.filter(function (b) { return b.s === state.s && termOf(b) === t; }).length;
+    if (hide) { return; }
+    [1, 2].forEach(function (t, i) {
+      var n = counts[i];
       var b = h('button', null, t === 1 ? 'الترم الأول ' : 'الترم الثاني ');
       b.type = 'button';
       b.setAttribute('data-term', String(t));
@@ -127,7 +178,7 @@
         if (state.s === s.key) { return; }
         state.s = s.key;
         state.g = 'all';
-        drawTabs(); drawTerms(); drawGrades(); render();
+        normLang(); drawTabs(); drawLangs(); drawTerms(); drawGrades(); render();
       });
       elSubj.appendChild(b);
     });
@@ -587,7 +638,8 @@
     document.body.setAttribute('data-s', state.s);
 
     var list = D.booklets.filter(function (b) {
-      return b.s === state.s && termOf(b) === state.t && (state.g === 'all' || b.g === state.g);
+      return b.s === state.s && termOf(b) === state.t && langOf(b) === state.lang &&
+             (state.g === 'all' || b.g === state.g);
     });
 
     elCount.textContent = list.length
@@ -596,7 +648,9 @@
     elEmpty.hidden = list.length > 0;
     if (!list.length) {
       elEmpty.textContent = state.t === 2
-        ? 'ملازم الترم الثاني لسه ما نزلتش — أول ما تنزل هتلاقيها هنا.'
+        ? (state.lang === 'en'
+            ? 'ملازم إنجليزي الترم الثاني لسه ما نزلتش.'
+            : 'ملازم الترم الثاني لسه ما نزلتش — أول ما تنزل هتلاقيها هنا.')
         : 'مفيش ملازم في الاختيار ده.';
     }
     elResults.textContent = '';
@@ -632,7 +686,9 @@
   cartCountRefresh();
   renderCart();
 
+  normLang();
   drawTabs();
+  drawLangs();
   drawTerms();
   drawGrades();
   render();

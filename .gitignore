@@ -1,9 +1,2 @@
-node_modules/
-.wrangler/
-out/
-*.pdf
-.DS_Store
-docs/__audit.html
-!docs/library/*.pdf
-!docs/v2/samples/*.pdf
-!docs/library/samples/*.pdf
+__pycache__/
+*.pyc
