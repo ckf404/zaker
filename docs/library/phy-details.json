@@ -508,6 +508,28 @@
     "law cards",
     "condition with each law"
    ]
+  },
+  "phy-b2-t2-en-9": {
+   "unit": "الترم الثاني كامل (22 درس)",
+   "bundles": [
+    "الباكدج الكامل — ترم 2"
+   ],
+   "desc": "One assessment per lesson: six multiple-choice questions and one written question, with a model answer.",
+   "inc": [
+    "6 MCQ + 1 written per lesson",
+    "model answer for the written question"
+   ]
+  },
+  "phy-b2-t2-en-10": {
+   "unit": "الترم الثاني كامل (22 درس)",
+   "bundles": [
+    "الباكدج الكامل — ترم 2"
+   ],
+   "desc": "Three full exam papers covering both axes, each with multiple-choice, written questions and an answer key.",
+   "inc": [
+    "3 exam papers",
+    "answer key with model answers"
+   ]
   }
  }
 }
