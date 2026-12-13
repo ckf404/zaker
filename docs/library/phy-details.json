@@ -412,6 +412,102 @@
     "اختيار من متعدد",
     "الإجابات في آخر الملزمة"
    ]
+  },
+  "phy-b2-t2-en-1": {
+   "unit": "المحور الأول · الغازات والحرارة والكهرباء الساكنة (12 درسًا)",
+   "bundles": [
+    "الباكدج الكامل — ترم 2"
+   ],
+   "desc": "Full explanation of the twelve axis-1 lessons: definitions, laws with their conditions, why questions, problem ideas, two figures per lesson with how to read them.",
+   "inc": [
+    "12 lessons in order",
+    "2 pages per lesson",
+    "two figures per lesson",
+    "ministry page guide"
+   ]
+  },
+  "phy-b2-t2-en-2": {
+   "unit": "المحور الأول · الغازات والحرارة والكهرباء الساكنة (12 درسًا)",
+   "bundles": [
+    "الباكدج الكامل — ترم 2"
+   ],
+   "desc": "Thirteen questions per lesson on the twelve axis-1 lessons, with the source printed under every question.",
+   "inc": [
+    "questions on all 12 lessons",
+    "13 per lesson",
+    "figure-based questions"
+   ]
+  },
+  "phy-b2-t2-en-3": {
+   "unit": "المحور الثاني · التيار والمغناطيسية والطبيعة الكمية (10 دروس)",
+   "bundles": [
+    "الباكدج الكامل — ترم 2"
+   ],
+   "desc": "Full explanation of the ten axis-2 lessons in the same style.",
+   "inc": [
+    "10 lessons in order",
+    "2 pages per lesson",
+    "two figures per lesson",
+    "ministry page guide"
+   ]
+  },
+  "phy-b2-t2-en-4": {
+   "unit": "المحور الثاني · التيار والمغناطيسية والطبيعة الكمية (10 دروس)",
+   "bundles": [
+    "الباكدج الكامل — ترم 2"
+   ],
+   "desc": "Thirteen questions per lesson on the ten axis-2 lessons.",
+   "inc": [
+    "questions on all 10 lessons",
+    "13 per lesson",
+    "figure-based questions"
+   ]
+  },
+  "phy-b2-t2-en-5": {
+   "unit": "المحور الأول · الغازات والحرارة والكهرباء الساكنة (12 درسًا)",
+   "bundles": [
+    "الباكدج الكامل — ترم 2"
+   ],
+   "desc": "Ten-question quiz on each axis-1 lesson with the answer key at the back.",
+   "inc": [
+    "12 quizzes",
+    "10 questions each",
+    "answer key at the back"
+   ]
+  },
+  "phy-b2-t2-en-6": {
+   "unit": "المحور الثاني · التيار والمغناطيسية والطبيعة الكمية (10 دروس)",
+   "bundles": [
+    "الباكدج الكامل — ترم 2"
+   ],
+   "desc": "Ten-question quiz on each axis-2 lesson with the answer key at the back.",
+   "inc": [
+    "10 quizzes",
+    "10 questions each",
+    "answer key at the back"
+   ]
+  },
+  "phy-b2-t2-en-7": {
+   "unit": "المحور الأول · الغازات والحرارة والكهرباء الساكنة (12 درسًا)",
+   "bundles": [
+    "الباكدج الكامل — ترم 2"
+   ],
+   "desc": "Every law of the axis-1 lessons with the condition each one holds under.",
+   "inc": [
+    "law cards",
+    "condition with each law"
+   ]
+  },
+  "phy-b2-t2-en-8": {
+   "unit": "المحور الثاني · التيار والمغناطيسية والطبيعة الكمية (10 دروس)",
+   "bundles": [
+    "الباكدج الكامل — ترم 2"
+   ],
+   "desc": "Every law of the axis-2 lessons with the condition each one holds under.",
+   "inc": [
+    "law cards",
+    "condition with each law"
+   ]
   }
  }
 }
