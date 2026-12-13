@@ -23,6 +23,11 @@ _spec = importlib.util.spec_from_file_location(
 bs = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(bs)
 
+_t2s_spec = importlib.util.spec_from_file_location(
+    't2s', os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build-t2-samples.py'))
+t2s = importlib.util.module_from_spec(_t2s_spec)
+_t2s_spec.loader.exec_module(t2s)
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = '/downloads'
 LIB = os.path.join(ROOT, 'docs/library')
@@ -59,15 +64,12 @@ def main():
             h = round(img.height * COVER_W / img.width)
             img = img.resize((COVER_W, h), Image.LANCZOS)
             img.save(cover, 'WEBP', quality=80, method=6)
-        # العينة
-        n_pages = min(MAX_SAMPLE, bs.pages_for(doc.page_count))
-        picks = bs.pick_pages(doc, n_pages)
-        # صفحة الفهرس (المصادر ودليل الصفحات) تتضمن في العينة لو موجودة
-        if doc.page_count > 2 and 1 not in picks:
-            head = (doc[1].get_text('text') or '')
-            if 'دليل الصفحات' in head or 'المصادر' in head:
-                rest = [p for p in picks if p != 0]
-                picks = sorted([0, 1] + rest[1:])
+        # العينة — الصفحات المختارة في tools/build-t2-samples.py (اختيار بالمحتوى)
+        picks = [p - 1 for p in t2s.SAMPLE_PAGES.get(n, []) if 1 <= p <= doc.page_count]
+        picks = sorted(set(picks))
+        if not picks:                      # احتياطي لو الملف مش في الخريطة
+            n_pages = min(MAX_SAMPLE, bs.pages_for(doc.page_count))
+            picks = bs.pick_pages(doc, n_pages)
         sample = os.path.join(SAMPLES, 'phy-t2-%02d.pdf' % n)
         if not check:
             bs.write(doc, picks, sample)

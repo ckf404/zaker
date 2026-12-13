@@ -6,3 +6,4 @@ out/
 docs/__audit.html
 !docs/library/*.pdf
 !docs/v2/samples/*.pdf
+!docs/library/samples/*.pdf

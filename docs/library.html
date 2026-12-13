@@ -162,6 +162,15 @@
     a.setAttribute('download', '');
     a.textContent = 'نزّل';
     el.appendChild(info);
+    if (SAMP[b.id]) {
+      var sp = document.createElement('a');
+      sp.className = 'btn';
+      sp.href = SAMP[b.id];
+      sp.target = '_blank';
+      sp.rel = 'noopener';
+      sp.textContent = 'شوف العينة';
+      el.appendChild(sp);
+    }
     el.appendChild(a);
     return el;
   }
@@ -233,14 +242,17 @@
       });
   }
 
-  var DET = {};
+  var DET = {}, SAMP = {};
   Promise.all([
     fetch('library/index.json', { cache: 'no-cache' })
       .then(function (r) { return r.json(); }).catch(function () { return null; }),
     fetch('library/phy-details.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); }).catch(function () { return null; }),
+    fetch('library/samples.json', { cache: 'no-cache' })
       .then(function (r) { return r.json(); }).catch(function () { return null; })
   ]).then(function (res) {
     var d = res[0], dd = res[1];
+    SAMP = (res[2] && res[2].samples) || {};
     DET = (dd && dd.booklets) || {};
     if (!d) { msg.textContent = 'مش قادر أجيب قائمة الملازم.'; return; }
     render(d);
