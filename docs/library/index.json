@@ -2179,7 +2179,7 @@
    "part": 1,
    "kind": "الملزمة الكاملة",
    "file": "library/din-s3-1.pdf",
-   "bytes": 1225251,
+   "bytes": 961174,
    "pages": 31
   },
   {
@@ -2213,8 +2213,8 @@
    "part": 2,
    "kind": "ملف الإجابات",
    "file": "library/din-s3-2.pdf",
-   "bytes": 1079853,
-   "pages": 30
+   "bytes": 702135,
+   "pages": 26
   },
   {
    "id": "sci-s3-2",
