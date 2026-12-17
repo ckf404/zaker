@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<base href="https://ckf404.github.io/zaker/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f3d3e">
+<title>ملف العميل — ذاكر</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="theme-color" content="#0f3d3e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ذاكر">
+<link rel="stylesheet" href="assets/dash.css?v=2026-12-12-01">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">ذاكر</div>
+    <p class="tag" id="topName">ملف العميل</p>
+  </div>
+  <span class="pill gray">نسخة تجريبية منفصلة</span>
+</header>
+
+<div class="custbar" id="custBar" hidden>
+  <select id="custPick" aria-label="اختار العميل"></select>
+  <a href="customers.html">إدارة العملاء</a>
+</div>
+
+<div class="wrap hasSide">
+
+  <aside class="side" id="custSide" hidden>
+    <div class="sideHead">
+      <strong>العملاء <span id="sideCount" class="pill gray">0</span></strong>
+      <a href="customers.html">إدارة</a>
+    </div>
+    <input id="sideSearch" type="search" placeholder="دوّر بالاسم أو الرقم">
+    <div id="sideList" class="sideList"></div>
+  </aside>
+
+  <div class="maincol">
+
+  <section id="missing" class="card" hidden>
+    <h2>العميل مش موجود</h2>
+    <p class="sub">يمكن اللينك قديم أو البيانات اتمسحت من المتصفح.</p>
+    <a class="btn" href="customers.html">رجوع لقايمة العملاء</a>
+  </section>
+
+  <div id="page" hidden>
+    <section class="card"><h2>جرّب إصلاح التجهيز على موبايلك</h2><p class="sub">دي تجربة منفصلة بملزمتين حقيقيتين وبيانات اختبار. عدّل الاسم والرقم واحفظهم هنا، وحط صورة علامة مائية. جهّز ونزّل PDF أو ZIP من غير اختيار فولدر على الموبايل. التجربة مش متوصلة بسجل العملاء وبياناتها بتضيع لما تقفل أو تحدّث الصفحة.</p></section>
+
+    <section class="card">
+      <h2>بيانات العميل</h2>
+      <p class="sub">دي البيانات اللي بتتحط على كل صفحة من الملزمة.</p>
+      <div class="row">
+        <label class="field">
+          <span>الاسم</span>
+          <input id="fName" type="text" autocomplete="name">
+        </label>
+        <div class="field">
+          <span>الموبايل</span>
+          <div class="withWa">
+            <input id="fPhone" type="tel" inputmode="numeric" maxlength="11">
+            <a id="fWa" class="waBtn" target="_blank" rel="noopener" hidden>واتساب</a>
+          </div>
+        </div>
+      </div>
+      <label class="field">
+        <span>ملاحظة</span>
+        <input id="fNote" type="text">
+      </label>
+      <div class="row">
+        <button id="saveBtn" class="btn primary" type="button">حفظ البيانات</button>
+        <button id="delBtn" class="btn" type="button" hidden style="display:none">مسح العميل</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>الطلبات <span id="orderCount" class="pill gray">0</span></h2>
+      <p class="sub">حدد اللي عايز تجهزه، أو جهّز الكل مرة واحدة.</p>
+      <div id="orders"></div>
+      <p id="noOrders" class="empty" hidden>مفيش مواد لسه — ضيفها من تحت.</p>
+      <div class="row" style="margin-top:6px">
+        <button id="prepAll" class="btn primary" type="button">تجهيز الملازم (الكل)</button>
+        <button id="prepSel" class="btn teal" type="button">تجهيز المحدد</button>
+      </div>
+      <p class="hint" style="margin-top:8px">«تجهيز الكل» بيجهّز اللي لسه ما اتجهزش بس. لو عايز تعيد اللي اتجهز قبل كده: <button id="prepRedo" class="btn small ghost" type="button" style="margin-inline-start:6px">أعد تجهيز الكل</button></p>
+      <div class="prog"><i id="progBar"></i></div>
+      <div class="progmeta">
+        <span class="pct" id="progPct">0%</span>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="row" style="margin-top:10px;align-items:center">
+        <button id="pickDir" class="btn small" type="button">اختار فولدر التحميل</button>
+        <span class="hint" id="dirName" style="margin:0">ملف PDF أو ZIP باسم العميل</span>
+      </div>
+      <div id="readyDownloads" class="row" style="margin-top:8px" hidden></div>
+      <p class="hint">على الموبايل، نزّل كل ملف لوحده أو نزّلهم كلهم ZIP من غير ما تختار فولدر. على الكمبيوتر تقدر تختار فولدر لو المتصفح بيدعم ده.</p>
+    </section>
+
+    <section class="card">
+      <h2>إضافة مواد</h2>
+      <p class="sub">اختار المادة، وبعدها علّم على الأقسام اللي عايزها (تقدر تعلم أكتر من قسم) وتضيفهم كلهم مرة واحدة.</p>
+      <div class="row">
+        <label class="field">
+          <span>المادة</span>
+          <select id="pickPack"></select>
+        </label>
+      </div>
+      <div class="pickHead">
+        <strong>الأقسام <span id="pickCount" class="pill gray">0</span></strong>
+        <span class="pickActions">
+          <button id="pickAll" class="btn small ghost" type="button">حدد الكل</button>
+          <button id="pickNone" class="btn small ghost" type="button">مسح التحديد</button>
+        </span>
+      </div>
+      <div id="pickChapters" class="pickList"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="addPick" class="btn primary" type="button" disabled>أضف المحدد للطلبات</button>
+      </div>
+      <p class="hint">عايز تشوف الـ16 ملزمة كلها الأول؟ <a href="library.html">افتح مكتبة الملازم</a></p>
+      <p id="noAvailable" class="empty" hidden>مفيش مواد متاحة.</p>
+    </section>
+
+    <section class="card">
+      <h2>العلامة المائية</h2>
+      <p class="sub">بتتطبق على كل الملازم اللي بتتجهز من هنا، وعلى صفحة الطباعة كمان.</p>
+
+      <div class="wm-layout">
+      <div class="wm-controls">
+
+      <label class="field">
+        <span>نص العلامة</span>
+        <input id="wmText" type="text" placeholder="اسم المدرس">
+      </label>
+
+      <div class="slider-row">
+        <span style="font-size:13px;font-weight:700">الميل</span>
+        <input id="wmAngle" type="range" min="-60" max="60" step="1">
+        <span class="val" id="wmAngleVal">-18°</span>
+      </div>
+
+      <div class="slider-row">
+        <span style="font-size:13px;font-weight:700">الحجم</span>
+        <input id="wmSize" type="range" min="30" max="130" step="1">
+        <span class="val" id="wmSizeVal">90%</span>
+      </div>
+
+      <div class="slider-row">
+        <span style="font-size:13px;font-weight:700">الشفافية</span>
+        <input id="wmOpacity" type="range" min="2" max="60" step="1">
+        <span class="val" id="wmOpacityVal">7%</span>
+      </div>
+
+      <div style="margin:14px 0 6px;font-size:13px;font-weight:700">شكل العلامة</div>
+      <div class="wm-grid wide" id="wmStyleGrid">
+        <button type="button" data-style="solid">عادي</button>
+        <button type="button" data-style="outline">مفرّغ</button>
+        <button type="button" data-style="shadow">بظل</button>
+      </div>
+
+      <div style="margin:14px 0 6px;font-size:13px;font-weight:700">التكرار</div>
+      <div class="wm-grid wide two" id="wmRepeatGrid">
+        <button type="button" data-repeat="once">مرة واحدة</button>
+        <button type="button" data-repeat="grid">متكررة</button>
+      </div>
+      <div class="slider-row" id="wmRepeatBox" hidden>
+        <span style="font-size:13px;font-weight:700">أعمدة × صفوف</span>
+        <input id="wmCols" type="number" min="1" max="6" step="1" style="width:62px;padding:6px;border:1px solid var(--line);border-radius:8px;font:inherit">
+        <input id="wmRows" type="number" min="1" max="8" step="1" style="width:62px;padding:6px;border:1px solid var(--line);border-radius:8px;font:inherit">
+      </div>
+
+      <div style="margin:14px 0 6px;font-size:13px;font-weight:700">المكان</div>
+      <div class="wm-grid" id="wmGrid">
+        <button type="button" data-pos="tl">↖</button>
+        <button type="button" data-pos="top">↑</button>
+        <button type="button" data-pos="tr">↗</button>
+        <button type="button" data-pos="left">←</button>
+        <button type="button" data-pos="center">وسط</button>
+        <button type="button" data-pos="right">→</button>
+        <button type="button" data-pos="bl">↙</button>
+        <button type="button" data-pos="bottom">↓</button>
+        <button type="button" data-pos="br">↘</button>
+      </div>
+
+      </div>
+
+      <aside class="wm-side">
+        <div class="wm-page">
+          <div class="wm-mock">
+            <span class="l w70"></span><span class="l"></span><span class="l w90"></span>
+            <span class="l"></span><span class="l w60"></span><span class="l"></span>
+            <span class="l w90"></span><span class="l w70"></span><span class="l"></span>
+            <span class="l w80"></span><span class="l"></span><span class="l w60"></span>
+          </div>
+          <div class="wm-layer" id="wmLayer"></div>
+        </div>
+        <p class="hint">معاينة مباشرة — أي تغيير بيبان هنا على طول</p>
+      </aside>
+      </div>
+
+      <label class="pick" style="margin-top:16px">
+        <input id="wmAscii" type="checkbox">
+        <span class="info"><span class="nm">أسماء ملفات إنجليزي</span>
+        <span class="meta">لو المتصفح عندك بيحفظ الملفات باسم download بدل الاسم العربي، فعّل ده: الاسم يبقى zaker + كود الملزمة + تليفون العميل.</span></span>
+      </label>
+
+      <div style="margin:16px 0 6px;font-size:13px;font-weight:700">صورة علامة مائية (اختياري)</div>
+      <input id="wmImg" type="file" accept="image/*">
+      <label style="display:flex;align-items:center;gap:8px;min-height:44px;margin-top:3px;font-size:14px"><input type="checkbox" id="wmKnockout" checked style="width:19px;height:19px"> شيل الخلفية البيضا من الصورة تلقائي</label>
+      <div id="wmPreview" class="wm-preview" hidden style="margin-top:10px">
+        <img id="wmPreviewImg" alt="معاينة الصورة وخلفيتها" style="background:repeating-conic-gradient(#ebeeef 0% 25%,#fff 0% 50%) 0 0/12px 12px">
+        <div><button id="wmClear" class="btn small ghost" type="button">شيل الصورة</button></div>
+      </div>
+      <label class="pick" style="margin-top:12px">
+        <input id="wmWithText" type="checkbox">
+        <span class="info"><span class="nm">اعرض الاسم مع الصورة</span>
+        <span class="meta">مفعّل: الصورة والاسم بيطلعوا مع بعض (الصورة فوق والاسم تحتها). مقفول: الصورة لوحدها.</span></span>
+      </label>
+      <p class="hint">الصورة والاسم بياخدوا نفس الميل والحجم والمكان ونفس التكرار.</p>
+    </section>
+
+  </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script>
+// Test data only. No account sync or access to the production customer registry.
+(function () {
+ var state={id:'local-test',name:'مدرس للتجربة',phone:'01000000000',note:'',orders:[
+  {id:'trial-one',libraryId:'08',packId:'lib-ar-p4',subject:'اللغة العربية',grade:'الرابع الابتدائي',term:1,chapterTitle:'الملخصات والخرائط'},
+  {id:'trial-two',libraryId:'35',packId:'lib-ar-s2',subject:'اللغة العربية',grade:'الثاني الإعدادي',term:1,chapterTitle:'الملخصات والخرائط'}]};
+ var wm={angle:-18,size:70,pos:'center',image:'',withText:true,ascii:false,opacity:12,style:'solid',repeat:'once',cols:3,rows:4};
+ function add(picks){(picks||[]).forEach(function(o){if(!o.packId || state.orders.some(function(p){return o.libraryId ? p.libraryId===o.libraryId : p.packId===o.packId&&p.chapter===o.chapter;}))return;state.orders.push(Object.assign({id:'trial-'+Math.random().toString(36).slice(2)},o));});return state;}
+ window.ZakerStore={list:function(){return [];},get:function(){return state;},init:function(){return Promise.resolve({needLogin:false});},
+  update:function(_,patch){return Object.assign(state,patch);},remove:function(){},getWm:function(){return wm;},setWm:function(p){return Object.assign(wm,p);},
+  markGenerated:function(_,id,sig){state.orders.forEach(function(o){if(o.id===id){o.generatedAt=Date.now();o.wmSig=sig;}});},
+  addOrders:function(_,p){return add(p);},removeOrder:function(_,id){state.orders=state.orders.filter(function(o){return o.id!==id;});return state;},waLink:function(){return '';}};
+})();
+</script>
+<script src="assets/pack.js?v=2026-12-09-21"></script>
+<script src="assets/pdf.js?v=2026-12-09-21"></script>
+<script>
+/* ذاكر — ختم الملازم الجاهزة ببيانات العميل: اسمه وتليفونه في الفوتر + علامة مائية.
+   بنستخدم pdf-lib: بنرسم النصوص العربية على canvas كصور (عشان التشكيل)،
+   وبعدين نحطها على صفحات الـPDF من غير ما نعيد بناء الصفحات. */
+(function () {
+  'use strict';
+
+  var V = (function () {
+    var s = document.querySelector('script[src*="stamp-ready-20261217.js"]');
+    var m = s && s.getAttribute('src').match(/[?&]v=([^&]+)/);
+    return m ? m[1] : '';
+  })();
+
+  var libPromise = null;
+  function ensure() {
+    if (window.PDFLib) return Promise.resolve();
+    if (libPromise) return libPromise;
+    libPromise = new Promise(function (res, rej) {
+      var el = document.createElement('script');
+      el.src = 'assets/vendor/pdf-lib.min.js' + (V ? '?v=' + V : '');
+      el.onload = function () { window.PDFLib ? res() : rej(new Error('pdf-lib مش محمّلة')); };
+      el.onerror = function () { libPromise = null; rej(new Error('مش قادر أحمّل pdf-lib')); };
+      document.head.appendChild(el);
+    });
+    return libPromise;
+  }
+
+  /* نص عربي → صورة PNG (data URL) */
+  function textPng(text, o) {
+    var opts = o || {};
+    var FS = opts.size || 96;
+    var PAD = Math.round(FS * 0.35);
+    var c = document.createElement('canvas');
+    var g = c.getContext('2d');
+    var font = (opts.weight || '700') + ' ' + FS + 'px "Cairo", "Noto Kufi Arabic", "Segoe UI", Tahoma, sans-serif';
+    g.font = font;
+    var w = Math.ceil(g.measureText(text).width) + PAD * 2;
+    var h = Math.ceil(FS * 1.6);
+    c.width = Math.max(20, w);
+    c.height = h;
+    g = c.getContext('2d');
+    g.font = font;
+    g.textAlign = 'center';
+    g.textBaseline = 'middle';
+    try { g.direction = 'rtl'; } catch (e) {}
+    g.fillStyle = opts.color || '#14213d';
+    g.fillText(text, c.width / 2, h / 2);
+    return c.toDataURL('image/png');
+  }
+
+  /* نجمة صغيرة زي نجمة الفوتر — عشان الاسم والرقم يبانوا جزء من التصميم */
+  function starPng(px) {
+    var S = px || 128;
+    var c = document.createElement('canvas');
+    c.width = S; c.height = S;
+    var g = c.getContext('2d');
+    var cx = S / 2, cy = S / 2, R = S * 0.47, r = R * 0.42;
+    g.beginPath();
+    for (var i = 0; i < 10; i++) {
+      var ang = -Math.PI / 2 + i * Math.PI / 5;
+      var rad = i % 2 ? r : R;
+      var x = cx + Math.cos(ang) * rad, y = cy + Math.sin(ang) * rad;
+      if (i) { g.lineTo(x, y); } else { g.moveTo(x, y); }
+    }
+    g.closePath();
+    g.fillStyle = '#f7b52c';
+    g.fill();
+    g.lineWidth = S * 0.06;
+    g.strokeStyle = '#dd8f00';
+    g.lineJoin = 'round';
+    g.stroke();
+    return c.toDataURL('image/png');
+  }
+
+  /* خط الملزمة نفسه (Cairo): لو متحمّلش قبل الرسم، النص بيتطلع بخط تاني */
+  var FONT_P = null;
+  function ensureFont() {
+    if (FONT_P) return FONT_P;
+    if (!window.FontFace || !document.fonts) return Promise.resolve();
+    try {
+      FONT_P = new FontFace('Cairo', 'url(content/packs/sci-g4-t1/fonts/Cairo.ttf)', { weight: '100 1000' })
+        .load()
+        .then(function (f) { document.fonts.add(f); return document.fonts.ready; })
+        .catch(function () { FONT_P = null; });
+    } catch (e) { FONT_P = Promise.resolve(); }
+    return FONT_P;
+  }
+
+  /* إحداثيات الختم لكل تصميم فوتر. العربي الجاهز فيه خانتين فاضيين (يمين وشمال)،
+     وفوتر العلوم شريط واحد فيه رقم الصفحة في النص، فبنسيب مساحة يمين ومساحة شمال. */
+  var LAYOUTS = {
+    'sci-p4': {
+      footer: [
+        { key: 'phone', x0: 0.0420, x1: 0.2520, y: 0.0395, cap: 0.0128, align: 'left' },
+        { key: 'name', x0: 0.7480, x1: 0.9540, y: 0.0395, cap: 0.0145, align: 'right' }
+      ],
+      cover: false
+    },
+    'sci-p5': {
+      footer: [
+        { key: 'phone', x0: 0.0460, x1: 0.4500, y: 0.0355, cap: 0.0128, align: 'left' },
+        { key: 'name', x0: 0.5490, x1: 0.9500, y: 0.0355, cap: 0.0145, align: 'right' }
+      ],
+      cover: false
+    },
+    'sci-p6': {
+      footer: [
+        { key: 'phone', x0: 0.0350, x1: 0.4400, y: 0.0535, cap: 0.0128, align: 'left' },
+        { key: 'name', x0: 0.5600, x1: 0.9650, y: 0.0535, cap: 0.0145, align: 'right' }
+      ],
+      cover: false
+    },
+    'sci-s1': {
+      footer: [
+        { key: 'phone', x0: 0.0710, x1: 0.2350, y: 0.0308, cap: 0.0128, align: 'left' },
+        { key: 'name', x0: 0.7650, x1: 0.9280, y: 0.0308, cap: 0.0145, align: 'right' }
+      ],
+      cover: false
+    },
+    'sci-s2': {
+      footer: [
+        { key: 'phone', x0: 0.1120, x1: 0.4000, y: 0.0414, cap: 0.0128, align: 'left' },
+        { key: 'name', x0: 0.6000, x1: 0.8880, y: 0.0414, cap: 0.0145, align: 'right' }
+      ],
+      cover: false
+    },
+    'sci-s3': {
+      footer: [
+        { key: 'phone', x0: 0.0400, x1: 0.4200, y: 0.0339, cap: 0.0128, align: 'left' },
+        { key: 'name', x0: 0.5800, x1: 0.9600, y: 0.0339, cap: 0.0145, align: 'right' }
+      ],
+      cover: false
+    },
+    /* ملازم اللغة العربية في المكتبة: خانات الفوتر الافتراضية (شمال الرقم، يمين
+       الاسم) من غير نجمة. اسم الغلاف في نفس مكان ختم الملازم التانية (٢٤.٣٥٪)،
+       والرقم تحت بيل «العام الدراسي» في مساحة فاضية قبل الفوتر. */
+    'ar-lib': {
+      footer: [
+        { key: 'phone', x0: 0.0384, x1: 0.2843, y: 0.0393, cap: 0.0128, mark: false },
+        { key: 'name', x0: 0.5620, x1: 0.9594, y: 0.0393, cap: 0.0145, mark: false }
+      ],
+      cover: false
+    }
+  };
+
+  /* غلاف فيزياء: فوق يمين فيه علامة «ذاكر» القديمة، وتحت سطر «ذاكر للإصدارات التعليمية».
+     بنطمس الاتنين بلون الغلاف وبنكتب مكانهم اسم العميل (فوق يمين) وتليفونه (تحت). */
+  var COVERS = {
+    'phy': {
+      bg: '#0e1f37',
+      brandBox: { x0: 0.760, y0: 0.052, x1: 0.945, y1: 0.150 },
+      nameRight: 0.915, nameCy: 0.112, nameCap: 0.030,
+      pubBox: { x0: 0.520, y0: 0.905, x1: 0.930, y1: 0.978 },
+      phoneCx: 0.725, phoneCy: 0.938, phoneCap: 0.020,
+      footerName: { x1: 0.880, cy: 0.9465, cap: 0.0130 },
+      footerPhone: { x0: 0.205, cy: 0.9465, cap: 0.0120 }
+    }
+  };
+
+  function hexRgb(hex) {
+    var h = String(hex || '#000000').replace('#', '');
+    if (h.length === 3) { h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2]; }
+    return {
+      r: parseInt(h.slice(0, 2), 16) / 255,
+      g: parseInt(h.slice(2, 4), 16) / 255,
+      b: parseInt(h.slice(4, 6), 16) / 255
+    };
+  }
+
+  /* bytes: ArrayBuffer/Uint8Array للـPDF، opts: {name, phone, wmText, wmImage, wmAngle, wmSize, wmOpacity} */
+  function stampPdf(bytes, opts) {
+    var o = opts || {};
+    var lay = o.layout && LAYOUTS[o.layout] ? LAYOUTS[o.layout] : null;
+    var cov = null;
+    if (o.cover) {
+      cov = {};
+      for (var k in o.cover) { if (Object.prototype.hasOwnProperty.call(o.cover, k)) cov[k] = o.cover[k]; }
+      if (COVERS['phy']) { cov.footerName = COVERS['phy'].footerName; cov.footerPhone = COVERS['phy'].footerPhone; }
+    }
+    return ensureFont().then(ensure).then(function () {
+      var PDFLib = window.PDFLib;
+      return PDFLib.PDFDocument.load(bytes, { ignoreEncryption: true }).then(function (doc) {
+        var jobs = [];
+        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#14213d' })) : Promise.resolve(null));
+        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#14213d' })) : Promise.resolve(null));
+        var wmImgSrc = o.wmImage || '';
+        var wmTxtSrc = (o.wmText && (o.withText !== false || !wmImgSrc)) ? textPng(o.wmText, { size: 200, color: '#14213d' }) : '';
+        jobs.push(o.name ? doc.embedPng(textPng(o.name, { size: 90, color: '#ffffff' })) : Promise.resolve(null));
+        jobs.push(o.phone ? doc.embedPng(textPng(o.phone, { size: 86, color: '#ffffff' })) : Promise.resolve(null));
+        if (wmImgSrc && !/^data:image\/(?:png|jpe?g);base64,/i.test(wmImgSrc)) {
+          throw new Error('صيغة صورة العلامة المائية مش مدعومة. اختار الصورة من جديد بصيغة JPG أو PNG.');
+        }
+        jobs.push(!wmImgSrc ? Promise.resolve(null) : /^data:image\/jpe?g;/i.test(wmImgSrc)
+          ? doc.embedJpg(wmImgSrc) : doc.embedPng(wmImgSrc));
+        jobs.push(wmTxtSrc ? doc.embedPng(wmTxtSrc) : Promise.resolve(null));
+        jobs.push(doc.embedPng(starPng(160)));
+        return Promise.all(jobs).then(async function (imgs) {
+          var namePng = imgs[0], phonePng = imgs[1], coverNamePng = imgs[2], coverPhonePng = imgs[3], wmImgPng = imgs[4], wmTxtPng = imgs[5], starImg = imgs[6];
+          var angle = typeof o.wmAngle === 'number' ? o.wmAngle : -18;
+          var sizePct = typeof o.wmSize === 'number' ? o.wmSize : 70;
+          var alpha = Math.max(0.02, Math.min(1, (typeof o.wmOpacity === 'number' ? o.wmOpacity : 8) / 100));
+          var rad = angle * Math.PI / 180;
+          var allPages = doc.getPages();
+          if (!allPages.length) throw new Error('الملزمة الأصلية مفيهاش صفحات.');
+          if (o.pageCount && allPages.length !== o.pageCount) throw new Error('عدد صفحات الملزمة الأصلية مش مطابق للمكتبة.');
+          for (var pageIdx=0;pageIdx<allPages.length;pageIdx++) {
+            var page=allPages[pageIdx];
+            var w = page.getWidth();
+            var h = page.getHeight();
+            /* الخانتين في الفوتر فاضيين في الملفات النضيفة، فبنكتب فيهم على طول
+               من غير أي طمس: شمال الرقم ويمين الاسم، نفس المكان اللي كان فيه القديم. */
+            var pills;
+            if (!lay && cov && cov.footerName) {
+              pills = [
+                { x0: cov.footerPhone.x0, x1: cov.footerPhone.x0 + 0.26, cy: 1 - cov.footerPhone.cy,
+                  cap: cov.footerPhone.cap, align: 'left', mark: false, png: coverPhonePng },
+                { x0: cov.footerName.x1 - 0.34, x1: cov.footerName.x1, cy: 1 - cov.footerName.cy,
+                  cap: cov.footerName.cap, align: 'right', mark: false, png: coverNamePng }
+              ];
+            } else if (lay) {
+              pills = lay.footer.map(function (sl) {
+                return {
+                  x0: sl.x0, x1: sl.x1, cy: sl.y, cap: sl.cap, align: sl.align || '', mark: sl.mark !== false,
+                  png: sl.key === 'phone' ? phonePng : namePng
+                };
+              });
+            } else {
+              pills = [
+                { x0: 0.0384, x1: 0.2843, cy: 0.0393, png: phonePng, cap: 0.0128 },
+                { x0: 0.5620, x1: 0.9594, cy: 0.0393, png: namePng, cap: 0.0145 }
+              ];
+            }
+            /* أول صفحة: الفوتر بيتشال بس لو الغلاف نفسه بيتختم (فيه خانات براند).
+               الملفات اللي ملهاش غلاف (أول صفحتها محتوى) بتاخد الفوتر عادي. */
+            if (pageIdx === 0 && cov && (cov.brandBox || cov.nameBox || cov.pubBox)) { pills = []; }
+            pills.forEach(function (pl) {
+              if (!pl.png) return;
+              var px0 = w * pl.x0, px1 = w * pl.x1;
+              var ih = h * pl.cap * 2.22;
+              var iw = ih * (pl.png.width / pl.png.height);
+              var narrow = (px1 - px0) < w * 0.20;
+              var markW = pl.mark && starImg ? ih * (narrow ? 0.68 : 0.86) : 0;
+              var gap = markW ? ih * 0.34 : 0;
+              var maxW = (px1 - px0) - 14 - (markW ? markW + gap : 0);
+              if (iw > maxW) { ih = ih * (maxW / iw); iw = maxW; }
+              var blockW = iw + (markW ? markW + gap : 0);
+              var edge = ih * (narrow ? 0.22 : 0.10);
+              var bx = pl.align === 'left' ? px0 + edge
+                : pl.align === 'right' ? px1 - blockW - edge
+                : (px0 + px1) / 2 - blockW / 2;
+              var cy = h * pl.cy;
+              var textX = bx, markX = bx;
+              if (markW) {
+                if (pl.align === 'right') { markX = bx + blockW - markW; textX = bx; }
+                else { markX = bx; textX = bx + markW + gap; }
+              }
+              if (markW) {
+                page.drawImage(starImg, { x: markX, y: cy - markW / 2, width: markW, height: markW });
+              }
+              page.drawImage(pl.png, {
+                x: textX,
+                y: cy - ih / 2,
+                width: iw, height: ih
+              });
+            });
+            /* الغلاف: بنطمس العلامة القديمة فوق يمين ونكتب اسم العميل مكانها،
+               وبنطمس سطر «ذاكر للإصدارات التعليمية» تحت ونكتب التليفون مكانه. */
+            /* أول صفحة: نمسح البراند القديم بلون خلفيته نفسه، ونكتب الاسم والتليفون في مكانهم */
+            if (pageIdx === 0 && cov) {
+              var boxRect = function (bb) {
+                return { x: w * bb[0], y: h * (1 - bb[3]), width: w * (bb[2] - bb[0]), height: h * (bb[3] - bb[1]) };
+              };
+              var fillBox = function (bb, hex) {
+                var c = hexRgb(hex || '#0e1f37');
+                var rr = boxRect(bb);
+                page.drawRectangle({ x: rr.x, y: rr.y, width: rr.width, height: rr.height, color: PDFLib.rgb(c.r, c.g, c.b) });
+              };
+              var isLight = function (hex) {
+                var c = hexRgb(hex || '#0e1f37');
+                return (0.299 * c.r + 0.587 * c.g + 0.114 * c.b) > 0.55;
+              };
+              if (cov.brandBox) fillBox(cov.brandBox, cov.brandBg);
+              if (cov.nameBox) fillBox(cov.nameBox, cov.nameBg || cov.brandBg);
+              if (cov.pubBox) fillBox(cov.pubBox, cov.pubBg || cov.brandBg);
+              var nslot = cov.nameBox || cov.brandBox || cov.pubBox;
+              var nbg = cov.nameBox ? (cov.nameBg || cov.brandBg) : (cov.brandBox ? cov.brandBg : cov.pubBg);
+              var npng = isLight(nbg) ? namePng : coverNamePng;
+              if (npng && nslot) {
+                var nh = h * (cov.nameCap || 0.02) * 1.35;
+                var nw = nh * (npng.width / npng.height);
+                page.drawImage(npng, {
+                  x: w * nslot[2] - nw,
+                  y: h * (1 - (nslot[1] + nslot[3]) / 2) - nh / 2,
+                  width: nw, height: nh
+                });
+              }
+              if (cov.pubBox) {
+                var ppng = isLight(cov.pubBg) ? phonePng : coverPhonePng;
+                if (ppng) {
+                  var ph2 = h * (cov.phoneCap || 0.016) * 1.35;
+                  var pw2 = ph2 * (ppng.width / ppng.height);
+                  page.drawImage(ppng, {
+                    x: w * (cov.pubBox[0] + cov.pubBox[2]) / 2 - pw2 / 2,
+                    y: h * (1 - (cov.pubBox[1] + cov.pubBox[3]) / 2) - ph2 / 2,
+                    width: pw2, height: ph2
+                  });
+                }
+              }
+            }
+            /* العلامة المائية: الاسم والصورة مع بعض لو الاتنين موجودين */
+            var marks = [];
+            if (wmTxtPng) marks.push({ png: wmTxtPng, scale: 1 });
+            if (wmImgPng) marks.push({ png: wmImgPng, scale: wmTxtPng ? 0.34 : 1 });
+            if (marks.length) {
+              var base = w * (sizePct / 100) * 0.9;
+              var heights = marks.map(function (m) {
+                var ww = base * m.scale;
+                var hh = ww * (m.png.height / m.png.width);
+                if (hh > h * 0.8) { hh = h * 0.8; ww = hh * (m.png.width / m.png.height); }
+                return { w: ww, h: hh };
+              });
+              var gap = h * 0.008;
+              var total = heights.reduce(function (a, b) { return a + b.h; }, 0) + gap * (marks.length - 1);
+              var top = h / 2 + total / 2;
+              marks.forEach(function (m, i) {
+                var hh = heights[i].h, ww = heights[i].w;
+                var cy = top - hh / 2;
+                top -= hh + gap;
+                var ax = w / 2 - (ww / 2) * Math.cos(rad) + (hh / 2) * Math.sin(rad);
+                var ay = cy - (ww / 2) * Math.sin(rad) - (hh / 2) * Math.cos(rad);
+                page.drawImage(m.png, {
+                  x: ax, y: ay, width: ww, height: hh,
+                  opacity: alpha,
+                  rotate: PDFLib.degrees(angle)
+                });
+              });
+            }
+            if ((pageIdx + 1) % 16 === 0 || pageIdx === allPages.length - 1) {
+              if (o.onProgress) o.onProgress(pageIdx + 1, allPages.length);
+              await new Promise(function (resolve) { setTimeout(resolve, 0); });
+            }
+          }
+          return doc.save({objectsPerTick:32});
+        });
+      });
+    });
+  }
+
+  window.ZakerStamp = { stampPdf: stampPdf, ensure: ensure, textPng: textPng };
+})();
+
+</script>
+<script>
+/* ذاكر — صفحة العميل: الطلبات، تجهيز الملازم، إعدادات العلامة المائية */
+(function () {
+  'use strict';
+
+  var S = window.ZakerStore;
+  var $ = function (id) { return document.getElementById(id); };
+  var params = new URLSearchParams(location.search);
+  var cid = 'local-test';
+  var cust = cid ? S.get(cid) : null;
+  var packs = [];
+  var selected = {};
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, 2800);
+  }
+
+  function termName(t) {
+    return t === 1 || t === '1' ? 'الأول' : t === 2 || t === '2' ? 'الثاني' : String(t || '');
+  }
+
+  function packLabel(p) {
+    return p.subjectName + ' — ' + p.gradeName + ' — الترم ' + termName(p.term);
+  }
+
+  /* ---------- قايمة العملاء (سايد بار + منسدلة على الموبايل) ---------- */
+  function custList() {
+    return (S.list ? S.list() : [])
+      .filter(function (c) { return c && c.id && !c.deleted; })
+      .sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  }
+
+  function renderSide() {
+    var all = custList();
+    var q = ($('sideSearch').value || '').trim();
+    var shown = q ? all.filter(function (c) {
+      return (String(c.name || '') + ' ' + String(c.phone || '')).indexOf(q) >= 0;
+    }) : all;
+    $('sideCount').textContent = all.length;
+    $('sideList').innerHTML = shown.length
+      ? shown.map(function (c) {
+          var n = (c.orders || []).length;
+          var wa = S.waLink(c.phone);
+          return '<div class="sideItem' + (c.id === cid ? ' on' : '') + '" data-go="' + esc(c.id) + '" tabindex="0" role="link">' +
+            '<span class="nm">' + esc(c.name || 'بدون اسم') + '</span>' +
+            '<span class="mt">' +
+              (wa ? '<a class="wa" href="' + wa + '" target="_blank" rel="noopener" dir="ltr">' + esc(c.phone) + '</a>' : esc(c.phone || '')) +
+              (n ? ' · ' + n + ' طلب' : '') + '</span>' +
+            '</div>';
+        }).join('')
+      : '<p class="empty">مفيش عميل بالاسم ده.</p>';
+    [].forEach.call($('sideList').querySelectorAll('[data-go]'), function (b) {
+      b.addEventListener('click', function (e) {
+        if (e.target.closest('a')) return;
+        openCustomer(b.getAttribute('data-go'));
+      });
+      b.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCustomer(b.getAttribute('data-go')); }
+      });
+    });
+    $('custPick').innerHTML = all.map(function (c) {
+      return '<option value="' + esc(c.id) + '">' + esc(c.name || 'بدون اسم') +
+        (c.phone ? ' — ' + esc(c.phone) : '') + '</option>';
+    }).join('');
+    if (cid) $('custPick').value = cid;
+    $('custBar').hidden = !all.length;
+    $('custSide').hidden = !all.length;
+  }
+
+  function openCustomer(id) {
+    if (busy) { toast('استنى لما تجهيز العميل الحالي يخلص.'); if ($('custPick')) $('custPick').value=cid; return; }
+    if (!id || id === cid) { renderSide(); return; }
+    var c = S.get(id);
+    if (!c) { toast('العميل مش موجود'); return; }
+    if (typeof resetDownloads === 'function' && activeDownloads) resetDownloads();
+    cid = id;
+    cust = c;
+    selected = {};
+    try { history.replaceState(null, '', 'customer.html?id=' + encodeURIComponent(id)); } catch (e) {}
+    $('missing').hidden = true;
+    $('page').hidden = false;
+    paintCustomer();
+    $('wmText').value = c.name || '';
+    renderOrders();
+    renderPicker();
+    paintWm();
+    renderSide();
+    window.scrollTo(0, 0);
+  }
+
+  $('custPick').addEventListener('change', function () { openCustomer($('custPick').value); });
+  $('sideSearch').addEventListener('input', renderSide);
+
+  renderSide();
+
+  if (!cust) {
+    $('missing').hidden = false;
+    $('sideList') && renderSide();
+    return;
+  }
+  $('page').hidden = false;
+  function paintCustomer() {
+    $('topName').textContent = (cust && cust.name) || 'ملف العميل';
+    /* ---------- بيانات العميل ---------- */
+    $('fName').value = (cust && cust.name) || '';
+    $('fPhone').value = (cust && cust.phone) || '';
+    $('fNote').value = (cust && cust.note) || '';
+    paintWa();
+  }
+
+  /* رابط واتساب جنب خانة الموبايل — بيتحدّث مع الكتابة */
+  function paintWa() {
+    var a = $('fWa');
+    if (!a) return;
+    var l = S.waLink($('fPhone').value);
+    if (l) { a.href = l; a.hidden = false; }
+    else { a.removeAttribute('href'); a.hidden = true; }
+  }
+  if ($('fPhone')) $('fPhone').addEventListener('input', paintWa);
+  paintCustomer();
+
+  $('saveBtn').addEventListener('click', function () {
+    var name = $('fName').value.trim();
+    var phone = $('fPhone').value.trim();
+    if (!name || !phone) { toast('الاسم والرقم مطلوبين'); return; }
+    cust = S.update(cust.id, { name: name, phone: phone, note: $('fNote').value });
+    $('topName').textContent = cust.name;
+    toast('اتحفظ');
+    renderOrders();
+  });
+
+  $('delBtn').addEventListener('click', function () {
+    if (!confirm('مسح العميل «' + (cust.name || '') + '» وكل طلباته؟')) return;
+    S.remove(cust.id);
+    location.href = 'customers.html';
+  });
+
+  /* ---------- الطلبات ---------- */
+  function renderOrders() {
+    cust = S.get(cid);
+    if (!cust) { $('status').textContent = 'العميل مش موجود على الجهاز ده لسه — حدّث الصفحة.'; return; }
+    var orders = cust.orders || [];
+    $('orderCount').textContent = orders.length;
+    $('noOrders').hidden = orders.length > 0;
+
+    $('orders').innerHTML = orders
+      .map(function (o) {
+        var checked = selected[o.id] ? ' checked' : '';
+        return (
+          '<div class="order' + (o.generatedAt ? ' done' : '') + '">' +
+          '<input type="checkbox" data-sel="' + esc(o.id) + '"' + checked + ' style="width:20px;height:20px;accent-color:#2e7d5b">' +
+          '<span class="info"><span class="nm">' + esc(o.subject || o.packId) + ' — ' + esc(o.grade || '') + (o.chapterTitle ? ' · ' + esc(o.chapterTitle) : '') + '</span>' +
+          '<span class="meta">الترم ' + esc(termName(o.term)) + ' · ' +
+          (o.generatedAt ? 'اتجهزت ' + new Date(o.generatedAt).toLocaleDateString('ar-EG') : 'لسه متجهزتش') +
+          '</span></span>' +
+          '<span class="acts">' +
+          '<button class="btn small" data-one="' + esc(o.id) + '" type="button">تنزيل</button>' +
+          '<button class="btn small ghost" data-del="' + esc(o.id) + '" type="button">حذف</button>' +
+          '</span></div>'
+        );
+      })
+      .join('');
+
+    [].forEach.call($('orders').querySelectorAll('[data-sel]'), function (cb) {
+      cb.addEventListener('change', function () {
+        selected[cb.getAttribute('data-sel')] = cb.checked;
+        updateSelButton();
+      });
+    });
+    [].forEach.call($('orders').querySelectorAll('[data-one]'), function (b) {
+      b.addEventListener('click', function () {
+        var o = (cust.orders || []).filter(function (x) { return x.id === b.getAttribute('data-one'); })[0];
+        if (o) generate([o]);
+      });
+    });
+    [].forEach.call($('orders').querySelectorAll('[data-del]'), function (b) {
+      b.addEventListener('click', function () {
+        var oid = b.getAttribute('data-del');
+        if (!confirm('تحذف المادة دي من طلبات العميل؟')) return;
+        S.removeOrder(cust.id, oid);
+        delete selected[oid];
+        renderOrders();
+        renderPicker();
+      });
+    });
+    updateSelButton();
+    renderPicker();
+  }
+
+  function selectedOrders() {
+    return (cust.orders || []).filter(function (o) { return selected[o.id]; });
+  }
+
+  function updateSelButton() {
+    var n = selectedOrders().length;
+    $('prepSel').disabled = n === 0;
+    $('prepSel').textContent = n ? 'تجهيز المحدد (' + n + ')' : 'تجهيز المحدد';
+  }
+
+  /* ---------- اختيار المادة والقسم ---------- */
+  function chaptersOf(p) {
+    if (!p) return [];
+    return (p.chapters || []).slice();
+  }
+
+
+  /* ترتيب الملازم: العربي كله الأول، بعده الإنجليزي كله.
+     وجوه كل لغة: الميكانيكا مع بعض، بعدها الموجات، بعدها التقييمات/الاختبارات/المراجعة،
+     وجوه كل موضوع: شرح، بنك أسئلة، كويزات، ملخصات. */
+  var KIND_ORDER = {
+    'الشرح': 0, 'بنك الأسئلة': 1, 'الكويزات': 2, 'الملخصات والخرائط': 3,
+    'التقييمات والأداءات': 4, 'الاختبارات الشاملة': 5, 'المراجعة النهائية': 6
+  };
+  function libLang(b) { return /إنجليزي/.test(String((b && b.title) || '')) ? 1 : 0; }
+  function libTopic(b) {
+    var t = String((b && b.title) || '');
+    if (/ميكانيكا/.test(t)) return 0;
+    if (/موجات/.test(t)) return 1;
+    return 2;
+  }
+  function libKind(b) {
+    var k = KIND_ORDER[b && b.kind];
+    return k === undefined ? 9 : k;
+  }
+  function libIsPhy(b) { return /فيزياء/.test(String((b && b.subject) || '')); }
+  var GRADE_RANK = { p1: 1, p2: 2, p3: 3, p4: 4, p5: 5, p6: 6, s1: 7, s2: 8, s3: 9, b1: 10, b2: 11 };
+  function libSort(a, b) {
+    var d = (GRADE_RANK[a.gradeKey] || 99) - (GRADE_RANK[b.gradeKey] || 99);
+    if (d) return d;
+    d = libLang(a) - libLang(b);
+    if (d) return d;
+    if (libIsPhy(a) && libIsPhy(b)) {
+      d = libTopic(a) - libTopic(b);
+      if (d) return d;
+      d = libKind(a) - libKind(b);
+      if (d) return d;
+    }
+    return (a.part || 0) - (b.part || 0);
+  }
+
+  function libPacks() {
+    if (!LIB.length) return [];
+    var bySub = {};
+    var subs = [];
+    LIB.forEach(function (b) {
+      var s = b.subject || 'ملازم';
+      if (!bySub[s]) { bySub[s] = []; subs.push(s); }
+      bySub[s].push(b);
+    });
+    return subs.map(function (s) {
+      var books = bySub[s].slice().sort(libSort);
+      var pages = books.reduce(function (a, b) { return a + (b.pages || 0); }, 0);
+      return {
+        id: 'library:' + s,
+        isLibrary: true,
+        subjectName: s,
+        gradeName: 'ملازم جاهزة (PDF)',
+        term: 1,
+        pages: pages,
+        chapters: books.map(function (b) {
+          return { id: b.id, title: libName(b), pages: b.pages, libraryId: b.id, grade: b.grade,
+                   detail: DET[b.id] || null };
+        })
+      };
+    });
+  }
+
+  function allPacks() {
+    return packs.concat(libPacks());
+  }
+
+  function pickLabel(p) {
+    if (p.isLibrary) return p.subjectName + ' — ملازم جاهزة (PDF)';
+    return p.subjectName + ' — ' + p.gradeName + ' — الترم ' + termName(p.term);
+  }
+
+  var pickTouched = false;
+
+  function renderPicker() {
+    var sel = $('pickPack');
+    if (!sel) return;
+    var prev = sel.value;
+    var list = allPacks();
+    if (!list.length) {
+      sel.innerHTML = '<option value="">مفيش مواد</option>';
+      $('noAvailable').hidden = false;
+      $('pickChapters').innerHTML = '';
+      $('addPick').disabled = true;
+      return;
+    }
+    $('noAvailable').hidden = true;
+    $('addPick').disabled = false;
+    sel.innerHTML = list
+      .map(function (p) {
+        return '<option value="' + esc(p.id) + '">' + esc(pickLabel(p)) + '</option>';
+      })
+      .join('');
+    if (prev && pickTouched && list.some(function (p) { return p.id === prev; })) sel.value = prev;
+    else sel.value = list[0].id;
+    renderChapters();
+  }
+
+  var pickSel = {};
+
+  function paintPickCount() {
+    var n = Object.keys(pickSel).length;
+    if ($('pickCount')) $('pickCount').textContent = n;
+    $('addPick').disabled = n === 0;
+    $('addPick').textContent = n ? 'أضف المحدد للطلبات (' + n + ')' : 'أضف المحدد للطلبات';
+  }
+
+  function renderChapters() {
+    var box = $('pickChapters');
+    if (!box) return;
+    var p = allPacks().filter(function (x) { return x.id === $('pickPack').value; })[0];
+    var have = {};
+    (cust.orders || []).forEach(function (o) {
+      if (o.packId === (p && p.id)) have[o.chapter || ''] = true;
+    });
+    var list = p && p.isLibrary
+      ? chaptersOf(p)
+      : [{ id: '', title: 'الملزمة كاملة', pages: p ? p.pages : 0 }].concat(chaptersOf(p));
+    box.innerHTML = list.map(function (c) {
+      var done = !!have[c.id || ''];
+      var on = !!pickSel[c.id || ''] && !done;
+      var lb = c.libraryId ? libById[c.libraryId] : null;
+      var nameTxt = lb ? shortLine(lb) : c.title;
+      return '<label class="pickItem' + (done ? ' done' : '') + (on ? ' on' : '') + '">' +
+        '<input type="checkbox" data-ch="' + esc(c.id) + '"' + (on ? ' checked' : '') + (done ? ' disabled' : '') + '>' +
+        '<span class="pickTxt"><span class="pickName">' + esc(nameTxt) + (c.pages ? ' — ' + c.pages + ' صفحة' : '') + (done ? ' ✓ اتضاف' : '') + '</span></span>' +
+        '</label>';
+    }).join('') || '<p class="empty">مفيش أقسام.</p>';
+    [].forEach.call(box.querySelectorAll('input[data-ch]'), function (cb) {
+      cb.addEventListener('change', function () {
+        var k = cb.getAttribute('data-ch');
+        if (cb.checked) pickSel[k] = true; else delete pickSel[k];
+        if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.toggle('on', cb.checked);
+        paintPickCount();
+      });
+    });
+    paintPickCount();
+  }
+
+  $('pickPack').addEventListener('change', function () {
+    pickTouched = true;
+    pickSel = {};
+    renderChapters();
+  });
+
+  $('pickAll').addEventListener('click', function () {
+    [].forEach.call($('pickChapters').querySelectorAll('input[data-ch]'), function (cb) {
+      if (cb.disabled) return;
+      cb.checked = true;
+      pickSel[cb.getAttribute('data-ch')] = true;
+      if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.add('on');
+    });
+    paintPickCount();
+  });
+
+  $('pickNone').addEventListener('click', function () {
+    pickSel = {};
+    renderChapters();
+  });
+
+  $('addPick').addEventListener('click', function () {
+    var p = allPacks().filter(function (x) { return x.id === $('pickPack').value; })[0];
+    if (!p) { toast('اختار مادة'); return; }
+    var ids = Object.keys(pickSel);
+    if (!ids.length) { toast('علّم على قسم واحد على الأقل'); return; }
+    var chapters = chaptersOf(p);
+    var batch = ids.map(function (id) {
+      var ch = id ? chapters.filter(function (c) { return c.id === id; })[0] : null;
+      return {
+        packId: p.id,
+        chapter: ch ? ch.id : '',
+        chapterTitle: ch ? ch.title : '',
+        libraryId: ch && ch.libraryId ? ch.libraryId : '',
+        grade: ch && ch.grade ? ch.grade : p.gradeName,
+        subject: p.subjectName,
+        term: p.term
+      };
+    }).filter(function (o) { return !p.isLibrary || o.chapter; });
+    if (!batch.length) { toast('اختار الملزمة'); return; }
+    S.addOrders(cust.id, batch);
+    toast(batch.length === 1 ? 'اتضاف قسم واحد' : 'اتضافوا ' + batch.length + ' أقسام');
+    pickSel = {};
+    renderOrders();
+  });
+
+  /* ---------- العلامة المائية ---------- */
+  var wm = S.getWm();
+
+  function paintPreview() {
+    if (!window.Zaker || !window.Zaker.paintWatermark) return;
+    window.Zaker.paintWatermark($('wmLayer'), {
+      text: ($('wmText').value || '').trim(),
+      img: wm.image,
+      withText: wm.withText !== false,
+      angle: wm.angle,
+      size: wm.size,
+      pos: wm.pos,
+      opacity: wm.opacity,
+      style: wm.style,
+      repeat: wm.repeat,
+      cols: wm.cols,
+      rows: wm.rows
+    });
+  }
+
+  /* بصمة إعدادات العلامة المائية: لو اتغيرت، أي طلب متجهّز قبل كده لازم
+     يتبني تاني لوحده — من غير ما المستخدم يفتكر يضغط «أعد تجهيز». */
+  function wmSignature() {
+    var img = wm.image || '';
+    return [
+      'ختم-17-12-2026',
+      wm.angle, wm.size, wm.pos, wm.opacity, wm.style, wm.repeat, wm.cols, wm.rows,
+      wm.withText === false ? '0' : '1',
+      img ? img.length + ':' + img.slice(-24) : '',
+      ($('wmText').value || '').trim(),
+      (cust && cust.name) || '',
+      (cust && cust.phone) || ''
+    ].join('|');
+  }
+
+  function paintWm() {
+    $('wmAngle').value = wm.angle;
+    $('wmAngleVal').textContent = wm.angle + '°';
+    $('wmSize').value = wm.size;
+    $('wmSizeVal').textContent = wm.size + '%';
+    $('wmOpacity').value = wm.opacity;
+    $('wmOpacityVal').textContent = wm.opacity + '%';
+    [].forEach.call($('wmGrid').querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-pos') === wm.pos);
+    });
+    [].forEach.call($('wmStyleGrid').querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-style') === wm.style);
+    });
+    [].forEach.call($('wmRepeatGrid').querySelectorAll('button'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-repeat') === wm.repeat);
+    });
+    $('wmCols').value = wm.cols;
+    $('wmRows').value = wm.rows;
+    $('wmRepeatBox').hidden = wm.repeat !== 'grid';
+    $('wmAscii').checked = !!wm.ascii;
+    if ($('wmWithText')) $('wmWithText').checked = wm.withText !== false;
+    paintPreview();
+    if (wm.image) {
+      $('wmPreview').hidden = false;
+      $('wmPreviewImg').src = wm.image;
+    } else {
+      $('wmPreview').hidden = true;
+      $('wmPreviewImg').removeAttribute('src');
+    }
+  }
+
+  $('wmAngle').addEventListener('input', function () {
+    wm = S.setWm({ angle: Number(this.value) });
+    paintWm();
+  });
+  $('wmSize').addEventListener('input', function () {
+    wm = S.setWm({ size: Number(this.value) });
+    paintWm();
+  });
+
+  $('wmOpacity').addEventListener('input', function () {
+    wm = S.setWm({ opacity: Number(this.value) });
+    paintWm();
+  });
+
+  $('wmText').addEventListener('input', paintPreview);
+
+  if ($('wmWithText')) {
+    $('wmWithText').addEventListener('change', function () {
+      wm = S.setWm({ withText: !!this.checked });
+      paintWm();
+    });
+  }
+
+  $('wmStyleGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-style]');
+    if (!b) return;
+    wm = S.setWm({ style: b.getAttribute('data-style') });
+    paintWm();
+  });
+
+  $('wmRepeatGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-repeat]');
+    if (!b) return;
+    wm = S.setWm({ repeat: b.getAttribute('data-repeat') });
+    paintWm();
+  });
+
+  function clampNum(v, lo, hi, dflt) {
+    var n = parseInt(v, 10);
+    if (!isFinite(n)) return dflt;
+    return Math.max(lo, Math.min(hi, n));
+  }
+  $('wmCols').addEventListener('change', function () {
+    wm = S.setWm({ cols: clampNum(this.value, 1, 6, 3) });
+    paintWm();
+  });
+  $('wmRows').addEventListener('change', function () {
+    wm = S.setWm({ rows: clampNum(this.value, 1, 8, 4) });
+    paintWm();
+  });
+  $('wmGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-pos]');
+    if (!b) return;
+    wm = S.setWm({ pos: b.getAttribute('data-pos') });
+    paintWm();
+  });
+
+  $('wmAscii').addEventListener('change', function () {
+    wm = S.setWm({ ascii: !!this.checked });
+  });
+
+  var sourceLogo = null, sourceLogoType = '', imagePending=false, logoChange=0;
+  var removeWhite = $('wmKnockout');
+  function removeWhiteMatte(ctx,w,h) {
+    var img=ctx.getImageData(0,0,w,h), p=img.data, seen=new Uint8Array(w*h), todo=new Uint32Array(w*h);
+    var front=0, back=0;
+    function push(i) {
+      if (seen[i]) return;
+      seen[i]=1;
+      var off=i*4, low=Math.min(p[off],p[off+1],p[off+2]), hi=Math.max(p[off],p[off+1],p[off+2]);
+      if (p[off+3]<12 || (low>=201 && hi-low<=39)) todo[back++]=i;
+    }
+    for(var x=0;x<w;x++){push(x);push((h-1)*w+x);}
+    for(var y=0;y<h;y++){push(y*w);push(y*w+w-1);}
+    while(front<back) {
+      var i=todo[front++], x=i%w, k=i*4;
+      if(x>0)push(i-1);if(x<w-1)push(i+1);if(i>=w)push(i-w);if(i<(h-1)*w)push(i+w);
+      if(!p[k+3])continue;
+      var lowest=Math.min(p[k],p[k+1],p[k+2]), highest=Math.max(p[k],p[k+1],p[k+2]);
+      var a=Math.max(0,Math.min(1,(250-lowest + Math.max(0,highest-lowest-12)*.55)/49));
+      a=a*a*(3-2*a); // Feather near-white edge pixels, leave the connected pure-white margin transparent.
+      for(var c=0;c<3;c++) p[k+c]=a>.04 ? Math.max(0, Math.round((p[k+c]-255*(1-a))/a)) : 0;
+      p[k+3]=Math.round(p[k+3]*a);
+    }
+    ctx.putImageData(img,0,0);
+  }
+  function updateLogo() {
+    if (!sourceLogo) return;
+    var w=sourceLogo.width,h=sourceLogo.height, cv=document.createElement('canvas');
+    cv.width=w;cv.height=h;
+    var cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(sourceLogo,0,0);
+    var stripped=removeWhite.checked;
+    if(stripped)removeWhiteMatte(cx,w,h);
+    wm=S.setWm({image: stripped || sourceLogoType!=='image/jpeg' ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg',.88)});
+    cv.width=cv.height=1;
+    paintWm();
+  }
+  removeWhite.addEventListener('change',function(){if(sourceLogo)updateLogo();});
+  $('wmImg').addEventListener('change',function(e){
+    var f=e.target.files && e.target.files[0]; if(!f)return;
+    if(f.size>14*1024*1024){toast('اختار صورة أصغر من ١٤ ميجابايت.');return;}
+    var key=++logoChange, u=URL.createObjectURL(f), im=new Image();imagePending=true;
+    function finish(){URL.revokeObjectURL(u);if(key===logoChange)imagePending=false;}
+    im.onload=function(){
+      try{
+        if(key!==logoChange) return;
+        var w=im.naturalWidth,h=im.naturalHeight;
+        if(w*h>25e6) throw new Error('مقاس الصورة كبير. صغّرها وجرّب تاني.');
+        var ratio=Math.min(1,850/Math.max(w,h));
+        if(sourceLogo)sourceLogo.width=sourceLogo.height=1;
+        sourceLogo=document.createElement('canvas');sourceLogo.width=Math.max(1,Math.round(w*ratio));sourceLogo.height=Math.max(1,Math.round(h*ratio));
+        sourceLogo.getContext('2d').drawImage(im,0,0,sourceLogo.width,sourceLogo.height);sourceLogoType=f.type;
+        updateLogo();toast('الصورة ظهرت في المعاينة');
+      }catch(err){toast(err.message || 'الصورة ما اتفتحتش.');}
+      finally{finish();}
+    };
+    im.onerror=function(){if(key===logoChange)toast('الصورة ما اتفتحتش. اختار JPG أو PNG.');finish();};
+    im.src=u;
+  });
+
+  $('wmClear').addEventListener('click', function () {
+    ++logoChange; imagePending=false; if(sourceLogo)sourceLogo.width=sourceLogo.height=1; sourceLogo=null;
+    wm = S.setWm({ image: '' });
+    $('wmImg').value = '';
+    paintWm();
+    toast('اتشالت الصورة');
+  });
+
+  /* ---------- ملازم جاهزة (PDF من مكتبة المدرس) ---------- */
+  var LIB = [];
+  var DET = {};
+  var libById = {};
+
+
+  /* سطر قصير واحد على الكارت: نوع الملف (لغة) — الصف — الجزء — الوحدة */
+  var KIND_SHORT = {
+    'الشرح': 'شرح', 'بنك الأسئلة': 'بنك أسئلة', 'الكويزات': 'كويزات',
+    'الملخصات والخرائط': 'ملخصات', 'التقييمات والأداءات': 'تقييمات وأداءات',
+    'الاختبارات الشاملة': 'اختبارات شاملة', 'المراجعة النهائية': 'مراجعة نهائية',
+    'تمارين على المقرر': 'تمارين', '٣٠ اختباراً شاملاً': '٣٠ اختبار شامل',
+    'ملخص المنهج والخرائط الذهنية': 'ملخص المنهج', 'نماذج الإجابة': 'نماذج الإجابة',
+    'الملزمة الكاملة': 'الملزمة الكاملة', 'ملف الإجابات': 'ملف الإجابات'
+  };
+  var ORD = { 1: 'الأول', 2: 'الثاني', 3: 'الثالث', 4: 'الرابع', 5: 'الخامس', 6: 'السادس', 7: 'السابع', 8: 'الثامن' };
+  function hasEnglish(subject) {
+    for (var i = 0; i < LIB.length; i++) {
+      if (LIB[i].subject === subject && /إنجليزي/.test(String(LIB[i].title || ''))) return true;
+    }
+    return false;
+  }
+  function shortLine(b) {
+    if (!b) return '';
+    var t = String(b.title || '');
+    var kind = KIND_SHORT[b.kind] || b.kind || '';
+    var lang = '';
+    if (hasEnglish(b.subject)) lang = /إنجليزي/.test(t) ? ' (إنجليزي)' : ' (عربي)';
+    var topic = /ميكانيكا/.test(t) ? 'الميكانيكا' : (/موجات/.test(t) ? 'الموجات' : '');
+    var part = topic
+      ? (topic === 'الميكانيكا' ? 'الجزء الأول' : 'الجزء الثاني')
+      : (b.part && ORD[b.part] ? 'الجزء ' + ORD[b.part] : '');
+    var bits = [kind + lang];
+    if (b.grade) bits.push(b.grade);
+    if (part) bits.push(part);
+    if (topic) bits.push(topic);
+    return bits.join(' — ');
+  }
+
+  function libName(b) {
+    return b.grade + ' — ج' + b.part + ' ' + b.kind + (/إنجليزي/.test(b.title || '') ? ' (إنجليزي)' : '');
+  }
+
+  Promise.all([
+    fetch('library/index.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); }).catch(function () { return null; }),
+    fetch('library/phy-details.json', { cache: 'no-cache' })
+      .then(function (r) { return r.json(); }).catch(function () { return null; })
+  ]).then(function (res) {
+    var d = res[0], dd = res[1];
+    LIB = (d && d.booklets) || [];
+    DET = (dd && dd.booklets) || {};
+    LIB.forEach(function (b) { libById[b.id] = b; });
+    renderPicker();
+  });
+
+  /* ---------- تجهيز الملازم ---------- */
+  var busy = false;
+
+  function setBusy(on) {
+    busy = on;
+    $('prepAll').disabled = on;
+    $('prepSel').disabled = on || selectedOrders().length === 0;
+  }
+
+  /* شريط التجهيز: نسبة حقيقية بتتحرك مع كل صفحة، مش مع كل ملف بس */
+  var job = null;
+
+  function fmtSecs(ms) {
+    var s = Math.round(ms / 1000);
+    if (s < 60) return s + ' ثانية';
+    return Math.floor(s / 60) + ' دقيقة' + (s % 60 ? ' و' + (s % 60) + ' ثانية' : '');
+  }
+
+  function overallPct() {
+    if (!job || !job.totalFiles) return 0;
+    var within = job.curPages ? Math.min(1, (job.curPage || 0) / job.curPages) : 0;
+    var frac = (job.doneFiles + within) / job.totalFiles;
+    return Math.max(0, Math.min(99, Math.round(frac * 100)));
+  }
+
+  function etaText() {
+    if (!job) return '';
+    var pct = overallPct();
+    if (pct < 4) return '';
+    var elapsed = Date.now() - job.startedAt;
+    var remaining = (elapsed / pct) * (100 - pct);
+    if (!isFinite(remaining) || remaining <= 0) return '';
+    return ' · باقي حوالي ' + fmtSecs(remaining);
+  }
+
+  function paintProgress(detail) {
+    var pct = overallPct();
+    $('progBar').style.width = pct + '%';
+    $('progPct').textContent = pct + '%';
+    $('status').textContent = detail + etaText();
+  }
+
+  function progress(done, total, label, page, pages) {
+    if (job) {
+      job.doneFiles = done;
+      if (pages) { job.curPages = pages; job.curPage = page || 0; }
+    }
+    var t = 'ملف ' + Math.min(done + 1, total) + ' من ' + total;
+    if (label) t += ' — ' + label;
+    if (page && pages) t += ' · صفحة ' + page + ' من ' + pages;
+    paintProgress(t);
+  }
+
+  /* تنزيل ملف الـPDF الجاهز مع تتبّع البايتات عشان الشريط يتحرك فعلاً */
+  function fetchBlobWithProgress(url, onFrac) {
+    return fetch(url).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      var total = Number(r.headers.get('content-length') || 0);
+      if (!r.body || !r.body.getReader || !total) return r.blob();
+      var reader = r.body.getReader();
+      var chunks = [];
+      var got = 0;
+      function pump() {
+        return reader.read().then(function (res) {
+          if (res.done) return new Blob(chunks, { type: r.headers.get('content-type') || 'application/pdf' });
+          chunks.push(res.value);
+          got += res.value.length;
+          if (onFrac) onFrac(Math.min(1, got / total));
+          return pump();
+        });
+      }
+      return pump();
+    });
+  }
+
+  /* ختم ملفات الملازم الجاهزة ببيانات العميل */
+  function stampBlob(blob, book, stampInfo, onProgress) {
+    if (!window.ZakerStamp) return Promise.reject(new Error('أداة الختم محمّلتش. حدّث الصفحة وجرّب تاني.'));
+    return blob.arrayBuffer()
+      .then(function (buf) {
+        return window.ZakerStamp.stampPdf(buf, {
+          layout: (book && book.stampLayout) || '',
+          cover: (book && book.stampCover) || null,
+          name: stampInfo.name, phone: stampInfo.phone, wmText: stampInfo.wmText,
+          wmImage: stampInfo.wmImage, withText: stampInfo.withText, wmAngle: stampInfo.wmAngle,
+          wmSize: stampInfo.wmSize, wmOpacity: stampInfo.wmOpacity,
+          pageCount: Number(book.pages) || 0, onProgress: onProgress
+        });
+      })
+      .then(function (bytes) {
+        if (!bytes || bytes.length < 5 || bytes[0]!==37 || bytes[1]!==80 || bytes[2]!==68 || bytes[3]!==70 || bytes[4]!==45) {
+          throw new Error('الملف المجهّز ما طلعش بصيغة PDF سليمة.');
+        }
+        return new Blob([bytes], { type: 'application/pdf' });
+      }).catch(function (e) {
+        console.warn('Zaker library stamp failed', e);
+        if (e && /[\u0600-\u06ff]/.test(String(e.message || ''))) throw e;
+        throw new Error('الختم مكملش. الملف الأصلي مش هينزل. جرّب تجهيز الملزمة لوحدها.');
+      });
+  }
+
+  /* ---------- تنزيل منظم: فولدر باسم العميل أو ملف مضغوط واحد ---------- */
+  var dirHandle = null;
+  var DB_NAME = 'zaker-fs-test';
+  var noFolderPicker = Boolean((navigator.userAgentData && navigator.userAgentData.mobile) ||
+    /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1));
+  var explicitDownloads = noFolderPicker || !window.showDirectoryPicker;
+
+  /* نسخة 2: بنتأكد إن المخزن موجود، لأن قاعدة قديمة من غير المخزن كانت
+     بتخلي الحفظ يفشل في صمت، والفولدر يضيع بعد كل ريفريش. */
+  function idb() {
+    return new Promise(function (res, rej) {
+      var r = indexedDB.open(DB_NAME, 2);
+      r.onupgradeneeded = function () {
+        var db = r.result;
+        if (!db.objectStoreNames.contains('h')) db.createObjectStore('h');
+      };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+      r.onblocked = function () { rej(new Error('blocked')); };
+    });
+  }
+
+  function saveDirHandle(h) {
+    try { localStorage.setItem('zaker.dir.test.name', h.name || ''); } catch (e) {}
+    return idb()
+      .then(function (db) {
+        return new Promise(function (res, rej) {
+          var tx = db.transaction('h', 'readwrite');
+          tx.objectStore('h').put(h, 'dl');
+          tx.oncomplete = function () { res(true); };
+          tx.onerror = tx.onabort = function () { rej(tx.error || new Error('tx')); };
+        });
+      })
+      .catch(function () { return false; });
+  }
+
+  function loadDirHandle() {
+    return idb().then(function (db) {
+      return new Promise(function (res) {
+        var tx = db.transaction('h', 'readonly');
+        var g = tx.objectStore('h').get('dl');
+        g.onsuccess = function () { res(g.result || null); };
+        g.onerror = function () { res(null); };
+      });
+    }).catch(function () { return null; });
+  }
+
+  function folderName() {
+    return String((cust && cust.name) || 'عميل').replace(/[\\/:*?"<>|]+/g, '-').replace(/\s+/g, ' ').trim().slice(0, 60) || 'عميل';
+  }
+
+  function dirLabel() {
+    if (!$('dirName')) return;
+    if (explicitDownloads) { $('dirName').textContent = 'PDF أو ZIP في تنزيلات المتصفح، من غير إذن فولدر'; return; }
+    if (!dirHandle) {
+      $('dirName').textContent = 'ملف مضغوط واحد باسم العميل';
+      return;
+    }
+    var nm = dirHandle.name || '';
+    if (!nm) { try { nm = localStorage.getItem('zaker.dir.test.name') || ''; } catch (e) { nm = ''; } }
+    var txt = 'فولدر «' + (nm || 'اللي اخترته') + '» ← فولدر باسم العميل';
+    $('dirName').textContent = txt;
+    if (dirHandle.queryPermission) {
+      dirHandle.queryPermission({ mode: 'readwrite' }).then(function (st) {
+        if (st !== 'granted') $('dirName').textContent = txt + ' · محتاج إذن، هيطلبه أول تنزيل';
+      }).catch(function () {});
+    }
+  }
+
+  function pickFolder() {
+    if (explicitDownloads) {
+      toast('المتصفح ده مابيدعمش اختيار فولدر — هينزلوا في ملف مضغوط واحد');
+      return Promise.resolve(null);
+    }
+    return window.showDirectoryPicker({ mode: 'readwrite', id: 'zaker-dl-test' })
+      .then(function (h) {
+        dirHandle = h;
+        return saveDirHandle(h).then(function (saved) {
+          dirLabel();
+          if (saved) {
+            toast('تمام، الملفات هتنزل في فولدر باسم العميل جوه «' + (h.name || 'الفولدر') + '»');
+          } else {
+            toast('اخترت «' + (h.name || 'الفولدر') + '» — بس المتصفح مش قادر يفتكره بعد الريفريش، هتختاره تاني');
+          }
+          return h;
+        });
+      })
+      .catch(function (e) {
+        if (e && e.name === 'AbortError') return null;
+        toast('المتصفح مسمحش باختيار الفولدر');
+        return null;
+      });
+  }
+
+  var permPromise = null;
+
+  /* طلب الإذن لازم يحصل جوه ضغطة المستخدم نفسها. لو استنينا لحد ما الملف
+     يخلص، المتصفح بيرفض الطلب من غير ما يظهر أي رسالة، والملفات تنزل في
+     التنزيلات بدل فولدر العميل. */
+  function primeDirPermission() {
+    if (!dirHandle || !dirHandle.requestPermission) return;
+    try {
+      permPromise = dirHandle.requestPermission({ mode: 'readwrite' })
+        .then(function (st) { return st === 'granted'; })
+        .catch(function () { return false; });
+    } catch (e) { permPromise = null; }
+  }
+
+  function ensureDirPermission() {
+    if (!dirHandle) return Promise.resolve(false);
+    if (!dirHandle.queryPermission) return Promise.resolve(true);
+    var first = permPromise || Promise.resolve(null);
+    return first
+      .then(function () { return dirHandle.queryPermission({ mode: 'readwrite' }); })
+      .then(function (st) {
+        if (st === 'granted') return true;
+        return dirHandle.requestPermission({ mode: 'readwrite' }).then(function (st2) { return st2 === 'granted'; });
+      })
+      .catch(function () { return false; });
+  }
+
+  function writeToFolder(files) {
+    return ensureDirPermission().then(function (ok) {
+      if (!ok || !dirHandle) return false;
+      return dirHandle.getDirectoryHandle(folderName(), { create: true }).then(function (sub) {
+        return files.reduce(function (chain, f) {
+          return chain.then(function () {
+            return sub.getFileHandle(f.name, { create: true })
+              .then(function (fh) { return fh.createWritable(); })
+              .then(function (w) { return w.write(f.blob).then(function () { return w.close(); }); });
+          });
+        }, Promise.resolve());
+      }).then(function () { return true; }).catch(function () { return false; });
+    });
+  }
+
+  /* ZIP بسيط (تخزين بدون ضغط — الـPDF مضغوط أصلاً) عشان الموبايل */
+  var CRC_T = (function () {
+    var t = new Uint32Array(256);
+    for (var n = 0; n < 256; n++) {
+      var c = n;
+      for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[n] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(u8) {
+    var c = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  async function zipStore(files) {
+    var enc = new TextEncoder(), parts=[], central=[], offset=0, cdLen=0;
+    function u16(v) { return [v & 0xFF, (v >>> 8) & 0xFF]; }
+    function u32(v) { return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+    for (var f of files) {
+      var nb=enc.encode(f.name), state=0xFFFFFFFF, length=f.blob.size;
+      for (var i=0;i<length;i+=1048576) {
+        var segment=new Uint8Array(await f.blob.slice(i,i+1048576).arrayBuffer());
+        for(var j=0;j<segment.length;j++) state=CRC_T[(state ^ segment[j]) & 0xFF] ^ (state >>> 8);
+      }
+      var crc=(state ^ 0xFFFFFFFF) >>> 0;
+      var head = [0x50,0x4b,0x03,0x04].concat(u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(length),u32(length),u16(nb.length),u16(0));
+      var rec = [0x50,0x4b,0x01,0x02].concat(u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(length),u32(length),u16(nb.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(offset));
+      parts.push(new Uint8Array(head),nb,f.blob); central.push(new Uint8Array(rec),nb);
+      offset+=head.length+nb.length+length; cdLen+=rec.length+nb.length;
+    }
+    var end=[0x50,0x4b,0x05,0x06].concat(u16(0),u16(0),u16(files.length),u16(files.length),u32(cdLen),u32(offset),u16(0));
+    return new Blob(parts.concat(central,[new Uint8Array(end)]),{type:'application/zip'});
+  }
+
+  var activeDownloads=[];
+  function resetDownloads() {
+    activeDownloads.forEach(function (url) { URL.revokeObjectURL(url); }); activeDownloads=[];
+    var box=$('readyDownloads'); box.replaceChildren(); box.hidden=true;
+  }
+  function showDownloads(files, title) {
+    var box=$('readyDownloads');
+    function offer(blob,name,caption,primary) {
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); activeDownloads.push(a.href);
+      a.download=name; a.textContent=caption; a.className='btn small'+(primary?' teal':''); a.title=name;
+      box.appendChild(a);
+    }
+    box.hidden=false;
+    files.forEach(function (f) { offer(f.blob,f.name,f.name,false); });
+    if (files.length===1) return Promise.resolve('اضغط اسم الملف عشان تنزّله');
+    return zipStore(files).then(function (zip) {
+      offer(zip,title+' - ملازم ذاكر.zip','نزّل الكل ZIP',true);
+      return 'نزّل كل ملف لوحده أو نزّل الكل ZIP';
+    }).catch(function () { return 'تجميع الـ ZIP مكملش. نزّل كل PDF من الزر بتاعه.'; });
+  }
+
+  function saveBlob(blob, name) {
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { a.remove(); URL.revokeObjectURL(url); }, 5000);
+  }
+
+  function deliver(files) {
+    if (!files.length) return Promise.resolve('');
+    if (explicitDownloads) return showDownloads(files,folderName());
+    if (!dirHandle) {
+      if (files.length === 1) {
+        saveBlob(files[0].blob, files[0].name);
+        return Promise.resolve('نزل ملف واحد');
+      }
+      return zipStore(files).then(function (zip) {
+        saveBlob(zip, folderName() + ' - ملازم ذاكر.zip');
+        return 'نزلوا في ملف مضغوط واحد باسم العميل';
+      });
+    }
+    /* الفولدر المختار بيلزم حتى لو الملف واحد — قبل كده كان الملف الواحد
+       بينزل في التنزيلات ويتجاهل الفولدر. */
+    return writeToFolder(files).then(function (ok) {
+      if (ok) {
+        return (files.length === 1 ? 'اتحفظ في فولدر «' : 'اتحفظوا في فولدر «') +
+          folderName() + '» جوه «' + dirHandle.name + '»';
+      }
+      var back = 'مقدرتش أكتب في فولدر «' + dirHandle.name + '» — دوس «اختار فولدر التحميل» تاني';
+      if (files.length === 1) {
+        saveBlob(files[0].blob, files[0].name);
+        return back + ' · نزل ملف واحد في التنزيلات';
+      }
+      return zipStore(files).then(function (zip) {
+        saveBlob(zip, folderName() + ' - ملازم ذاكر.zip');
+        return back + ' · نزلوا في ملف مضغوط';
+      });
+    });
+  }
+
+  /* السيرفر بيعمل الـPDF الأول؛ لو وقع أو الرصيد خلص بيكمّل على الجهاز في نفس اللحظة.
+     كل تجهيز بيجرّب السيرفر من جديد، فبيرجع له لوحده أول ما يرجع شغال. */
+  var srv = { fails: 0, down: false };
+
+  function tryServerPdf(o, opts, label) {
+    if (srv.down) return Promise.reject(new Error('server_off'));
+    if (!S.token || !S.token() || !S.apiBase) return Promise.reject(new Error('no_token'));
+    var ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var timer = ctl ? setTimeout(function () { ctl.abort(); }, 60000) : null;
+    paintProgress('بنجهّز ' + label + ' على السيرفر…');
+    return fetch(S.apiBase + '/api/pdf', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + S.token() },
+      body: JSON.stringify({
+        packId: o.packId,
+        chapter: o.chapter || '',
+        teacher: opts.teacher,
+        phone: opts.phone,
+        wmAngle: opts.wmAngle,
+        wmSize: opts.wmSize,
+        wmPos: opts.wmPos,
+        wmOpacity: opts.wmOpacity,
+        wmStyle: opts.wmStyle,
+        wmRepeat: opts.wmRepeat,
+        wmCols: opts.wmCols,
+        wmRows: opts.wmRows,
+        wmWithText: opts.wmWithText !== false,
+        wmImage: opts.wmImage || '',
+        wmText: opts.watermark || ''
+      }),
+      signal: ctl ? ctl.signal : undefined
+    }).then(function (r) {
+      if (!r.ok) throw new Error('server_' + r.status);
+      return r.blob();
+    }).then(function (b) {
+      if (!b || b.size < 2000) throw new Error('server_empty');
+      if (timer) clearTimeout(timer);
+      srv.fails = 0;
+      return b;
+    }).catch(function (e) {
+      if (timer) clearTimeout(timer);
+      srv.fails++;
+      if (srv.fails >= 2) srv.down = true;
+      throw e;
+    });
+  }
+
+  function generate(orders) {
+    if (busy || !orders.length) return;
+    if (imagePending) { toast('استنى لحد ما الصورة تظهر في المعاينة.'); return; }
+    var teacherName=String(cust.name || '').trim(), teacherPhone=String(cust.phone || '').trim();
+    if (teacherName !== $('fName').value.trim() || teacherPhone !== $('fPhone').value.trim()) {
+      $('status').textContent='احفظ بيانات العميل الأول، وبعدها جهّز الملازم.';
+      toast('احفظ بيانات العميل الأول'); return;
+    }
+    if (!teacherName || !teacherPhone) {
+      $('status').textContent='اكتب اسم العميل ورقم التليفون واحفظهم قبل التجهيز.';
+      toast('بيانات الاسم أو التليفون ناقصة'); return;
+    }
+    if (!explicitDownloads) primeDirPermission();
+    resetDownloads();
+    var buildSig = wmSignature();
+    var stampInfo = {name:teacherName,phone:teacherPhone,wmText:($('wmText').value || '').trim(),wmImage:wm.image,
+      withText:wm.withText!==false,wmAngle:wm.angle,wmSize:wm.size,wmOpacity:wm.opacity};
+    setBusy(true);
+    var total = orders.length;
+    var done = 0;
+    var failed = [];
+    var made = [];
+    job = { startedAt: Date.now(), totalFiles: total, doneFiles: 0, curPages: 0, curPage: 0 };
+    srv.down = false;
+    srv.fails = 0;
+    $('progBar').style.width = '0%';
+    $('progPct').textContent = '0%';
+    $('status').textContent = 'ببدأ…';
+
+    function next() {
+      if (!orders.length) {
+        $('progBar').style.width = '100%';
+        $('progPct').textContent = '100%';
+        job = null;
+        var msg = (done ? 'اتجهّز ' + done + ' ملف' : 'مفيش ملفات اتجهّزت');
+        if (failed.length) msg += ' · الملفات اللي فشلت مش هتنزل: ' + failed.join('، ');
+        $('status').textContent = msg + (done ? ' · بجهّز التنزيل…' : '');
+        deliver(made.slice()).then(function (note) {
+          $('status').textContent = msg + (note ? ' · ' + note : '');
+          if (note || failed.length) toast(note || 'التجهيز مكملش. شوف السبب تحت شريط التجهيز.');
+        }).catch(function () {
+          $('status').textContent = msg + ' · التنزيل مكملش. جرّب ملف واحد.';
+          toast('التنزيل مكملش');
+        }).then(function () { setBusy(false); renderOrders(); });
+        return;
+      }
+      var o = orders.shift();
+      var label = (o.subject || o.packId) + ' — ' + (o.grade || '') + (o.chapterTitle ? ' · ' + o.chapterTitle : '');
+      if (o.libraryId) {
+        var book = LIB.filter(function (b) { return b.id === o.libraryId; })[0];
+        progress(done, total, 'بنزّل ' + label + '…', 0, 0);
+        if (!book) {
+          failed.push(label + ' (الملزمة مش موجودة)');
+          done++;
+          return next();
+        }
+        fetchBlobWithProgress(book.file, function (f) {
+          if (job) { job.curPages = 1; job.curPage = f; }
+          paintProgress('بنزّل ' + label + '… ' + Math.round(f * 100) + '%');
+        })
+          .then(function (blob) {
+            var nm = window.ZakerPDF.fileName({
+              teacher: cust.name,
+              subject: book.subject,
+              grade: book.grade,
+              term: '',
+              chapter: 'ج' + book.part + ' ' + book.kind
+            });
+            paintProgress('بختم بيانات العميل على ' + label + '…');
+            return stampBlob(blob, book, stampInfo, function (page,pages) {
+              progress(total-orders.length-1, total, 'بختم ' + label + '…', page, pages);
+            }).then(function (out) {
+              made.push({ name: nm + '.pdf', blob: out });
+              S.markGenerated(cust.id, o.id, buildSig);
+              done++;
+            });
+          })
+          .catch(function (err) {
+            failed.push(label + ' (' + (err && err.message ? err.message : 'خطأ') + ')');
+          })
+          .then(function () { return new Promise(function (r) { setTimeout(r, 500); }); })
+          .then(next);
+        return;
+      }
+      progress(done, total, 'بجهّز ' + label + '…', 0, 0);
+      var opts = {
+        teacher: cust.name,
+        phone: cust.phone,
+        watermark: ($('wmText').value || '').trim(),
+        wmImage: wm.image,
+        wmWithText: wm.withText !== false,
+        wmAngle: wm.angle,
+        wmSize: wm.size,
+        wmPos: wm.pos,
+        wmOpacity: wm.opacity,
+        wmStyle: wm.style,
+        wmRepeat: wm.repeat,
+        wmCols: wm.cols,
+        wmRows: wm.rows,
+        chapter: o.chapter || ''
+      };
+      tryServerPdf(o, opts, label)
+        .then(function (blob) {
+          return { blob: blob, viaServer: true };
+        })
+        .catch(function () {
+          return window.ZakerPDF.build(o.packId, opts, function (i, n) {
+            progress(done, total, 'بجهّز ' + label + '…', i, n);
+          }).then(function (res) {
+            return { blob: res.blob, viaServer: false };
+          });
+        })
+        .then(function (res) {
+          var fname = window.ZakerPDF.fileName({
+            teacher: cust.name,
+            subject: o.subject,
+            grade: o.grade,
+            term: 'الترم ' + termName(o.term),
+            ascii: !!wm.ascii,
+            packId: o.packId,
+            chapter: o.chapterTitle || '',
+            phone: cust.phone
+          });
+          if (job) { job.curPages = 1; job.curPage = 1; }
+          paintProgress('جهّزت ' + label + '…');
+          made.push({ name: fname + '.pdf', blob: res.blob });
+          S.markGenerated(cust.id, o.id, buildSig);
+          done++;
+          return new Promise(function (r) { setTimeout(r, 450); });
+        })
+        .catch(function (err) {
+          failed.push(label + ' (' + (err && err.message ? err.message : 'خطأ') + ')');
+        })
+        .then(next);
+    }
+
+    next();
+  }
+
+  $('prepAll').addEventListener('click', function () {
+    var all = (cust.orders || []).slice();
+    if (!all.length) { toast('مفيش مواد في الطلبات'); return; }
+    var sig = wmSignature();
+    var fresh = all.filter(function (o) { return !o.generatedAt || o.wmSig !== sig; });
+    if (!fresh.length) {
+      $('progBar').style.width = '100%';
+      $('progPct').textContent = '100%';
+      $('status').textContent = 'كله متجهّز — ' + all.length + ' ملف بنفس الإعدادات · مفيش حاجة جديدة';
+      toast('كله متجهّز بنفس الإعدادات — استخدم «أعد تجهيز الكل» لو عايز تعيده');
+      return;
+    }
+    if (fresh.length < all.length) {
+      toast('هجهّز ' + fresh.length + ' لأن إعدادات العلامة اتغيرت، و' + (all.length - fresh.length) + ' زي ما هما');
+    }
+    generate(fresh);
+  });
+
+  if ($('pickDir')) {
+    $('pickDir').hidden=explicitDownloads;
+    if (explicitDownloads) { $('pickDir').style.display='none'; }
+    else $('pickDir').addEventListener('click', function () { pickFolder(); });
+  }
+  if (explicitDownloads) { dirLabel(); }
+  else loadDirHandle().then(function (h) {
+    if (h) { dirHandle = h; }
+    dirLabel();
+  });
+
+  if ($('prepRedo')) {
+    $('prepRedo').addEventListener('click', function () {
+      var all = (cust.orders || []).slice();
+      if (!all.length) { toast('مفيش مواد في الطلبات'); return; }
+      generate(all);
+    });
+  }
+
+  $('prepSel').addEventListener('click', function () {
+    generate(selectedOrders());
+  });
+
+  /* ---------- تحميل فهرس المحتوى ---------- */
+  fetch('content/index.json', { cache: 'no-cache' })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (data) {
+      packs = data.packs || [];
+      renderOrders();
+      paintWm();
+    })
+    .catch(function () {
+      $('status').textContent = 'مش قادر أحمّل قائمة المواد. حدّث الصفحة.';
+      paintWm();
+    });
+
+  /* ---------- مزامنة + دخول ---------- */
+  S.init().then(function (s) {
+    cust = cid ? S.get(cid) : null;
+    renderSide();
+    if (cust) {
+      paintCustomer();
+      renderOrders();
+    }
+    if (s.needLogin) {
+      S.showLogin(function () {
+        S.init().then(function () {
+          cust = cid ? S.get(cid) : null;
+          renderSide();
+          if (cust) {
+            paintCustomer();
+            renderOrders();
+            toast('اتزامن');
+          }
+        });
+      });
+    }
+  });
+})();
+
+</script>
+</body>
+</html>
