@@ -1720,8 +1720,8 @@
    "part": 1,
    "kind": "الملزمة الكاملة",
    "file": "library/din-p4-1.pdf",
-   "bytes": 1915572,
-   "pages": 35
+   "bytes": 1989198,
+   "pages": 30
   },
   {
    "id": "sci-p4-1",
@@ -1754,7 +1754,7 @@
    "part": 2,
    "kind": "ملف الإجابات",
    "file": "library/din-p4-2.pdf",
-   "bytes": 1119833,
+   "bytes": 948375,
    "pages": 21
   },
   {
@@ -1812,8 +1812,8 @@
    "part": 1,
    "kind": "الملزمة الكاملة",
    "file": "library/din-p5-1.pdf",
-   "bytes": 1875003,
-   "pages": 34
+   "bytes": 1962786,
+   "pages": 30
   },
   {
    "id": "sci-p5-1",
@@ -1846,7 +1846,7 @@
    "part": 2,
    "kind": "ملف الإجابات",
    "file": "library/din-p5-2.pdf",
-   "bytes": 1118126,
+   "bytes": 928414,
    "pages": 20
   },
   {
@@ -1903,8 +1903,8 @@
    "part": 1,
    "kind": "الملزمة الكاملة",
    "file": "library/din-p6-1.pdf",
-   "bytes": 1876912,
-   "pages": 35
+   "bytes": 1955325,
+   "pages": 31
   },
   {
    "id": "sci-p6-1",
@@ -1937,7 +1937,7 @@
    "part": 2,
    "kind": "ملف الإجابات",
    "file": "library/din-p6-2.pdf",
-   "bytes": 1112548,
+   "bytes": 918996,
    "pages": 20
   },
   {
@@ -1994,8 +1994,8 @@
    "part": 1,
    "kind": "الملزمة الكاملة",
    "file": "library/din-s1-1.pdf",
-   "bytes": 2027266,
-   "pages": 38
+   "bytes": 2104568,
+   "pages": 35
   },
   {
    "id": "sci-s1-1",
@@ -2028,7 +2028,7 @@
    "part": 2,
    "kind": "ملف الإجابات",
    "file": "library/din-s1-2.pdf",
-   "bytes": 1248322,
+   "bytes": 1007409,
    "pages": 23
   },
   {
@@ -2086,8 +2086,8 @@
    "part": 1,
    "kind": "الملزمة الكاملة",
    "file": "library/din-s2-1.pdf",
-   "bytes": 1957688,
-   "pages": 36
+   "bytes": 2042477,
+   "pages": 32
   },
   {
    "id": "sci-s2-1",
@@ -2121,7 +2121,7 @@
    "part": 2,
    "kind": "ملف الإجابات",
    "file": "library/din-s2-2.pdf",
-   "bytes": 1186104,
+   "bytes": 953152,
    "pages": 21
   },
   {
@@ -2179,8 +2179,8 @@
    "part": 1,
    "kind": "الملزمة الكاملة",
    "file": "library/din-s3-1.pdf",
-   "bytes": 2152085,
-   "pages": 47
+   "bytes": 2139096,
+   "pages": 41
   },
   {
    "id": "sci-s3-1",
@@ -2213,7 +2213,7 @@
    "part": 2,
    "kind": "ملف الإجابات",
    "file": "library/din-s3-2.pdf",
-   "bytes": 1157901,
+   "bytes": 959975,
    "pages": 25
   },
   {
