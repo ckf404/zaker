@@ -446,7 +446,7 @@ progress{width:100%;height:10px;margin-top:10px}
   const setPv = (m,c) => { const e=$('pv-state'); e.textContent=m||''; e.className='status'+(c?' '+c:''); };
   const setStore = (m,c) => { const e=$('store-state'); e.textContent=m||''; e.className='status'+(c?' '+c:''); };
 
-  function tplOf(it) { return it.tpl || tplFor(it.pages).tpl; }
+  function tplOf(it) { return it.tpl || (it.pages ? tplFor(it.pages).tpl : GEN); }
 
   function renderFiles() {
     const box = $('files');
@@ -462,7 +462,7 @@ progress{width:100%;height:10px;margin-top:10px}
       if (it.state === 'ok') tag = it.exact === false ? '<span class="tag warn">قالب عام</span>' : '<span class="tag">' + tplOf(it).label + '</span>';
       else if (it.state === 'loading') tag = '<span class="tag">بيتحمّل…</span>';
       else if (it.state === 'error') tag = '<span class="tag warn">فشل التحميل</span>';
-      const sub = it.state === 'ok' ? (it.pages + ' صفحة · ' + fmtSize(it.size))
+      const sub = it.state === 'ok' ? ((it.pages ? it.pages + ' صفحة · ' : '') + fmtSize(it.size))
                 : it.state === 'error' ? (it.err || 'مش عارف أحمّله')
                 : 'بيتحمّل من النت…';
       meta.innerHTML = '<b>' + it.label.replace(/[<>&]/g,'') + '</b><small>' + sub + '</small>' + tag;
@@ -492,12 +492,12 @@ progress{width:100%;height:10px;margin-top:10px}
     const cur = $('pvfile').value;
     $('pvfile').innerHTML = '';
     for (const f of sel) {
-      const o = document.createElement('option'); o.value = f.id; o.textContent = f.label + ' (' + f.pages + ')';
+      const o = document.createElement('option'); o.value = f.id; o.textContent = f.label + (f.pages ? ' (' + f.pages + ')' : '');
       $('pvfile').append(o);
     }
     if (sel.find(f => f.id === cur)) $('pvfile').value = cur;
     if (!sel.length) { setPv('اختار ملزمة الأول عشان تشوف المعاينة.'); const w = $('pvwrap'); if (w) w.hidden = true; return; }
-    $('pvpage').value = Math.min(Math.max(1, +$('pvpage').value || 2), sel[0].pages);
+    if (sel[0].pages) $('pvpage').value = Math.min(Math.max(1, +$('pvpage').value || 2), sel[0].pages);
     queuePreview();
   }
   function syncGo() {
@@ -531,12 +531,9 @@ progress{width:100%;height:10px;margin-top:10px}
       if (!res.ok) throw new Error('السيرفر رد ' + res.status);
       const buf = await res.arrayBuffer();
       if (String.fromCharCode(...new Uint8Array(buf.slice(0, 5))) !== '%PDF-') throw new Error('الملف مش PDF');
-      const doc = await PDFLib.PDFDocument.load(buf, { updateMetadata: false });
-      const pages = doc.getPageCount();
-      const d = tplFor(pages);
-      it.pages = pages; it.size = buf.byteLength; it.exact = d.exact; it.buf = buf; it.state = 'ok';
+      it.pages = null; it.size = buf.byteLength; it.exact = true; it.buf = buf; it.state = 'ok';
       selected.add(it.id);
-      try { await dbPut({ id: cacheId, name: it.file, pages, size: it.size, buf, addedAt: Date.now() }); } catch (_) {}
+      try { await dbPut({ id: cacheId, name: it.file, pages: null, size: it.size, buf, addedAt: Date.now() }); } catch (_) {}
     } catch (e) {
       it.state = 'error'; it.err = (e && e.message) ? e.message.slice(0, 90) : 'فشل التحميل';
     }
@@ -638,9 +635,10 @@ progress{width:100%;height:10px;margin-top:10px}
     await ensureFonts();
     setPv('بنجهّز المعاينة…');
     try {
-      const tpl = tplOf(rec);
       const doc = await PDFLib.PDFDocument.load(rec.buf.slice(0), { updateMetadata: false });
       const n = doc.getPageCount();
+      if (!rec.pages) { rec.pages = n; rec.exact = tplFor(n).exact; }
+      const tpl = tplOf(rec);
       let idx = parseInt($('pvpage').value || '2', 10) - 1;
       if (!(idx >= 0 && idx < n)) idx = Math.min(1, n - 1);
       const sub = await PDFLib.PDFDocument.create();
@@ -665,8 +663,9 @@ progress{width:100%;height:10px;margin-top:10px}
   function queuePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(buildPreview, 500); }
   /* ---------- build ---------- */
   async function buildOne(rec, v) {
-    const tpl = tplOf(rec);
     const doc = await PDFLib.PDFDocument.load(rec.buf.slice(0), { updateMetadata: false });
+    if (!rec.pages) { rec.pages = doc.getPageCount(); rec.exact = tplFor(rec.pages).exact; }
+    const tpl = tplOf(rec);
     const emb = await makeEmb(doc, tpl, v);
     const pages = doc.getPages();
     for (let i = 0; i < pages.length; i++) {
