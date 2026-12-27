@@ -581,17 +581,23 @@ progress{width:100%;height:10px;margin-top:10px}
     const lp = $('loadprog'); lp.hidden = !ld; lp.max = Math.max(1, items.filter(i => i.source === 'net').length); lp.value = ok + err;
   }
 
+  function titleGuess(lbl) {
+    const s = String(lbl || '');
+    if (/إجابات\s+الكويزات/.test(s) || /إجابات\s+البنك/.test(s)) return 'ملزمة الإجابات';
+    if (/الكويزات/.test(s) || /البنك/.test(s)) return 'ملزمة الأسئلة';
+    if (/الشرح/.test(s)) return 'ملزمة الشرح';
+    if (/[\u0600-\u06FF]/.test(s)) return s;
+    const f = s.replace(/\.pdf$/i, '').toLowerCase();
+    if (/ans/.test(f) && /(quiz|bank)/.test(f)) return 'ملزمة الإجابات';
+    if (/(quiz|bank)/.test(f)) return 'ملزمة الأسئلة';
+    if (/explain|sharh|شرح/.test(f)) return 'ملزمة الشرح';
+    return f.replace(/[-_]+/g, ' ').trim();
+  }
   function autoTitle() {
     const rec = byId($('pvfile').value);
     const el = $('btitle');
     if (!rec || !el) return;
-    const lbl = rec.label || '';
-    const guess = /إجابات\s+الكويزات/.test(lbl) ? 'ملزمة الإجابات' :
-                  /إجابات\s+البنك/.test(lbl) ? 'ملزمة الإجابات' :
-                  /الكويزات/.test(lbl) ? 'ملزمة الأسئلة' :
-                  /البنك/.test(lbl) ? 'ملزمة الأسئلة' :
-                  /الشرح/.test(lbl) ? 'ملزمة الشرح' : lbl;
-    if (!el.dataset.touched) { el.value = guess; }
+    if (!el.dataset.touched) { el.value = titleGuess(rec.label); }
   }
   function refreshPv() {
     const sel = items.filter(f => selected.has(f.id) && f.state === 'ok');
