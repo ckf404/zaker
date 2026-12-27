@@ -86,8 +86,15 @@ progress{width:100%;height:10px;margin-top:10px}
   <input type="text" id="teacher" placeholder="مثال: رحاب مكرم" autocomplete="off">
   <label for="phone">رقم التليفون</label>
   <input type="tel" id="phone" dir="ltr" placeholder="01xxxxxxxxx" autocomplete="off">
+  <label for="brand">اسم البراند (اختياري)</label>
+  <input type="text" id="brand" placeholder="مثال: براند التفوق في الدراسات" autocomplete="off">
   <label for="series">اسم السلسلة (اختياري)</label>
-  <input type="text" id="series" placeholder="مثال: سلسلة المتفوق في التاريخ" autocomplete="off">
+  <input type="text" id="series" placeholder="مثال: سلسلة التفوق في الدراسات" autocomplete="off">
+  <label for="btitle">عنوان الملزمة في أعلى الصفحة (بيتحدد تلقائي من الملف)</label>
+  <input type="text" id="btitle" placeholder="ملزمة الإجابات" autocomplete="off">
+  <label for="hteacher">اسم المدرس في العنوان (اختياري)</label>
+  <input type="text" id="hteacher" placeholder="سيبه فاضي لو مش عايزه" autocomplete="off">
+  <p class="status">البراند والسلسلة في سطر، وعنوان الملزمة واسم المدرس في سطر تحته. أي خانة فاضية بتختفي.</p>
   <p class="status" id="series-hint">لو سبتها فاضية، شريط العنوان فوق كل صفحة يفضل من غير كلام (في الملازم اللي فيها شريط).</p>
   <details open style="margin-top:10px">
     <summary style="cursor:pointer;font-size:13px;color:#4a5568">الحجم والموضع (بالمعاينة الحية)</summary>
@@ -123,26 +130,42 @@ progress{width:100%;height:10px;margin-top:10px}
 
 <div class="card">
   <h2>٣. العلامة المائية (اختياري)</h2>
-  <label for="wm">نص العلامة المائية</label>
-  <input type="text" id="wm" placeholder="لو سبتها فاضية مفيش علامة مائية" autocomplete="off">
-  <label for="wmimg">أو لوجو من جهازك (PNG/JPG) — يتحط بدل النص أو معاه</label>
-  <input type="file" id="wmimg" accept="image/png,image/jpeg">
-  <div class="row">
-    <div><label for="wmop">الشفافية <span class="val" id="wmopv">12%</span></label><input type="range" id="wmop" min="3" max="70" value="12"></div>
-    <div><label for="wmsz">الحجم <span class="val" id="wmszv">55%</span></label><input type="range" id="wmsz" min="15" max="100" value="55"></div>
-    <div><label for="wmang">الميل <span class="val" id="wmangv">-30°</span></label><input type="range" id="wmang" min="-90" max="90" value="-30"></div>
+  <div class="ctl">
+    <div class="ctl-h"><label><input type="checkbox" id="wmtxt_on"> علامة مائية نص</label></div>
+    <label for="wm">النص</label>
+    <input type="text" id="wm" placeholder="مثال: مستر محمد عبده" autocomplete="off">
+    <div class="row">
+      <div><label for="wmsz">الحجم <span class="val" id="wmszv">55%</span></label><input type="range" id="wmsz" min="15" max="100" value="55"></div>
+      <div><label for="wmop">الشفافية <span class="val" id="wmopv">12%</span></label><input type="range" id="wmop" min="3" max="70" value="12"></div>
+      <div><label for="wmang">الميل <span class="val" id="wmangv">-30°</span></label><input type="range" id="wmang" min="-90" max="90" value="-30"></div>
+    </div>
+    <div class="row">
+      <div><label for="wdx">إزاحة أفقية <span class="val" id="wdxv">0</span></label><input type="range" id="wdx" min="-250" max="250" value="0"></div>
+      <div><label for="wdy">إزاحة رأسية <span class="val" id="wdyv">0</span></label><input type="range" id="wdy" min="-350" max="350" value="0"></div>
+    </div>
   </div>
-  <div class="row">
-    <div><label for="wdx">إزاحة أفقية <span class="val" id="wdxv">0</span></label><input type="range" id="wdx" min="-250" max="250" value="0"></div>
-    <div><label for="wdy">إزاحة رأسية <span class="val" id="wdyv">0</span></label><input type="range" id="wdy" min="-350" max="350" value="0"></div>
+
+  <div class="ctl">
+    <div class="ctl-h"><label><input type="checkbox" id="wmimg_on"> علامة مائية صورة (JPG/PNG — بتتحول PNG تلقائي)</label></div>
+    <input type="file" id="wmimg" accept="image/*">
+    <p class="status" id="wmwarn" hidden></p>
+    <div class="row">
+      <div><label for="wisize">الحجم <span class="val" id="wisizev">40%</span></label><input type="range" id="wisize" min="10" max="90" value="40"></div>
+      <div><label for="wiop">الشفافية <span class="val" id="wiopv">12%</span></label><input type="range" id="wiop" min="3" max="70" value="12"></div>
+      <div><label for="wiang">الميل <span class="val" id="wiangv">-30°</span></label><input type="range" id="wiang" min="-90" max="90" value="-30"></div>
+      <div><label for="wirep">التكرار في الصفحة</label><select id="wirep"><option value="1">١</option><option value="2">٢</option><option value="3">٣</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="widx">إزاحة أفقية <span class="val" id="widxv">0</span></label><input type="range" id="widx" min="-250" max="250" value="0"></div>
+      <div><label for="widy">إزاحة رأسية <span class="val" id="widyv">0</span></label><input type="range" id="widy" min="-350" max="350" value="0"></div>
+    </div>
   </div>
-</div>
 
 <div class="card">
   <h2>٤. معاينة</h2>
   <div class="row">
     <div><label for="pvfile">الملزمة</label><select id="pvfile"></select></div>
-    <div><label for="pvpage">رقم الصفحة</label><input type="number" id="pvpage" min="1" value="2"></div>
+    <div><label for="pvpage">رقم الصفحة</label><input type="number" id="pvpage" min="1" value="1"></div>
     <div style="flex:0 0 auto"><button class="ghost" id="pvbtn" style="margin-top:22px">تحديث المعاينة</button></div>
   </div>
   <p class="status" id="pv-state">اختار ملف الأول عشان تشوف المعاينة.</p>
@@ -307,6 +330,35 @@ progress{width:100%;height:10px;margin-top:10px}
              w: c.width, h: c.height, px, pad, ink: { l, t, r, b: bo } };
   }
 
+  const markCache = new Map();
+  function cached(key, fn) {
+    if (markCache.has(key)) return markCache.get(key);
+    const v = fn();
+    if (markCache.size > 60) markCache.clear();
+    markCache.set(key, v);
+    return v;
+  }
+  function makeBlock(lines, st) {
+    const px = st.px || 160, pad = Math.max(2, Math.round(px * 0.06));
+    const font = (st.weight || 400) + ' ' + px + 'px ' + st.family + ', Tahoma, sans-serif';
+    const dir = st.dir || 'rtl';
+    let c = document.createElement('canvas'), ctx = c.getContext('2d');
+    ctx.font = font; ctx.direction = dir;
+    let maxW = 1;
+    for (const l of lines) maxW = Math.max(maxW, ctx.measureText(l).width);
+    const lineH = Math.round(px * 1.28);
+    c.width = Math.ceil(maxW + pad * 2);
+    c.height = Math.ceil(lineH * lines.length + pad * 2);
+    ctx = c.getContext('2d');
+    ctx.font = font; ctx.direction = dir; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    if (st.bg) { ctx.fillStyle = st.bg; ctx.fillRect(0, 0, c.width, c.height); }
+    ctx.fillStyle = st.color || '#000';
+    lines.forEach((l, i) => ctx.fillText(l, c.width / 2, pad + lineH * i + Math.round(px * 0.86)));
+    const jpeg = !!st.bg;
+    return { png: c.toDataURL(jpeg ? 'image/jpeg' : 'image/png', 0.95), jpeg, w: c.width, h: c.height,
+             px, pad, ink: { l: 0, t: 0, r: c.width, b: c.height } };
+  }
+
   function drawMark(page, img, box, pt, a) {
     a = a || {};
     const dx = a.dx || 0, dy = a.dy || 0;
@@ -330,32 +382,38 @@ progress{width:100%;height:10px;margin-top:10px}
 
   function drawWatermark(page, emb, wm) {
     const W = page.getWidth(), H = page.getHeight();
-    const th = wm.angle * Math.PI / 180;
-    const place = (img, targetW, cy) => {
-      const s = targetW / img.w, w = img.w * s, h = img.h * s, cx = W / 2 + (wm.dx || 0);
-      cy = cy + (wm.dy || 0);
+    const place = (img, targetW, cx, cy, angle, opacity) => {
+      const iw = img.w || img.width, ih = img.h || img.height;
+      const th = angle * Math.PI / 180;
+      const s = targetW / iw, w = iw * s, h = ih * s;
       page.drawImage(img, {
-        x: cx - (w/2)*Math.cos(th) + (h/2)*Math.sin(th),
-        y: cy - (w/2)*Math.sin(th) - (h/2)*Math.cos(th),
-        width: w, height: h, rotate: PDFLib.degrees(wm.angle), opacity: wm.opacity
+        x: cx - (w / 2) * Math.cos(th) + (h / 2) * Math.sin(th),
+        y: cy - (w / 2) * Math.sin(th) - (h / 2) * Math.cos(th),
+        width: w, height: h, rotate: PDFLib.degrees(angle), opacity: opacity
       });
     };
-    const mainW = W * wm.size / 100;
-    if (emb.wlogo) {
-      const s = mainW / emb.wlogo.w, h = emb.wlogo.h * s;
-      const cy = H/2 + (emb.wtext ? h*0.35 : 0);
-      place(emb.wlogo, mainW, cy);
-      if (emb.wtext) place(emb.wtext, mainW*0.62, cy - h*0.85);
-    } else if (emb.wtext) place(emb.wtext, mainW, H/2);
+    if (wm.img && wm.img.on && emb.wlogo) {
+      const n = wm.img.repeat || 1, step = H / (n + 1);
+      for (let i = 1; i <= n; i++) {
+        place(emb.wlogo, W * wm.img.size / 100, W / 2 + (wm.img.dx || 0), step * i + (wm.img.dy || 0), wm.img.angle, wm.img.opacity);
+      }
+    }
+    if (wm.text && wm.text.on && emb.wtext) {
+      place(emb.wtext, W * wm.text.size / 100, W / 2 + (wm.text.dx || 0), H / 2 + (wm.text.dy || 0), wm.text.angle, wm.text.opacity);
+    }
   }
 
   function stampPage(pg, slot, emb, tpl, wm) {
     const w = pg.getWidth(), h = pg.getHeight();
     const sx = w / PAGE_W, sy = h / PAGE_H;
     const sc = b => [b[0]*sx, h - b[3]*sy, b[2]*sx, h - b[1]*sy];
-    if (wm && wm.on) drawWatermark(pg, emb, wm);
+    if (wm) drawWatermark(pg, emb, wm);
     if (!slot) return;
-    for (const k of ['cn','cp','s','h','f','p']) {
+    if (slot.s && emb.hd && tpl.fonts.s) {
+      const a = adj('s') || {};
+      drawMark(pg, emb.hd, sc(slot.s), a.size || tpl.fonts.s.size, a);
+    }
+    for (const k of ['cn','cp','h','f','p']) {
       if (slot[k] && emb[k] && tpl.fonts[k]) {
         const a = adj(k) || {};
         drawMark(pg, emb[k], sc(slot[k]), a.size || tpl.fonts[k].size, a);
@@ -367,11 +425,24 @@ progress{width:100%;height:10px;margin-top:10px}
     const name = withPrefix(clean($('teacher').value), CFG.prefix);
     const phone = digits(clean($('phone').value));
     const series = clean($('series').value);
-    const wmText = clean($('wm').value);
-    const wm = { text: wmText, opacity: (+$('wmop').value)/100, size: +$('wmsz').value, angle: +$('wmang').value,
-                 dx: +($('wdx') ? $('wdx').value : 0) || 0, dy: +($('wdy') ? $('wdy').value : 0) || 0 };
-    wm.on = !!(wmText || logoBytes);
-    return { name, phone, series, wm };
+    const header = {
+      brand: clean($('brand') ? $('brand').value : ''),
+      series: series,
+      title: clean($('btitle') ? $('btitle').value : ''),
+      teacher: clean($('hteacher') ? $('hteacher').value : '')
+    };
+    const wmTextOn = $('wmtxt_on') ? $('wmtxt_on').checked : true;
+    const wmImgOn = $('wmimg_on') ? $('wmimg_on').checked : false;
+    const num = (id, d) => { const e = $(id); return e ? (+e.value || 0) : d; };
+    const wm = {
+      text: { on: wmTextOn && !!clean($('wm').value), text: clean($('wm').value),
+              size: num('wmsz', 55), opacity: num('wmop', 12) / 100, angle: num('wmang', -30),
+              dx: num('wdx', 0), dy: num('wdy', 0) },
+      img: { on: wmImgOn && !!logoBytes, size: num('wisize', 40), opacity: num('wiop', 12) / 100,
+             angle: num('wiang', -30), repeat: Math.max(1, Math.min(3, num('wirep', 1) || 1)),
+             dx: num('widx', 0), dy: num('widy', 0) }
+    };
+    return { name, phone, series, header, wm };
   }
   function validVals(v) {
     if (!/\p{L}/u.test(v.name)) return 'اكتب اسم المدرس.';
@@ -394,14 +465,36 @@ progress{width:100%;height:10px;margin-top:10px}
       img.w = mk.w; img.h = mk.h; img.px = mk.px; img.pad = mk.pad; img.ink = mk.ink;
       emb[k] = img;
     }
-    if (vals.wm.on) {
-      if (vals.wm.text) {
-        const mk = makeMark(vals.wm.text, { family: tpl.wmFont.family, weight: tpl.wmFont.weight,
-          color: tpl.wmFont.color, px: 240, dir: isLtr(vals.wm.text) ? 'ltr' : 'rtl' });
-        emb.wtext = await doc.embedPng(mk.png);
-        emb.wtext.w = mk.w; emb.wtext.h = mk.h;
+    const hd = vals.header || {};
+    const l1 = [hd.brand, hd.series].filter(Boolean).join(' · ');
+    const l2 = [hd.title, hd.teacher].filter(Boolean).join(' — ');
+    const hLines = [l1, l2].filter(Boolean);
+    if (hLines.length && tpl.fonts.s) {
+      const st = Object.assign({}, tpl.fonts.s, { bg: bgOf(tpl, 's') });
+      const key = 'hd|' + hLines.join('|') + '|' + JSON.stringify(st);
+      const mk = cached(key, () => makeBlock(hLines, st));
+      const img = mk.jpeg ? await doc.embedJpg(mk.png) : await doc.embedPng(mk.png);
+      img.w = mk.w; img.h = mk.h; img.px = mk.px; img.pad = mk.pad; img.ink = mk.ink;
+      emb.hd = img;
+    }
+    if (vals.wm.text && vals.wm.text.on) {
+      const t = vals.wm.text.text;
+      const key = 'wt|' + t;
+      const mk = cached(key, () => makeMark(t, { family: tpl.wmFont.family, weight: tpl.wmFont.weight,
+        color: tpl.wmFont.color, px: 240, dir: isLtr(t) ? 'ltr' : 'rtl' }));
+      emb.wtext = await doc.embedPng(mk.png);
+      emb.wtext.w = mk.w; emb.wtext.h = mk.h;
+    }
+    if (logoBytes) {
+      try {
+        emb.wlogo = await doc.embedPng(logoBytes);
+        emb.wlogo.w = emb.wlogo.width; emb.wlogo.h = emb.wlogo.height;
+      } catch (e) {
+        try {
+          emb.wlogo = await doc.embedJpg(logoBytes);
+          emb.wlogo.w = emb.wlogo.width; emb.wlogo.h = emb.wlogo.height;
+        } catch (e2) { emb.wlogo = null; wmWarn('العلامة المائية بالصورة اتشالت — الصورة مش مقروءة.'); }
       }
-      if (logoBytes) emb.wlogo = await doc.embedPng(logoBytes);
     }
     return emb;
   }
@@ -488,6 +581,18 @@ progress{width:100%;height:10px;margin-top:10px}
     const lp = $('loadprog'); lp.hidden = !ld; lp.max = Math.max(1, items.filter(i => i.source === 'net').length); lp.value = ok + err;
   }
 
+  function autoTitle() {
+    const rec = byId($('pvfile').value);
+    const el = $('btitle');
+    if (!rec || !el) return;
+    const lbl = rec.label || '';
+    const guess = /إجابات\s+الكويزات/.test(lbl) ? 'ملزمة الإجابات' :
+                  /إجابات\s+البنك/.test(lbl) ? 'ملزمة الإجابات' :
+                  /الكويزات/.test(lbl) ? 'ملزمة الأسئلة' :
+                  /البنك/.test(lbl) ? 'ملزمة الأسئلة' :
+                  /الشرح/.test(lbl) ? 'ملزمة الشرح' : lbl;
+    if (!el.dataset.touched) { el.value = guess; }
+  }
   function refreshPv() {
     const sel = items.filter(f => selected.has(f.id) && f.state === 'ok');
     const cur = $('pvfile').value;
@@ -497,6 +602,7 @@ progress{width:100%;height:10px;margin-top:10px}
       $('pvfile').append(o);
     }
     if (sel.find(f => f.id === cur)) $('pvfile').value = cur;
+    autoTitle();
     if (!sel.length) { setPv('اختار ملزمة الأول عشان تشوف المعاينة.'); const w = $('pvwrap'); if (w) w.hidden = true; return; }
     if (sel[0].pages) $('pvpage').value = Math.min(Math.max(1, +$('pvpage').value || 2), sel[0].pages);
     queuePreview();
@@ -640,7 +746,7 @@ progress{width:100%;height:10px;margin-top:10px}
       const n = doc.getPageCount();
       if (!rec.pages) { rec.pages = n; rec.exact = tplFor(n).exact; }
       const tpl = tplOf(rec);
-      let idx = parseInt($('pvpage').value || '2', 10) - 1;
+      let idx = parseInt($('pvpage').value || '1', 10) - 1;
       if (!(idx >= 0 && idx < n)) idx = Math.min(1, n - 1);
       const sub = await PDFLib.PDFDocument.create();
       const [pg] = await sub.copyPages(doc, [idx]);
@@ -719,7 +825,45 @@ progress{width:100%;height:10px;margin-top:10px}
   $('retryall').addEventListener('click', () => { items.filter(i => i.source === 'net' && i.state === 'error').forEach(i => { i.state = 'idle'; }); loadAll(); });
   ['teacher','phone','series','wm'].forEach(id => $(id).addEventListener('input', () => { syncGo(); save(); queuePreview(); }));
   ['wmop','wmsz','wmang'].forEach(id => $(id).addEventListener('input', () => { syncWm(); save(); queuePreview(); }));
-  $('wmimg').addEventListener('change', async ev => { const f = ev.target.files[0]; logoBytes = f ? await f.arrayBuffer() : null; queuePreview(); });
+  function wmWarn(msg) {
+    const el = $('wmwarn'); if (!el) return;
+    if (msg) { el.textContent = msg; el.hidden = false; el.className = 'status err'; }
+    else { el.hidden = true; el.textContent = ''; }
+  }
+  async function toPngBytes(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => {
+        const i = new Image();
+        i.onload = () => res(i);
+        i.onerror = () => rej(new Error('الصورة مش مقروءة'));
+        i.src = url;
+      });
+      const max = 1600;
+      const k = Math.min(1, max / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k));
+      c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+      if (!blob) throw new Error('التحويل فشل');
+      return new Uint8Array(await blob.arrayBuffer());
+    } finally { URL.revokeObjectURL(url); }
+  }
+  $('wmimg').addEventListener('change', async ev => {
+    const f = ev.target.files[0];
+    logoBytes = null; wmWarn('');
+    if (f) {
+      try { logoBytes = await toPngBytes(f); }
+      catch (e) { logoBytes = null; wmWarn('الصورة دي مش قابلة للقراءة (' + (e && e.message || e) + ') — المعاينة هتشتغل من غير علامة مائية.'); }
+    }
+    queuePreview();
+  });
+  ['brand','hteacher'].forEach(id => { const e = $(id); if (e) e.addEventListener('input', () => { save(); queuePreview(); }); });
+  { const bt = $('btitle'); if (bt) { bt.addEventListener('input', () => { bt.dataset.touched = '1'; save(); queuePreview(); }); } }
+  ['wmtxt_on','wmimg_on'].forEach(id => { const e = $(id); if (e) e.addEventListener('change', () => { save(); queuePreview(); }); });
+  ['wisize','wiop','wiang','widx','widy','wirep'].forEach(id => { const e = $(id); if (e) e.addEventListener('input', () => { const v = $(id + 'v'); if (v) v.textContent = e.value + (/ang/.test(id) ? '°' : ''); save(); queuePreview(); }); });
   ['nsize','psize','ssize','wdx','wdy','wmop','wmsz','wmang'].forEach(id => {
     const e = $(id); if (!e) return;
     e.addEventListener('input', () => { const v = $(id + 'v'); if (v) v.textContent = e.value; save(); queuePreview(); });
@@ -752,6 +896,11 @@ progress{width:100%;height:10px;margin-top:10px}
     try { localStorage.setItem('prep-history-settings', JSON.stringify({
       t: $('teacher').value, p: $('phone').value, s: $('series').value, w: $('wm').value,
       o: $('wmop').value, z: $('wmsz').value, a: $('wmang').value,
+      b: $('brand') ? $('brand').value : '', bt: $('btitle') ? $('btitle').value : '', ht: $('hteacher') ? $('hteacher').value : '',
+      ton: $('wmtxt_on') ? $('wmtxt_on').checked : false, ion: $('wmimg_on') ? $('wmimg_on').checked : false,
+      isz: $('wisize') ? $('wisize').value : 40, iop: $('wiop') ? $('wiop').value : 12,
+      iang: $('wiang') ? $('wiang').value : -30, irep: $('wirep') ? $('wirep').value : 1,
+      idx: $('widx') ? $('widx').value : 0, idy: $('widy') ? $('widy').value : 0,
       x: ['nsize','nalign','ndx','ndy','psize','palign','pdx','pdy','ssize','salign','sdx','sdy','wdx','wdy']
           .map(id => $(id) ? $(id).value : '') })); } catch (_) {}
   }
@@ -761,6 +910,13 @@ progress{width:100%;height:10px;margin-top:10px}
       if (j.t) $('teacher').value = j.t; if (j.p) $('phone').value = j.p;
       if (j.s) $('series').value = j.s; if (j.w) $('wm').value = j.w;
       if (j.o) $('wmop').value = j.o; if (j.z) $('wmsz').value = j.z; if (j.a) $('wmang').value = j.a;
+      if (j.b) $('brand').value = j.b; if (j.bt) { $('btitle').value = j.bt; $('btitle').dataset.touched = '1'; }
+      if (j.ht) $('hteacher').value = j.ht;
+      if (j.ton && $('wmtxt_on')) $('wmtxt_on').checked = true;
+      if (j.ion && $('wmimg_on')) $('wmimg_on').checked = true;
+      if (j.isz) $('wisize').value = j.isz; if (j.iop) $('wiop').value = j.iop;
+      if (j.iang) $('wiang').value = j.iang; if (j.irep) $('wirep').value = j.irep;
+      if (j.idx) $('widx').value = j.idx; if (j.idy) $('widy').value = j.idy;
       if (Array.isArray(j.x)) ['nsize','nalign','ndx','ndy','psize','palign','pdx','pdy','ssize','salign','sdx','sdy','wdx','wdy']
         .forEach((id, i) => { if ($(id) && j.x[i] !== '') $(id).value = j.x[i]; });
     } catch (_) {}
