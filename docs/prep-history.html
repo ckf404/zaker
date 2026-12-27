@@ -389,7 +389,7 @@ progress{width:100%;height:10px;margin-top:10px}
       page.drawImage(img, {
         x: cx - (w / 2) * Math.cos(th) + (h / 2) * Math.sin(th),
         y: cy - (w / 2) * Math.sin(th) - (h / 2) * Math.cos(th),
-        width: w, height: h, rotate: PDFLib.degrees(angle), opacity: opacity
+        width: w, height: h, rotate: PDFLib.degrees(angle)
       });
     };
     if (wm.img && wm.img.on && emb.wlogo) {
@@ -449,6 +449,25 @@ progress{width:100%;height:10px;margin-top:10px}
     if (!/^\+?\d{7,15}$/.test(v.phone)) return 'اكتب رقم تليفون من ٧ لـ ١٥ رقم.';
     return null;
   }
+  async function withAlpha(src, alpha) {
+    const a = Math.max(0.01, Math.min(1, +alpha || 1));
+    const isUrl = typeof src === 'string';
+    const url = isUrl ? src : URL.createObjectURL(new Blob([src], { type: 'image/png' }));
+    try {
+      const img = await new Promise((res, rej) => {
+        const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('الصورة مش مقروءة')); i.src = url;
+      });
+      const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h);
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const d = ctx.getImageData(0, 0, c.width, c.height), px = d.data;
+      for (let i = 3; i < px.length; i += 4) px[i] = Math.round(px[i] * a);
+      ctx.putImageData(d, 0, 0);
+      return { png: c.toDataURL('image/png'), w: c.width, h: c.height };
+    } finally { if (!isUrl) URL.revokeObjectURL(url); }
+  }
+
   async function makeEmb(doc, tpl, vals) {
     const emb = {};
     for (const k of Object.keys(tpl.fonts)) {
@@ -480,19 +499,22 @@ progress{width:100%;height:10px;margin-top:10px}
     if (vals.wm.text && vals.wm.text.on) {
       const t = vals.wm.text.text;
       const key = 'wt|' + t;
-      const mk = cached(key, () => makeMark(t, { family: tpl.wmFont.family, weight: tpl.wmFont.weight,
+      const base = cached(key, () => makeMark(t, { family: tpl.wmFont.family, weight: tpl.wmFont.weight,
         color: tpl.wmFont.color, px: 240, dir: isLtr(t) ? 'ltr' : 'rtl' }));
-      emb.wtext = await doc.embedPng(mk.png);
-      emb.wtext.w = mk.w; emb.wtext.h = mk.h;
+      const al = await withAlpha(base.png, vals.wm.text.opacity);
+      emb.wtext = await doc.embedPng(al.png);
+      emb.wtext.w = base.w; emb.wtext.h = base.h;
     }
     if (logoBytes) {
       try {
-        emb.wlogo = await doc.embedPng(logoBytes);
-        emb.wlogo.w = emb.wlogo.width; emb.wlogo.h = emb.wlogo.height;
+        const al = await withAlpha(logoBytes, vals.wm.img ? vals.wm.img.opacity : 0.12);
+        emb.wlogo = await doc.embedPng(al.png);
+        emb.wlogo.w = al.w; emb.wlogo.h = al.h;
       } catch (e) {
         try {
-          emb.wlogo = await doc.embedJpg(logoBytes);
+          emb.wlogo = await doc.embedPng(logoBytes);
           emb.wlogo.w = emb.wlogo.width; emb.wlogo.h = emb.wlogo.height;
+          wmWarn('الشفافية مش اتطبقت على الصورة دي — قلل الحجم أو استخدم صورة PNG.');
         } catch (e2) { emb.wlogo = null; wmWarn('العلامة المائية بالصورة اتشالت — الصورة مش مقروءة.'); }
       }
     }
@@ -583,14 +605,14 @@ progress{width:100%;height:10px;margin-top:10px}
 
   function titleGuess(lbl) {
     const s = String(lbl || '');
-    if (/إجابات\s+الكويزات/.test(s) || /إجابات\s+البنك/.test(s)) return 'ملزمة الإجابات';
-    if (/الكويزات/.test(s) || /البنك/.test(s)) return 'ملزمة الأسئلة';
-    if (/الشرح/.test(s)) return 'ملزمة الشرح';
+    if (/إجابات\s+الكويزات/.test(s) || /إجابات\s+البنك/.test(s)) return 'الإجابات';
+    if (/الكويزات/.test(s) || /البنك/.test(s)) return 'الأسئلة';
+    if (/الشرح/.test(s)) return 'الشرح';
     if (/[\u0600-\u06FF]/.test(s)) return s;
     const f = s.replace(/\.pdf$/i, '').toLowerCase();
-    if (/ans/.test(f) && /(quiz|bank)/.test(f)) return 'ملزمة الإجابات';
-    if (/(quiz|bank)/.test(f)) return 'ملزمة الأسئلة';
-    if (/explain|sharh|شرح/.test(f)) return 'ملزمة الشرح';
+    if (/ans/.test(f) && /(quiz|bank)/.test(f)) return 'الإجابات';
+    if (/(quiz|bank)/.test(f)) return 'الأسئلة';
+    if (/explain|sharh|شرح/.test(f)) return 'الشرح';
     return f.replace(/[-_]+/g, ' ').trim();
   }
   function autoTitle() {
@@ -834,6 +856,14 @@ progress{width:100%;height:10px;margin-top:10px}
   $('retryall').addEventListener('click', () => { items.filter(i => i.source === 'net' && i.state === 'error').forEach(i => { i.state = 'idle'; }); loadAll(); });
   ['teacher','phone','series','wm'].forEach(id => $(id).addEventListener('input', () => { syncGo(); save(); queuePreview(); }));
   ['wmop','wmsz','wmang'].forEach(id => $(id).addEventListener('input', () => { syncWm(); save(); queuePreview(); }));
+  function syncWmImg() {
+    const g = id => { const e = $(id); return e ? e.value : ''; };
+    const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
+    set('wisizev', g('wisize') + '%'); set('wiopv', g('wiop') + '%'); set('wiangv', g('wiang') + '°');
+    set('widxv', g('widx')); set('widyv', g('widy'));
+  }
+  ['wisize','wiop','wiang','widx','widy'].forEach(id => { const e = $(id); if (e) e.addEventListener('input', () => { syncWmImg(); save(); queuePreview(); }); });
+  { const e = $('wirep'); if (e) e.addEventListener('change', () => { save(); queuePreview(); }); }
   function wmWarn(msg) {
     const el = $('wmwarn'); if (!el) return;
     if (msg) { el.textContent = msg; el.hidden = false; el.className = 'status err'; }
@@ -871,6 +901,7 @@ progress{width:100%;height:10px;margin-top:10px}
   });
   ['brand','hteacher'].forEach(id => { const e = $(id); if (e) e.addEventListener('input', () => { save(); queuePreview(); }); });
   { const bt = $('btitle'); if (bt) { bt.addEventListener('input', () => { bt.dataset.touched = '1'; save(); queuePreview(); }); } }
+  { const pv = $('pvfile'); if (pv) pv.addEventListener('change', () => { autoTitle(); save(); queuePreview(); }); }
   ['wmtxt_on','wmimg_on'].forEach(id => { const e = $(id); if (e) e.addEventListener('change', () => { save(); queuePreview(); }); });
   ['wisize','wiop','wiang','widx','widy','wirep'].forEach(id => { const e = $(id); if (e) e.addEventListener('input', () => { const v = $(id + 'v'); if (v) v.textContent = e.value + (/ang/.test(id) ? '°' : ''); save(); queuePreview(); }); });
   ['nsize','psize','ssize','wdx','wdy','wmop','wmsz','wmang'].forEach(id => {
@@ -906,6 +937,7 @@ progress{width:100%;height:10px;margin-top:10px}
       t: $('teacher').value, p: $('phone').value, s: $('series').value, w: $('wm').value,
       o: $('wmop').value, z: $('wmsz').value, a: $('wmang').value,
       b: $('brand') ? $('brand').value : '', bt: $('btitle') ? $('btitle').value : '', ht: $('hteacher') ? $('hteacher').value : '',
+      btt: $('btitle') && $('btitle').dataset.touched === '1',
       ton: $('wmtxt_on') ? $('wmtxt_on').checked : false, ion: $('wmimg_on') ? $('wmimg_on').checked : false,
       isz: $('wisize') ? $('wisize').value : 40, iop: $('wiop') ? $('wiop').value : 12,
       iang: $('wiang') ? $('wiang').value : -30, irep: $('wirep') ? $('wirep').value : 1,
@@ -919,7 +951,7 @@ progress{width:100%;height:10px;margin-top:10px}
       if (j.t) $('teacher').value = j.t; if (j.p) $('phone').value = j.p;
       if (j.s) $('series').value = j.s; if (j.w) $('wm').value = j.w;
       if (j.o) $('wmop').value = j.o; if (j.z) $('wmsz').value = j.z; if (j.a) $('wmang').value = j.a;
-      if (j.b) $('brand').value = j.b; if (j.bt) { $('btitle').value = j.bt; $('btitle').dataset.touched = '1'; }
+      if (j.b) $('brand').value = j.b; if (j.bt) { $('btitle').value = j.bt; if (j.btt) $('btitle').dataset.touched = '1'; }
       if (j.ht) $('hteacher').value = j.ht;
       if (j.ton && $('wmtxt_on')) $('wmtxt_on').checked = true;
       if (j.ion && $('wmimg_on')) $('wmimg_on').checked = true;
@@ -941,7 +973,7 @@ progress{width:100%;height:10px;margin-top:10px}
 
   /* ---------- init ---------- */
   (async () => {
-    restore(); syncWm();
+    restore(); syncWm(); syncWmImg();
     items = CFG.templates.map((t, i) => ({ id: 'net-' + t.id, tid: t.id, file: t.file, label: t.label,
       source: 'net', state: 'idle', order: i, pages: null, exact: true }));
     renderFiles();
