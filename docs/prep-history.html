@@ -190,7 +190,8 @@ progress{width:100%;height:10px;margin-top:10px}
   /* ---------- helpers ---------- */
   const digits = s => s.replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1776));
   const clean = s => (s||'').replace(/[\u0000-\u001f\u007f\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,'').replace(/\s+/g,' ').trim();
-  const withPrefix = (s,p) => /^(أ|ا|إ)\s*[\/.]/.test(s) ? s : (p||'أ/') + s;
+  const withPrefix = (s,p) => (/^(أ|ا|إ)\s*[\/.]/.test(s) || /^(مستر|مس\s|د\s*\/|د\.|مهندس|أستاذ|طبيب|م\.)/.test(s))
+    ? s : (p||'أ/') + s;
   const safeName = s => (s||'').replace(/[<>:"/\\|?*]/g,' ').replace(/\s+/g,' ').trim() || 'مدرس';
   const isLtr = s => /^[\s\p{P}\d]*[A-Za-z]/.test(s);
   const fmtSize = b => b > 1048576 ? (b/1048576).toFixed(1)+' ميجا' : Math.max(1,Math.round(b/1024))+' كيلو';
