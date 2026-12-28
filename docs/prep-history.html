@@ -1461,6 +1461,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       #pvPanel #pvwrap canvas{width:100%!important;height:auto!important;box-shadow:0 4px 14px rgba(16,26,53,.12);border-radius:6px}
       #pvPanel #pv-state{font:600 12px/1.6 Cairo,Tahoma,sans-serif;color:#4a5568;margin:6px 0 0}
       #pvPanel.big{width:min(760px,calc(100vw - 24px));height:min(86vh,900px);max-height:86vh}
+      #pvPanel[hidden]{display:none!important}
       #pvPanel.big #pvwrap{max-height:72vh}
       @media (max-width:560px){
         #pvPanel{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;height:72vh;max-height:72vh;border-radius:16px;resize:none}
