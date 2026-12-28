@@ -1404,7 +1404,7 @@ function __bootAdded(){
   if (pbody && pgin) {
     try { pbody.style.touchAction = 'pan-y'; } catch (_) {}
     var hint = document.createElement('div');
-    hint.textContent = 'اسحب في الصفحة يمين/شمال لتقليب الورق — أو اكتب رقم الصفحة.';
+    hint.textContent = 'اسحب في الصفحة أو استخدم زرار السابق/التالي — أو اكتب رقم الصفحة.';
     hint.style.cssText = 'font:600 11px/1.5 Cairo,Tahoma,sans-serif;color:#6b7280;padding:2px 6px 8px;text-align:center';
     pbody.insertBefore(hint, pbody.firstChild);
     var sX = 0, sY = 0, sT = 0, act = false;
@@ -1432,6 +1432,20 @@ function __bootAdded(){
       turn(dx < 0 ? 1 : -1);
     });
   }
+  /* ---- big prev/next buttons (reliable, RTL: prev on the right) ---- */
+  var nav = document.createElement('div');
+  nav.id = 'pvNav';
+  nav.style.cssText = 'display:flex;gap:8px;padding:8px;border-top:1px solid rgba(255,255,255,.15);background:#101a35;flex:0 0 auto';
+  function navBtn(txt, dir) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.textContent = txt;
+    b.style.cssText = 'flex:1;height:48px;border:0;border-radius:12px;background:#2b3d6b;color:#fff;font:800 16px/1 Cairo,Tahoma,sans-serif;cursor:pointer';
+    b.addEventListener('click', function () { turn(dir); });
+    return b;
+  }
+  nav.appendChild(navBtn('‹ السابق', -1));
+  nav.appendChild(navBtn('التالي ›', 1));
+  panel.appendChild(nav);
 })();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', __bootAdded); else __bootAdded();
