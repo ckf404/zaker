@@ -867,6 +867,7 @@ progress{width:100%;height:10px;margin-top:10px}
     const rec = byId($('pvfile').value);
     if (!rec || !rec.buf) { setPv('مفيش ملزمة مختارة للمعاينة.', 'err'); return; }
     const v = readVals();
+    { const _bt = $('btitle'); if (_bt && !_bt.dataset.touched) v.header = Object.assign({}, v.header, { title: fullTitleOf(rec) }); }
     if (!/\p{L}/u.test(v.name)) { setPv('اكتب اسم المدرس الأول.', 'err'); return; }
     await ensureFonts();
     setPv('بنجهّز المعاينة…');
@@ -944,7 +945,8 @@ progress{width:100%;height:10px;margin-top:10px}
       const rec = ready[i];
       setStatus('بجهّز (' + (i+1) + '/' + ready.length + '): ' + rec.label + '…');
       try {
-        const r = await buildOne(rec, v, (n, tot) => {
+        const vRec = (function () { const _bt = $('btitle'); if (_bt && !_bt.dataset.touched) { const c = Object.assign({}, v); c.header = Object.assign({}, v.header, { title: fullTitleOf(rec) }); return c; } return v; })();
+        const r = await buildOne(rec, vRec, (n, tot) => {
           prog.value = donePages + n;
           const dn = donePages + n, el3 = (Date.now() - bT0) / 1000;
           const eta3 = dn > 0 ? Math.round(((totalPages || 0) - dn) * (el3 / dn)) : 0;
@@ -1465,8 +1467,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   var st = document.createElement('style');
   st.textContent = 'html{background:#e9edf4!important} body{background:transparent!important}' +
     '.card,.ctl{background-color:rgba(255,255,255,.74)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(10px)}' +
-    '#pvPanel:not([hidden])~#bgToggle{display:none!important}
-    #bgToggle{position:fixed;bottom:52px;left:8px;z-index:70;background:#101a35;color:#fff;border:0;border-radius:999px;padding:8px 12px;font:800 12px/1 Cairo,Tahoma,sans-serif;box-shadow:0 6px 18px rgba(16,26,53,.28);cursor:pointer}';
+    '#pvPanel:not([hidden])~#bgToggle{display:none!important}' + '#bgToggle{position:fixed;bottom:52px;left:8px;z-index:70;background:#101a35;color:#fff;border:0;border-radius:999px;padding:8px 12px;font:800 12px/1 Cairo,Tahoma,sans-serif;box-shadow:0 6px 18px rgba(16,26,53,.28);cursor:pointer}';
   document.head.appendChild(st);
   var btn = document.createElement('button');
   btn.id = 'bgToggle'; btn.type = 'button'; btn.textContent = 'الخلفية: شغالة';
