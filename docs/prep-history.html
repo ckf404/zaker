@@ -612,8 +612,8 @@ progress{width:100%;height:10px;margin-top:10px}
     for (const it of order) {
       const row = document.createElement('div'); row.className = 'fitem';
       const cb = document.createElement('input'); cb.type = 'checkbox';
-      cb.checked = selected.has(it.id); cb.disabled = it.state !== 'ok';
-      cb.addEventListener('change', () => { cb.checked ? selected.add(it.id) : selected.delete(it.id); refreshPv(); syncGo(); });
+      cb.checked = selected.has(it.id); cb.disabled = it.state === 'loading';
+      cb.addEventListener('change', () => { if (cb.checked) { selected.add(it.id); if (it.source === 'net' && it.state !== 'ok') loadOne(it); } else selected.delete(it.id); refreshPv(); syncGo(); });
       const meta = document.createElement('div'); meta.className = 'fmeta';
       let tag = '';
       if (it.state === 'ok') tag = it.exact === false ? '<span class="tag warn">قالب عام</span>' : '<span class="tag">' + tplOf(it).label + '</span>';
@@ -621,7 +621,7 @@ progress{width:100%;height:10px;margin-top:10px}
       else if (it.state === 'error') tag = '<span class="tag warn">فشل التحميل</span>';
       const sub = it.state === 'ok' ? ((it.fromCache ? 'محفوظة على جهازك · ' : '') + (it.pages ? it.pages + ' صفحة · ' : '') + fmtSize(it.size))
                 : it.state === 'error' ? (it.err || 'مش عارف أحمّله')
-                : 'بيتحمّل من النت…';
+                : 'هيتنزّل لما تختاره';
       meta.innerHTML = '<b>' + it.label.replace(/[<>&]/g,'') + '</b><small>' + sub + '</small>' + tag;
       row.append(cb, meta);
       if (it.state === 'error') {
@@ -759,7 +759,7 @@ progress{width:100%;height:10px;margin-top:10px}
     try { dbPut({ id: 'net-' + it.tid, name: it.file, pages: it.pages || null, size: it.size, buf: it.buf, addedAt: Date.now() }); } catch (_) {}
   }
   async function loadAll() {
-    const pending = items.filter(i => i.source === 'net' && i.state !== 'ok');
+    const pending = items.filter(i => i.source === 'net' && i.state !== 'ok' && selected.has(i.id));
     pending.sort((a, b) => (a.pages || 0) - (b.pages || 0));
     const first = pending.shift();
     if (first) await loadOne(first);
@@ -1461,6 +1461,14 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
       #pvPanel #pv-state{font:600 12px/1.6 Cairo,Tahoma,sans-serif;color:#4a5568;margin:6px 0 0}
       #pvPanel.big{width:min(760px,calc(100vw - 24px));height:min(86vh,900px);max-height:86vh}
       #pvPanel.big #pvwrap{max-height:72vh}
+      @media (max-width:560px){
+        #pvPanel{left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));width:auto;height:72vh;max-height:72vh;border-radius:16px;resize:none}
+        #pvPanel.big{left:8px;right:8px;width:auto;height:88vh;max-height:88vh}
+        #pvPanel #pvBody{flex:1 1 auto;min-height:0;overflow:auto}
+        #pvPanel #pvwrap{flex:1 1 auto;min-height:0;max-height:none;align-items:center}
+        #pvPanel #pvwrap canvas{width:auto!important;max-width:100%!important;max-height:100%!important;height:auto!important}
+        #pvFab{display:none}
+      }
       #pvPanel.drag{transition:none}
       #pvHead button{width:auto!important;max-width:none!important;flex:0 0 auto!important;display:inline-block!important}
       #pvHead span{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important}
