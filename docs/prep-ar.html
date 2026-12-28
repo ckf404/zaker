@@ -155,6 +155,10 @@ progress{width:100%;height:10px;margin-top:10px}
       <div><label for="wmang">الميل <span class="val" id="wmangv">-30°</span></label><input type="range" id="wmang" min="-90" max="90" value="-30"></div>
     </div>
     <div class="row">
+      <div><label for="wmmode">شكل العلامة</label><select id="wmmode"><option value="single">واحدة في النص</option><option value="tile">متكررة على الصفحة</option></select></div>
+      <div><label for="wmgap">التباعد <span class="val" id="wmgapv">1.4</span></label><input type="range" id="wmgap" min="10" max="40" value="14"></div>
+    </div>
+    <div class="row">
       <div><label for="wdx">إزاحة أفقية <span class="val" id="wdxv">0</span></label><input type="range" id="wdx" min="-250" max="250" value="0"></div>
       <div><label for="wdy">إزاحة رأسية <span class="val" id="wdyv">0</span></label><input type="range" id="wdy" min="-350" max="350" value="0"></div>
     </div>
@@ -422,7 +426,24 @@ progress{width:100%;height:10px;margin-top:10px}
       }
     }
     if (wm.text && wm.text.on && emb.wtext) {
-      place(emb.wtext, W * wm.text.size / 100, W / 2 + (wm.text.dx || 0), H / 2 + (wm.text.dy || 0), wm.text.angle, wm.text.opacity);
+      const tw = W * wm.text.size / 100;
+      if (wm.text.mode === 'tile') {
+        const iw = emb.wtext.w || emb.wtext.width || 1, ih = emb.wtext.h || emb.wtext.height || 1;
+        const gap = wm.text.gap || 1.4;
+        const tw2 = Math.max(28, Math.min(tw, W / 2));
+        const th2 = tw2 * ih / iw;
+        const cols = Math.max(2, Math.min(6, Math.round(W / Math.max(40, tw2 * gap))));
+        const rows = Math.max(3, Math.min(9, Math.round(H / Math.max(40, th2 * gap))));
+        const stepX = W / cols, stepY = H / rows;
+        for (let r = 0; r < rows; r++) {
+          const off = (r % 2) ? stepX / 2 : 0;
+          for (let c = 0; c < cols; c++) {
+            place(emb.wtext, tw2, stepX * (c + 0.5) + off, stepY * (r + 0.5), wm.text.angle, wm.text.opacity);
+          }
+        }
+      } else {
+        place(emb.wtext, tw, W / 2 + (wm.text.dx || 0), H / 2 + (wm.text.dy || 0), wm.text.angle, wm.text.opacity);
+      }
     }
   }
 
@@ -461,6 +482,7 @@ progress{width:100%;height:10px;margin-top:10px}
     const wm = {
       text: { on: wmTextOn && !!clean($('wm').value), text: clean($('wm').value),
               size: num('wmsz', 55), opacity: num('wmop', 12) / 100, angle: num('wmang', -30),
+              mode: ($('wmmode') ? $('wmmode').value : 'single'), gap: Math.max(1, num('wmgap', 14) / 10),
               dx: num('wdx', 0), dy: num('wdy', 0) },
       img: { on: wmImgOn && !!logoBytes, size: num('wisize', 40), opacity: num('wiop', 12) / 100,
              angle: num('wiang', -30), repeat: Math.max(1, Math.min(3, num('wirep', 1) || 1)),
@@ -697,6 +719,7 @@ progress{width:100%;height:10px;margin-top:10px}
     $('wmopv').textContent = $('wmop').value + '%';
     $('wmszv').textContent = $('wmsz').value + '%';
     $('wmangv').textContent = $('wmang').value + '°';
+    if ($('wmgapv') && $('wmgap')) $('wmgapv').textContent = (+$('wmgap').value / 10).toFixed(1);
   }
   /* ---------- loading (cache first, then network) ---------- */
   function baseURL() {
@@ -959,7 +982,8 @@ progress{width:100%;height:10px;margin-top:10px}
   $('pick').addEventListener('change', async ev => { await addFiles(ev.target.files); ev.target.value = ''; });
   $('retryall').addEventListener('click', () => { items.filter(i => i.source === 'net' && i.state === 'error').forEach(i => { i.state = 'idle'; }); loadAll(); });
   ['teacher','phone','series','wm'].forEach(id => $(id).addEventListener('input', () => { syncGo(); save(); queuePreview(); }));
-  ['wmop','wmsz','wmang'].forEach(id => $(id).addEventListener('input', () => { syncWm(); save(); queuePreview(); }));
+  ['wmop','wmsz','wmang','wmgap'].forEach(id => { const e = $(id); if (e) e.addEventListener('input', () => { syncWm(); save(); queuePreview(); }); });
+  { const e = $('wmmode'); if (e) e.addEventListener('change', () => { if (e.value === 'tile' && (+$('wmsz').value) > 30) { $('wmsz').value = 22; syncWm(); } save(); queuePreview(); }); }
   function syncWmImg() {
     const g = id => { const e = $(id); return e ? e.value : ''; };
     const set = (id, t) => { const e = $(id); if (e) e.textContent = t; };
