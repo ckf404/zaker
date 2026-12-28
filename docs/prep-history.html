@@ -1489,6 +1489,10 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     bg.style.width = Math.round(bg.width * fit) + 'px';
     bg.style.height = Math.round(bg.height * fit) + 'px';
   }
+  var _pv = document.getElementById('pvPanel');
+  function vis() { try { btn.style.display = (_pv && !_pv.hidden) ? 'none' : ''; } catch (_) {} }
+  if (_pv && window.MutationObserver) { new MutationObserver(vis).observe(_pv, { attributes: true, attributeFilter: ['hidden'] }); }
+  vis();
   setInterval(sync, 700);
   sync();
   function navTo(dir) {
