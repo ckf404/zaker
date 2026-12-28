@@ -57,6 +57,8 @@ progress{width:100%;height:10px;margin-top:10px}
 .empty{font-size:13px;color:#6b7280;border:1px dashed #cfd6e4;border-radius:10px;padding:14px;text-align:center;margin-top:10px}
 #out{white-space:pre-wrap;word-break:break-all;font-size:10px;max-height:120px;overflow:auto}
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#101a35">
 </head>
 <body>
 <a id="backhome" href="/zaker/" style="display:inline-flex;align-items:center;gap:6px;margin:12px 12px 0;background:#fff;color:#1b2440;border:1px solid #d7dee8;border-radius:999px;padding:8px 14px;font:700 13px/1 Cairo,Tahoma,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(16,26,53,.10)">→ الرئيسية</a>
@@ -113,7 +115,7 @@ progress{width:100%;height:10px;margin-top:10px}
     <div class="ctl">
       <div class="ctl-h">اسم المدرس</div>
       <div class="row">
-        <div><label for="nsize">الحجم <span class="val" id="nsizev">20</span>pt</label><input type="range" id="nsize" min="10" max="40" step="0.5" value="20"></div>
+        <div><label for="nsize">الحجم <span class="val" id="nsizev">20</span>pt</label><input type="range" id="nsize" min="8" max="64" step="0.5" value="20"></div>
         <div><label for="nalign">المحاذاة</label><select id="nalign"><option value="center">وسط</option><option value="right">يمين</option><option value="left">شمال</option></select></div>
         <div><label for="ndx">إزاحة أفقية</label><input type="number" id="ndx" value="0" step="1"></div>
         <div><label for="ndy">إزاحة رأسية</label><input type="number" id="ndy" value="0" step="1"></div>
@@ -381,7 +383,7 @@ progress{width:100%;height:10px;margin-top:10px}
     const iw = ink.r - ink.l, ih = ink.b - ink.t;
     let s = (pt > 0 ? pt : img.px) / img.px;
     if (iw * s > bw) s = bw / iw;
-    if (ih * s > bh) s = bh / ih;
+    if (ih * s > bh && !a.noHCap) s = bh / ih;
     const w = img.w * s, h = img.h * s;
     let x0;
     if (a.align === 'right') x0 = box[0] + bw - iw * s;
@@ -430,6 +432,7 @@ progress{width:100%;height:10px;margin-top:10px}
     for (const k of ['cn','cp','h','f','p']) {
       if (slot[k] && emb[k] && tpl.fonts[k]) {
         const a = adj(k) || {};
+        if (k === 'f' || k === 'p') a.noHCap = true;
         drawMark(pg, emb[k], sc(slot[k]), a.size || tpl.fonts[k].size, a);
       }
     }
@@ -1249,6 +1252,119 @@ progress{width:100%;height:10px;margin-top:10px}
     })();
   }
 })();
+
+/* ---------- PWA: install + service worker (added) ---------- */
+function __bootAdded(){
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {}); } catch (_) {}
+  var deferred = null, btn = document.getElementById('installBtn');
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  function paint() {
+    if (!btn) return;
+    if (standalone) { btn.hidden = true; return; }
+    if (deferred) { btn.hidden = false; btn.textContent = 'ثبّت التطبيق'; btn.dataset.mode = 'prompt'; }
+    else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) { btn.hidden = false; btn.textContent = 'إضافة للشاشة الرئيسية'; btn.dataset.mode = 'ios'; }
+    else { btn.hidden = true; }
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; paint(); });
+  window.addEventListener('appinstalled', function () { deferred = null; standalone = true; paint(); });
+  if (btn) btn.addEventListener('click', async function () {
+    if (btn.dataset.mode === 'ios') { alert('من Safari: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».'); return; }
+    if (!deferred) return;
+    deferred.prompt();
+    try { await deferred.userChoice; } catch (_) {}
+    deferred = null; paint();
+  });
+  paint();
+  setTimeout(paint, 1200);
+
+/* ---------- floating preview panel (added) ---------- */
+(function () {
+  var fab = document.getElementById('pvFab');
+  var panel = document.getElementById('pvPanel');
+  var canvas = document.getElementById('pvcanvas');
+  var wrap = document.getElementById('pvwrap');
+  if (!fab || !panel || !canvas || !wrap) return;
+  var home = wrap.parentNode, homeNext = wrap.nextSibling, open = false, big = false;
+  function syncBtn() { fab.classList.toggle('on', open); fab.textContent = open ? '×' : 'معاينة'; }
+  function openPanel() {
+    if (open) return;
+    open = true;
+    panel.hidden = false;
+    panel.appendChild(wrap);
+    wrap.hidden = false;
+    if (document.getElementById('pv-state')) panel.appendChild(document.getElementById('pv-state'));
+    syncBtn();
+    document.getElementById('pvbtn') && document.getElementById('pvbtn').click();
+  }
+  function closePanel() {
+    if (!open) return;
+    open = false;
+    if (homeNext && homeNext.parentNode === home) home.insertBefore(wrap, homeNext); else home.appendChild(wrap);
+    panel.hidden = true;
+    var st = document.getElementById('pv-state');
+    var anchor = document.getElementById('pvopen');
+    if (st && anchor && anchor.parentNode) anchor.parentNode.insertBefore(st, anchor);
+    syncBtn();
+  }
+  fab.addEventListener('click', function () { open ? closePanel() : openPanel(); });
+  var closeBtn = document.getElementById('pvClose');
+  if (closeBtn) closeBtn.addEventListener('click', closePanel);
+  var sizeBtn = document.getElementById('pvSize');
+  if (sizeBtn) sizeBtn.addEventListener('click', function () {
+    big = !big;
+    panel.classList.toggle('big', big);
+    sizeBtn.textContent = big ? 'صغّر' : 'كبّر';
+    document.getElementById('pvbtn') && document.getElementById('pvbtn').click();
+  });
+  // drag by the header (mouse + touch)
+  var head = document.getElementById('pvHead'), sx = 0, sy = 0, px = 0, py = 0, dragging = false;
+  function start(x, y) {
+    dragging = true;
+    var r = panel.getBoundingClientRect();
+    if (!panel.dataset.fixed) { panel.style.left = r.left + 'px'; panel.style.top = r.top + 'px'; panel.style.right = 'auto'; panel.style.bottom = 'auto'; panel.dataset.fixed = '1'; }
+    sx = x; sy = y; px = r.left; py = r.top;
+    panel.classList.add('drag');
+  }
+  function move(x, y) {
+    if (!dragging) return;
+    var nx = Math.max(4, Math.min(window.innerWidth - 90, px + (x - sx)));
+    var ny = Math.max(4, Math.min(window.innerHeight - 60, py + (y - sy)));
+    panel.style.left = nx + 'px'; panel.style.top = ny + 'px';
+  }
+  function end() { dragging = false; panel.classList.remove('drag'); }
+  head.addEventListener('mousedown', function (e) { if (e.target.closest('button')) return; start(e.clientX, e.clientY); e.preventDefault(); });
+  window.addEventListener('mousemove', function (e) { move(e.clientX, e.clientY); });
+  window.addEventListener('mouseup', end);
+  head.addEventListener('touchstart', function (e) { if (e.target.closest('button')) return; var t = e.touches[0]; start(t.clientX, t.clientY); }, { passive: true });
+  head.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (dragging) { move(t.clientX, t.clientY); e.preventDefault(); } }, { passive: false });
+  head.addEventListener('touchend', end);
+})();
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', __bootAdded); else __bootAdded();
 </script>
+
+<a id="installBtn" hidden style="position:fixed;left:12px;bottom:12px;z-index:60;background:#101a35;color:#fff;border:0;border-radius:999px;padding:11px 16px;font:800 13px/1 Cairo,Tahoma,sans-serif;box-shadow:0 8px 22px rgba(16,26,53,.28);text-decoration:none">ثبّت التطبيق</a>
+
+<button id="pvFab" style="position:fixed;right:12px;bottom:12px;z-index:61;background:#101a35;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:800 14px/1 Cairo,Tahoma,sans-serif;box-shadow:0 8px 22px rgba(16,26,53,.28);cursor:pointer">معاينة</button>
+
+<div id="pvPanel" hidden style="position:fixed;left:12px;bottom:70px;z-index:62;width:min(360px,calc(100vw - 24px));max-height:78vh;background:#fff;border:1px solid #d7dee8;border-radius:16px;box-shadow:0 18px 44px rgba(16,26,53,.28);display:flex;flex-direction:column;overflow:hidden;resize:both">
+  <div id="pvHead" style="display:flex;align-items:center;gap:6px;padding:8px 10px;background:#101a35;color:#fff;cursor:move;touch-action:none">
+    <span style="font:800 13px/1 Cairo,Tahoma,sans-serif;flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">المعاينة</span>
+    <button id="pvSize" type="button" style="flex:0 0 auto;min-width:46px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:8px;padding:6px 10px;font:700 12px/1 Cairo,Tahoma,sans-serif;cursor:pointer">كبّر</button>
+    <button id="pvClose" type="button" style="flex:0 0 auto;min-width:38px;background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:8px;padding:6px 10px;font:700 12px/1 Cairo,Tahoma,sans-serif;cursor:pointer">×</button>
+  </div>
+  <div id="pvBody" style="overflow:auto;padding:8px;background:#f6f7fb;flex:1">
+    <style>
+      #pvPanel #pvwrap{max-height:60vh;overflow:auto}
+      #pvPanel #pvwrap canvas{width:100%!important;height:auto!important;box-shadow:0 4px 14px rgba(16,26,53,.12);border-radius:6px}
+      #pvPanel #pv-state{font:600 12px/1.6 Cairo,Tahoma,sans-serif;color:#4a5568;margin:6px 0 0}
+      #pvPanel.big{width:min(760px,calc(100vw - 24px));height:min(86vh,900px);max-height:86vh}
+      #pvPanel.big #pvwrap{max-height:72vh}
+      #pvPanel.drag{transition:none}
+      #pvHead button{width:auto!important;max-width:none!important;flex:0 0 auto!important;display:inline-block!important}
+      #pvHead span{flex:1 1 auto!important;min-width:0!important;white-space:nowrap!important}
+    </style>
+  </div>
+</div>
 </body>
 </html>
