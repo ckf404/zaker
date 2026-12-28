@@ -448,7 +448,9 @@ progress{width:100%;height:10px;margin-top:10px}
     if (!slot) return;
     if (slot.s && emb.hd && tpl.fonts.s) {
       const a = adj('s') || {};
-      drawMark(pg, emb.hd, sc(slot.s), a.size || tpl.fonts.s.size, a);
+      const bx = sc(slot.s), bh = bx[3] - bx[1], inset = bh * 0.07;
+      const box2 = [bx[0], bx[1] + inset, bx[2], bx[3] - inset];
+      drawMark(pg, emb.hd, box2, 1000, a);
     }
     for (const k of ['cn','cp','h','f','p']) {
       if (slot[k] && emb[k] && tpl.fonts[k]) {
@@ -1445,6 +1447,68 @@ function __bootAdded(){
 })();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', __bootAdded); else __bootAdded();
+
+/* ---------- live preview as page background (added) ---------- */
+(function () {
+  var cv = document.getElementById('pvcanvas');
+  if (!cv || document.getElementById('bgLayer')) return;
+  var on = true;
+  try { on = localStorage.getItem('zaker-bg') !== '0'; } catch (_) {}
+  var layer = document.createElement('div');
+  layer.id = 'bgLayer';
+  layer.style.cssText = 'position:fixed;inset:0;z-index:-1;display:flex;align-items:center;justify-content:center;background:#e9edf4;overflow:hidden';
+  var bg = document.createElement('canvas');
+  bg.id = 'bgCanvas';
+  bg.style.cssText = 'max-width:100vw;max-height:100vh;opacity:.96';
+  layer.appendChild(bg);
+  document.body.insertBefore(layer, document.body.firstChild);
+  var st = document.createElement('style');
+  st.textContent = 'html{background:#e9edf4!important} body{background:transparent!important}' +
+    '.card,.ctl{background-color:rgba(255,255,255,.93)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}' +
+    '#bgToggle{position:fixed;top:8px;left:8px;z-index:70;background:#101a35;color:#fff;border:0;border-radius:999px;padding:8px 12px;font:800 12px/1 Cairo,Tahoma,sans-serif;box-shadow:0 6px 18px rgba(16,26,53,.28);cursor:pointer}';
+  document.head.appendChild(st);
+  var btn = document.createElement('button');
+  btn.id = 'bgToggle'; btn.type = 'button'; btn.textContent = 'الخلفية: شغالة';
+  document.body.appendChild(btn);
+  function paint() {
+    layer.style.display = on ? 'flex' : 'none';
+    document.documentElement.style.background = on ? '#e9edf4' : '';
+    document.body.style.background = on ? 'transparent' : '';
+    btn.textContent = on ? 'الخلفية: شغالة' : 'الخلفية: مقفولة';
+  }
+  btn.addEventListener('click', function () { on = !on; try { localStorage.setItem('zaker-bg', on ? '1' : '0'); } catch (_) {} paint(); });
+  function sync() {
+    if (!on || !cv.width) return;
+    if (bg.width !== cv.width || bg.height !== cv.height) { bg.width = cv.width; bg.height = cv.height; }
+    var g = bg.getContext('2d');
+    g.clearRect(0, 0, bg.width, bg.height);
+    try { g.drawImage(cv, 0, 0); } catch (_) {}
+    var fit = Math.min(window.innerWidth / bg.width, window.innerHeight / bg.height);
+    bg.style.width = Math.round(bg.width * fit) + 'px';
+    bg.style.height = Math.round(bg.height * fit) + 'px';
+  }
+  setInterval(sync, 700);
+  sync();
+  function navTo(dir) {
+    var n = document.getElementById('pvNav');
+    if (!n || !n.children.length) return;
+    var b = dir > 0 ? n.children[1] : n.children[0];
+    if (b) b.click();
+  }
+  var sx = 0, sy = 0, act = false;
+  layer.addEventListener('touchstart', function (e) {
+    if (e.touches.length !== 1) { act = false; return; }
+    var t = e.touches[0]; sx = t.clientX; sy = t.clientY; act = true;
+  }, { passive: true });
+  layer.addEventListener('touchend', function (e) {
+    if (!act) return; act = false;
+    var t = e.changedTouches[0]; if (!t) return;
+    var dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 25 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    navTo(dx < 0 ? 1 : -1);
+  }, { passive: true });
+  paint();
+})();
 </script>
 
 <a id="installBtn" hidden style="position:fixed;left:12px;bottom:12px;z-index:60;background:#101a35;color:#fff;border:0;border-radius:999px;padding:11px 16px;font:800 13px/1 Cairo,Tahoma,sans-serif;box-shadow:0 8px 22px rgba(16,26,53,.28);text-decoration:none">ثبّت التطبيق</a>
