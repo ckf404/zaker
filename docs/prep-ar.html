@@ -1357,6 +1357,56 @@ function __bootAdded(){
   head.addEventListener('touchstart', function (e) { if (e.target.closest('button')) return; var t = e.touches[0]; start(t.clientX, t.clientY); }, { passive: true });
   head.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (dragging) { move(t.clientX, t.clientY); e.preventDefault(); } }, { passive: false });
   head.addEventListener('touchend', end);
+  /* ---- swipe to turn pages inside the preview (touch first, mouse too) ---- */
+  var pbody = document.getElementById('pvBody');
+  var pgin = document.getElementById('pvpage');
+  function maxPages() {
+    var sel = document.getElementById('pvfile');
+    var o = sel && sel.options[sel.selectedIndex];
+    var m = o ? /\((\d+)\)\s*$/.exec(o.textContent || '') : null;
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  function turn(dir) {
+    if (!pgin) return;
+    var cur = parseInt(pgin.value, 10) || 1, mx = maxPages(), nx = cur + dir;
+    if (nx < 1) nx = 1;
+    if (mx && nx > mx) nx = mx;
+    if (nx === cur) return;
+    pgin.value = nx;
+    pgin.dispatchEvent(new Event('input', { bubbles: true }));
+    var st = document.getElementById('pv-state');
+    if (st) { st.textContent = 'صفحة ' + nx + (mx ? ' من ' + mx : '') + ' — بقلّب…'; st.className = 'status'; }
+  }
+  if (pbody && pgin) {
+    try { pbody.style.touchAction = 'pan-y'; } catch (_) {}
+    var hint = document.createElement('div');
+    hint.textContent = 'اسحب في الصفحة يمين/شمال لتقليب الورق — أو اكتب رقم الصفحة.';
+    hint.style.cssText = 'font:600 11px/1.5 Cairo,Tahoma,sans-serif;color:#6b7280;padding:2px 6px 8px;text-align:center';
+    pbody.insertBefore(hint, pbody.firstChild);
+    var sX = 0, sY = 0, sT = 0, act = false;
+    pbody.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { act = false; return; }
+      var t = e.touches[0]; sX = t.clientX; sY = t.clientY; sT = Date.now(); act = true;
+    }, { passive: true });
+    pbody.addEventListener('touchend', function (e) {
+      if (!act) return; act = false;
+      var t = e.changedTouches[0]; if (!t) return;
+      var dx = t.clientX - sX, dy = t.clientY - sY;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      if (Date.now() - sT > 900) return;
+      turn(dx < 0 ? 1 : -1);
+    }, { passive: true });
+    var mDown = false, mX = 0, mY = 0;
+    pbody.addEventListener('mousedown', function (e) { if (e.button !== 0) return; mDown = true; mX = e.clientX; mY = e.clientY; });
+    window.addEventListener('mouseup', function (e) {
+      if (!mDown) return; mDown = false;
+      var dx = e.clientX - mX, dy = e.clientY - mY;
+      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      var el = document.elementFromPoint(e.clientX, e.clientY);
+      if (!el || !pbody.contains(el)) return;
+      turn(dx < 0 ? 1 : -1);
+    });
+  }
 })();
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', __bootAdded); else __bootAdded();
