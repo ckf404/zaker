@@ -392,8 +392,20 @@ progress{width:100%;height:10px;margin-top:10px}
     ctx.fillStyle = st.color || '#000';
     lines.forEach((l, i) => ctx.fillText(l, c.width / 2, pad + lineH * i + Math.round(px * 0.86)));
     const jpeg = !!st.bg;
+    let l = 0, t = 0, r = c.width, bo = c.height;
+    try {
+      const px4 = ctx.getImageData(0, 0, c.width, c.height).data;
+      const bgc = st.bg ? [parseInt(st.bg.substr(1,2),16), parseInt(st.bg.substr(3,2),16), parseInt(st.bg.substr(5,2),16)] : null;
+      let x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+      for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+        const i4 = (y * c.width + x) * 4;
+        const on = bgc ? (Math.abs(px4[i4]-bgc[0]) + Math.abs(px4[i4+1]-bgc[1]) + Math.abs(px4[i4+2]-bgc[2]) > 120) : px4[i4+3] > 40;
+        if (on) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 >= 0) { l = x0; t = y0; r = x1 + 1; bo = y1 + 1; }
+    } catch (_) {}
     return { png: c.toDataURL(jpeg ? 'image/jpeg' : 'image/png', 0.95), jpeg, w: c.width, h: c.height,
-             px, pad, ink: { l: 0, t: 0, r: c.width, b: c.height } };
+             px, pad, ink: { l, t, r, b: bo } };
   }
 
   function drawMark(page, img, box, pt, a) {
