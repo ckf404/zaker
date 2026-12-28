@@ -1567,7 +1567,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
         #pvPanel #pvBody{flex:1 1 auto;min-height:0;overflow:auto}
         #pvPanel #pvwrap{flex:1 1 auto;min-height:0;max-height:none;align-items:center}
         #pvPanel #pvwrap canvas{width:auto!important;max-width:100%!important;max-height:100%!important;height:auto!important}
-        #pvFab{display:none}
+        #pvFab{bottom:calc(12px + env(safe-area-inset-bottom))}
       }
       #pvPanel.drag{transition:none}
       #pvHead button{width:auto!important;max-width:none!important;flex:0 0 auto!important;display:inline-block!important}
