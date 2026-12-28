@@ -1337,7 +1337,8 @@ function __bootAdded(){
     var _pb = document.getElementById('pvBody') || panel;
     _pb.appendChild(wrap);
     wrap.hidden = false;
-    if (document.getElementById('pv-state')) panel.appendChild(document.getElementById('pv-state'));
+    var _st = document.getElementById('pv-state');
+    if (_st) { var _nv = document.getElementById('pvNav'); if (_nv && _nv.parentNode === panel) panel.insertBefore(_st, _nv); else panel.appendChild(_st); }
     syncBtn();
     document.getElementById('pvbtn') && document.getElementById('pvbtn').click();
   }
@@ -1445,8 +1446,8 @@ function __bootAdded(){
     b.addEventListener('click', function () { turn(dir); });
     return b;
   }
-  nav.appendChild(navBtn('‹ السابق', -1));
-  nav.appendChild(navBtn('التالي ›', 1));
+  nav.appendChild(navBtn('السابق ›', -1));
+  nav.appendChild(navBtn('‹ التالي', 1));
   panel.appendChild(nav);
 })();
 }
