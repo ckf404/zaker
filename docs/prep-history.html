@@ -1326,7 +1326,8 @@ function __bootAdded(){
     if (open) return;
     open = true;
     panel.hidden = false;
-    panel.appendChild(wrap);
+    var _pb = document.getElementById('pvBody') || panel;
+    _pb.appendChild(wrap);
     wrap.hidden = false;
     if (document.getElementById('pv-state')) panel.appendChild(document.getElementById('pv-state'));
     syncBtn();
