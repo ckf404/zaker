@@ -187,8 +187,10 @@ progress{width:100%;height:10px;margin-top:10px}
 <div class="card">
   <h2>٥. التجهيز</h2>
   <button id="go" disabled>جهّز المختار</button>
+  <button class="ghost" id="offbtn" style="margin-top:8px">حمّل الملفات للاستخدام أوفلاين</button>
   <progress id="progress" value="0" max="100" hidden></progress>
   <div class="status" id="status"></div>
+  <div class="status" id="bprog" hidden></div>
   <div id="results"></div>
   <button class="ghost" id="zipbtn" hidden>نزّل الكل في ملف ZIP</button>
 </div>
@@ -490,7 +492,7 @@ progress{width:100%;height:10px;margin-top:10px}
         dir: (k === 'p' || k === 'cp') ? 'ltr' : (isLtr(value) ? 'ltr' : 'rtl'),
         bg: bgOf(tpl, k)
       });
-      const mk = makeMark(value, st2);
+      const mk = cached('mk|' + k + '|' + value + '|' + JSON.stringify(st2), () => makeMark(value, st2));
       const img = mk.jpeg ? await doc.embedJpg(mk.png) : await doc.embedPng(mk.png);
       img.w = mk.w; img.h = mk.h; img.px = mk.px; img.pad = mk.pad; img.ink = mk.ink;
       emb[k] = img;
@@ -667,24 +669,38 @@ progress{width:100%;height:10px;margin-top:10px}
     const cacheId = 'net-' + it.tid;
     try {
       const cached = await dbGet(cacheId);
-      if (cached && cached.buf && cached.pages) {
-        it.buf = cached.buf; it.pages = cached.pages; it.size = cached.size; it.state = 'ok'; it.exact = true;
-        if (!selected.size) selected.add(it.id); else selected.add(it.id);
+      if (cached && cached.buf && cached.buf.byteLength) {
+        it.buf = cached.buf; it.pages = cached.pages || null; it.size = cached.size || cached.buf.byteLength;
+        it.state = 'ok'; it.exact = true; it.fromCache = true;
+        selected.add(it.id);
         renderFiles(); refreshPv(); syncGo(); return;
       }
     } catch (_) {}
-    try {
-      const res = await fetch(baseURL() + it.file, { cache: 'no-cache' });
-      if (!res.ok) throw new Error('السيرفر رد ' + res.status);
-      const buf = await res.arrayBuffer();
-      if (String.fromCharCode(...new Uint8Array(buf.slice(0, 5))) !== '%PDF-') throw new Error('الملف مش PDF');
-      it.pages = null; it.size = buf.byteLength; it.exact = true; it.buf = buf; it.state = 'ok';
-      selected.add(it.id);
-      try { await dbPut({ id: cacheId, name: it.file, pages: null, size: it.size, buf, addedAt: Date.now() }); } catch (_) {}
-    } catch (e) {
-      it.state = 'error'; it.err = (e && e.message) ? e.message.slice(0, 90) : 'فشل التحميل';
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        it.tries = attempt; renderFiles();
+        const res = await fetch(baseURL() + it.file, { cache: attempt === 1 ? 'default' : 'reload' });
+        if (!res.ok) throw new Error('السيرفر رد ' + res.status);
+        const buf = await res.arrayBuffer();
+        if (String.fromCharCode(...new Uint8Array(buf.slice(0, 5))) !== '%PDF-') throw new Error('الملف مش PDF');
+        it.pages = it.pages || null; it.size = buf.byteLength; it.exact = true; it.buf = buf;
+        it.state = 'ok'; it.err = ''; it.tries = 0;
+        selected.add(it.id);
+        try { await dbPut({ id: cacheId, name: it.file, pages: it.pages || null, size: it.size, buf, addedAt: Date.now() }); } catch (_) {}
+        lastErr = null;
+        break;
+      } catch (e) {
+        lastErr = e;
+        if (attempt < 3) { it.state = 'loading'; it.err = 'محاولة ' + attempt + ' فشلت — بعيد المحاولة…'; renderFiles(); await new Promise(r => setTimeout(r, 700 * attempt)); }
+      }
     }
+    if (lastErr) { it.state = 'error'; it.err = (lastErr && lastErr.message) ? lastErr.message.slice(0, 90) : 'فشل التحميل'; }
     renderFiles(); refreshPv(); syncGo();
+  }
+  function saveMeta(it) {
+    if (!it || it.source !== 'net' || !it.buf) return;
+    try { dbPut({ id: 'net-' + it.tid, name: it.file, pages: it.pages || null, size: it.size, buf: it.buf, addedAt: Date.now() }); } catch (_) {}
   }
   async function loadAll() {
     const pending = items.filter(i => i.source === 'net' && i.state !== 'ok');
@@ -798,7 +814,7 @@ progress{width:100%;height:10px;margin-top:10px}
     try {
       const doc = await PDFLib.PDFDocument.load(rec.buf.slice(0), { updateMetadata: false });
       const n = doc.getPageCount();
-      if (!rec.pages) { rec.pages = n; rec.exact = tplFor(n).exact; }
+      if (!rec.pages) { rec.pages = n; rec.exact = tplFor(n).exact; saveMeta(rec); }
       const tpl = tplOf(rec);
       let idx = parseInt($('pvpage').value || '1', 10) - 1;
       if (!(idx >= 0 && idx < n)) idx = Math.min(1, n - 1);
@@ -823,15 +839,16 @@ progress{width:100%;height:10px;margin-top:10px}
   }
   function queuePreview() { clearTimeout(pvTimer); pvTimer = setTimeout(buildPreview, 500); }
   /* ---------- build ---------- */
-  async function buildOne(rec, v) {
+  async function buildOne(rec, v, onPage) {
     const doc = await PDFLib.PDFDocument.load(rec.buf.slice(0), { updateMetadata: false });
-    if (!rec.pages) { rec.pages = doc.getPageCount(); rec.exact = tplFor(rec.pages).exact; }
+    if (!rec.pages) { rec.pages = doc.getPageCount(); rec.exact = tplFor(rec.pages).exact; saveMeta(rec); }
     const tpl = tplOf(rec);
     const emb = await makeEmb(doc, tpl, v);
     const pages = doc.getPages();
     for (let i = 0; i < pages.length; i++) {
       stampPage(pages[i], slotOf(tpl, i), emb, tpl, v.wm);
-      if (i % 20 === 0) await new Promise(r => setTimeout(r, 0));
+      if (onPage) onPage(i + 1, pages.length);
+      if (i % 8 === 0) await new Promise(r => setTimeout(r, 0));
     }
     const out = await doc.save();
     const fname = safeName(clean($('teacher').value)) + ' - ' + tpl.fileLabel + '.pdf';
@@ -847,12 +864,33 @@ progress{width:100%;height:10px;margin-top:10px}
     if (!list.length) { setStatus('اختار ملزمة واحدة على الأقل.', 'err'); return; }
     $('go').disabled = true; $('zipbtn').hidden = true; $('results').innerHTML = '';
     lastResults = [];
-    const prog = $('progress'); prog.hidden = false; prog.max = list.length; prog.value = 0;
-    for (let i = 0; i < list.length; i++) {
-      const rec = list[i];
-      setStatus('بجهّز (' + (i+1) + '/' + list.length + '): ' + rec.label + '…');
+    // any selected booklet whose bytes are missing: fetch it now, with retries, before building
+    for (const rec of list) {
+      if (rec.buf) continue;
+      setStatus('بنجيب «' + rec.label + '» من النت…');
+      await loadOne(rec);
+      if (rec.state !== 'ok') {
+        const row = document.createElement('div'); row.className = 'result';
+        row.innerHTML = '<div><b>' + String(rec.label).replace(/[<>&]/g,'') + '</b><br><small style="color:#a4232b">الملف مش موجود أو التحميل فشل (' +
+          String(rec.err || '').replace(/[<>&]/g,'') + ') — جرّب زرار «إعادة محاولة» في القايمة.</small></div>';
+        $('results').append(row);
+      }
+    }
+    const ready = list.filter(r => r.buf && r.state === 'ok');
+    const totalPages = ready.reduce((s, r) => { const tp = (CFG.templates || []).find(t => t.id === r.tid); return s + (r.pages || (tp && tp.pages) || 0); }, 0);
+    const prog = $('progress'); prog.hidden = false; prog.max = Math.max(1, totalPages); prog.value = 0;
+    const bp = $('bprog'); if (bp) bp.hidden = false;
+    let donePages = 0;
+    for (let i = 0; i < ready.length; i++) {
+      const rec = ready[i];
+      setStatus('بجهّز (' + (i+1) + '/' + ready.length + '): ' + rec.label + '…');
       try {
-        const r = await buildOne(rec, v);
+        const r = await buildOne(rec, v, (n, tot) => {
+          prog.value = donePages + n;
+          if (bp) bp.textContent = 'الملف ' + (i+1) + ' من ' + ready.length + ' · صفحات: ' + (donePages + n) + ' / ' + (totalPages || '؟') +
+            ' · باقي ' + Math.max(0, (totalPages || 0) - (donePages + n)) + ' صفحة';
+        });
+        donePages += (r.pages || 0);
         lastResults.push(r);
         const url = URL.createObjectURL(new Blob([r.data], { type: 'application/pdf' }));
         const row = document.createElement('div'); row.className = 'result';
@@ -866,8 +904,8 @@ progress{width:100%;height:10px;margin-top:10px}
         row.innerHTML = '<div><b>' + rec.label.replace(/[<>&]/g,'') + '</b><br><small style="color:#a4232b">وقف: ' + String(e && e.message || e).replace(/[<>&]/g,'') + '</small></div>';
         $('results').append(row);
       }
-      prog.value = i + 1;
     }
+    if (bp) bp.hidden = true;
     $('zipbtn').hidden = lastResults.length === 0;
     setStatus(lastResults.length ? ('خلصت: ' + lastResults.length + ' ملزمة جاهزة للتنزيل.') : 'مفيش ملف اتجهّز.', lastResults.length ? 'ok' : 'err');
     $('go').disabled = false;
@@ -946,6 +984,20 @@ progress{width:100%;height:10px;margin-top:10px}
   $('pvpage').addEventListener('input', queuePreview);
   $('pvbtn').addEventListener('click', buildPreview);
   $('go').addEventListener('click', buildSelected);
+  { const ob = $('offbtn');
+    if (ob) ob.addEventListener('click', async () => {
+      const net = items.filter(i => i.source === 'net');
+      ob.disabled = true;
+      try {
+        for (let i = 0; i < net.length; i++) {
+          const it = net[i];
+          if (it.state !== 'ok' || !it.buf) { setStore('بحمّل للاستخدام أوفلاين (' + (i+1) + '/' + net.length + '): ' + it.label); await loadOne(it); }
+          else { setStore('محفوظ على الجهاز (' + (i+1) + '/' + net.length + '): ' + it.label); }
+        }
+        const okN = net.filter(i => i.state === 'ok').length;
+        setStore(okN === net.length ? ('تم: ' + okN + ' ملزمة محفوظة على الجهاز — التجهيز هيشتغل من غير نت.') : ('محفوظ ' + okN + ' من ' + net.length + ' — اللي فشل فيه زرار «إعادة محاولة».'), okN === net.length ? 'ok' : 'err');
+      } finally { ob.disabled = false; }
+    }); }
   $('zipbtn').addEventListener('click', () => {
     if (!lastResults.length) return;
     const blob = zipStore(lastResults.map(r => ({ name: r.name, data: r.data })));
