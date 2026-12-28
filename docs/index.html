@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ذاكر — ملازمك جاهزة في دقيقة</title>
 <meta name="theme-color" content="#101a35">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
   :root{
     --navy:#101a35; --ink:#1b2440; --muted:#64748b; --line:#e2e8f0; --bg:#f6f7fb;
@@ -91,6 +92,7 @@
 <header class="hero">
   <div class="logo"><span class="dot">ذ</span> ذاكر</div>
   <p>ملازمك جاهزة في دقيقة — اختار المادة وجهّز ملزمتك</p>
+  <button id="installBtn" hidden style="margin-top:14px;background:#fff;color:#1b2440;border:0;border-radius:999px;padding:11px 18px;font:800 13.5px/1 Cairo,Tahoma,sans-serif;box-shadow:0 8px 20px rgba(0,0,0,.18);cursor:pointer">ثبّت التطبيق</button>
   <div class="stats">
     <span>٢٣ ملزمة جاهزة</span>
     <span>مدرّس واحد لكل الملازم</span>
@@ -193,5 +195,30 @@
   </footer>
 </div>
 
+
+<script>
+(function () {
+  try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {}); } catch (_) {}
+  var deferred = null, btn = document.getElementById('installBtn');
+  var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+  function paint() {
+    if (!btn) return;
+    if (standalone) { btn.hidden = true; return; }
+    if (deferred) { btn.hidden = false; btn.textContent = 'ثبّت التطبيق'; btn.dataset.mode = 'prompt'; }
+    else if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) { btn.hidden = false; btn.textContent = 'إضافة للشاشة الرئيسية'; btn.dataset.mode = 'ios'; }
+    else { btn.hidden = true; }
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; paint(); });
+  window.addEventListener('appinstalled', function () { deferred = null; standalone = true; paint(); });
+  if (btn) btn.addEventListener('click', async function () {
+    if (btn.dataset.mode === 'ios') { alert('من Safari: زرار المشاركة ← «إضافة إلى الشاشة الرئيسية».'); return; }
+    if (!deferred) return;
+    deferred.prompt();
+    try { await deferred.userChoice; } catch (_) {}
+    deferred = null; paint();
+  });
+  paint(); setTimeout(paint, 1200);
+})();
+</script>
 </body>
 </html>
