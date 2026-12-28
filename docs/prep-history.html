@@ -659,10 +659,10 @@ progress{width:100%;height:10px;margin-top:10px}
     if (ss) ss.textContent = order.length
       ? ('ملفات ' + STAGE_NAMES[stage] + ': ' + order.length + ' — افتح الصف وعلّم على اللي هتجهّزه.')
       : ('ملفات ' + STAGE_NAMES[stage] + ' لسه بتتجمّع — مفيش ملفات مرفوعة في المرحلة دي لحد دلوقتي.');
-    const GROUP_NAMES = { p4: 'رابعة ابتدائي', p5: 'خامسة ابتدائي', p6: 'سادسة ابتدائي', sec: 'تانية بكالوريا', prep: 'المرحلة الإعدادية' };
+    const GROUP_NAMES = { p4: 'رابعة ابتدائي', p5: 'خامسة ابتدائي', p6: 'سادسة ابتدائي', s1: 'أولى إعدادي', s2: 'تانية إعدادي', s3: 'تالتة إعدادي', sec: 'تانية بكالوريا', prep: 'المرحلة الإعدادية' };
     const groups = new Map();
     for (const it of order) {
-      const g = (it.tid && /^p[456]/.test(it.tid)) ? it.tid.slice(0,2) : (it.stage || 'sec');
+      const g = (it.tid && /^(p[456]|s[123])/.test(it.tid)) ? it.tid.slice(0,2) : (it.stage || 'sec');
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(it);
     }
