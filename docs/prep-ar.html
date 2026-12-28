@@ -1470,7 +1470,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   var st = document.createElement('style');
   st.textContent = 'html{background:#e9edf4!important} body{background:transparent!important}' +
     '.card,.ctl{background-color:rgba(255,255,255,.74)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(10px)}' +
-    '#bgToggle{position:fixed;bottom:52px;left:8px;z-index:70;background:#101a35;color:#fff;border:0;border-radius:999px;padding:8px 12px;font:800 12px/1 Cairo,Tahoma,sans-serif;box-shadow:0 6px 18px rgba(16,26,53,.28);cursor:pointer}';
+    '#pvPanel:not([hidden])~#bgToggle{display:none!important}
+    #bgToggle{position:fixed;bottom:52px;left:8px;z-index:70;background:#101a35;color:#fff;border:0;border-radius:999px;padding:8px 12px;font:800 12px/1 Cairo,Tahoma,sans-serif;box-shadow:0 6px 18px rgba(16,26,53,.28);cursor:pointer}';
   document.head.appendChild(st);
   var btn = document.createElement('button');
   btn.id = 'bgToggle'; btn.type = 'button'; btn.textContent = 'الخلفية: شغالة';
