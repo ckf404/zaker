@@ -1512,11 +1512,12 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     g.clearRect(0, 0, bg.width, bg.height);
     try { g.drawImage(cv, 0, 0); } catch (_) {}
     var fit = Math.min(window.innerWidth / bg.width, window.innerHeight / bg.height);
+    vis();
     bg.style.width = Math.round(bg.width * fit) + 'px';
     bg.style.height = Math.round(bg.height * fit) + 'px';
   }
   var _pv = document.getElementById('pvPanel');
-  function vis() { try { btn.style.display = (_pv && !_pv.hidden) ? 'none' : ''; } catch (_) {} }
+  function vis() { try { var pv = document.getElementById('pvPanel'); btn.style.display = (pv && !pv.hidden) ? 'none' : ''; } catch (_) {} }
   if (_pv && window.MutationObserver) { new MutationObserver(vis).observe(_pv, { attributes: true, attributeFilter: ['hidden'] }); }
   vis();
   setInterval(sync, 700);
