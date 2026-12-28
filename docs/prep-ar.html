@@ -1469,17 +1469,40 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   document.body.insertBefore(layer, document.body.firstChild);
   var st = document.createElement('style');
   st.textContent = 'html{background:#e9edf4!important} body{background:transparent!important}' +
-    '.card,.ctl{background-color:rgba(255,255,255,.74)!important;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(10px)}' +
+    '.card{background-color:rgba(255,255,255,.42)!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}' + '.ctl,.fitem{background-color:rgba(255,255,255,.38)!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}' + '.ctl input,.ctl select,.ctl textarea,input[type=text],input[type=number],select,textarea{background-color:rgba(255,255,255,.62)!important}' + '.card h2,.card label,.ctl label{text-shadow:0 1px 2px rgba(255,255,255,.85)}-webkit-backdrop-filter:blur(10px)}' +
     '#pvPanel:not([hidden])~#bgToggle{display:none!important}' + '#bgToggle{position:fixed;bottom:52px;left:8px;z-index:70;background:#101a35;color:#fff;border:0;border-radius:999px;padding:8px 12px;font:800 12px/1 Cairo,Tahoma,sans-serif;box-shadow:0 6px 18px rgba(16,26,53,.28);cursor:pointer}';
   document.head.appendChild(st);
   var btn = document.createElement('button');
-  btn.id = 'bgToggle'; btn.type = 'button'; btn.textContent = 'الخلفية: شغالة';
+  btn.id = 'bgToggle'; btn.type = 'button'; btn.textContent = '▣';
+  btn.title = 'الخلفية';
+  btn.style.cssText = 'position:fixed;right:10px;top:42%;z-index:70;width:46px;height:46px;border-radius:50%;border:2px solid #fff;background:#101a35;color:#fff;font:800 18px/1 Cairo,Tahoma,sans-serif;box-shadow:0 8px 22px rgba(16,26,53,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none';
   document.body.appendChild(btn);
+  (function () {
+    var dx0 = 0, dy0 = 0, bx = 0, by = 0, moved = false, down = false;
+    btn.addEventListener('pointerdown', function (e) {
+      down = true; moved = false;
+      var r = btn.getBoundingClientRect();
+      btn.style.left = r.left + 'px'; btn.style.top = r.top + 'px'; btn.style.right = 'auto';
+      bx = r.left; by = r.top; dx0 = e.clientX; dy0 = e.clientY;
+      try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    btn.addEventListener('pointermove', function (e) {
+      if (!down) return;
+      var nx = bx + (e.clientX - dx0), ny = by + (e.clientY - dy0);
+      if (Math.abs(e.clientX - dx0) > 5 || Math.abs(e.clientY - dy0) > 5) moved = true;
+      nx = Math.max(4, Math.min(window.innerWidth - 50, nx));
+      ny = Math.max(4, Math.min(window.innerHeight - 50, ny));
+      btn.style.left = nx + 'px'; btn.style.top = ny + 'px';
+    });
+    btn.addEventListener('pointerup', function () { down = false; });
+    btn.addEventListener('click', function (e) { if (moved) { e.preventDefault(); e.stopPropagation(); } });
+  })();
   function paint() {
     layer.style.display = on ? 'flex' : 'none';
     document.documentElement.style.background = on ? '#e9edf4' : '';
     document.body.style.background = on ? 'transparent' : '';
-    btn.textContent = on ? 'الخلفية: شغالة' : 'الخلفية: مقفولة';
+    btn.textContent = on ? '▣' : '▢';
+    btn.style.background = on ? '#101a35' : 'rgba(16,26,53,.45)';
   }
   btn.addEventListener('click', function () { on = !on; try { localStorage.setItem('zaker-bg', on ? '1' : '0'); } catch (_) {} paint(); });
   function sync() {
