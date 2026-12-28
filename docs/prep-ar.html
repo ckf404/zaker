@@ -83,6 +83,17 @@ progress{width:100%;height:10px;margin-top:10px}
 
 <div class="card">
   <h2>٢. بيانات المدرس</h2>
+  <div class="ctl">
+    <div class="ctl-h">المدرسون المحفوظون — بروفايل كامل (البيانات + العلامات المائية + الإعدادات)</div>
+    <div class="row">
+      <div><label for="tsel">اختار مدرس محفوظ</label><select id="tsel"></select></div>
+      <div style="flex:0 0 auto"><button class="ghost" id="tsave" style="margin-top:22px">حفظ / تحديث البروفايل</button></div>
+      <div style="flex:0 0 auto"><button class="ghost" id="tdel" style="margin-top:22px">حذف</button></div>
+    </div>
+    <div class="tchips" id="tlist"></div>
+    <p class="status" id="tstate"></p>
+  </div>
+  <style>.tchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}.tchips button{padding:6px 12px;font-size:13px;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#14213d;cursor:pointer}.tchips button.on{background:#14213d;color:#fff;border-color:#14213d}</style>
   <label for="teacher">اسم المدرس</label>
   <input type="text" id="teacher" placeholder="مثال: رحاب مكرم" autocomplete="off">
   <label for="phone">رقم التليفون</label>
@@ -562,7 +573,7 @@ progress{width:100%;height:10px;margin-top:10px}
   }
   /* ---------- state ---------- */
   const BASE = CFG.base;
-  let items = [], selected = new Set(), logoBytes = null, previewUrl = null, pvTimer = null, lastResults = [];
+  let items = [], selected = new Set(), logoBytes = null, logoDataUrl = null, teachId = null, previewUrl = null, pvTimer = null, lastResults = [];
   let pvBuilding = false, pvAgain = false;
   const byId = id => items.find(x => x.id === id);
 
@@ -917,9 +928,9 @@ progress{width:100%;height:10px;margin-top:10px}
   }
   $('wmimg').addEventListener('change', async ev => {
     const f = ev.target.files[0];
-    logoBytes = null; wmWarn('');
+    logoBytes = null; logoDataUrl = null; wmWarn('');
     if (f) {
-      try { logoBytes = await toPngBytes(f); }
+      try { logoBytes = await toPngBytes(f); logoDataUrl = await pngThumb(logoBytes).catch(() => null); }
       catch (e) { logoBytes = null; wmWarn('الصورة دي مش قابلة للقراءة (' + (e && e.message || e) + ') — المعاينة هتشتغل من غير علامة مائية.'); }
     }
     queuePreview();
@@ -987,6 +998,144 @@ progress{width:100%;height:10px;margin-top:10px}
         .forEach((id, i) => { if ($(id) && j.x[i] !== '') $(id).value = j.x[i]; });
     } catch (_) {}
   }
+  /* ---------- teacher profiles (full snapshot) ---------- */
+  const TEACH_KEY = 'prep-ar-teachers';
+  function tState(msg, kind) {
+    const el = $('tstate'); if (!el) return;
+    el.textContent = msg || '';
+    el.className = 'status' + (kind ? ' ' + kind : '');
+  }
+  function loadTeachers() {
+    try { const a = JSON.parse(localStorage.getItem(TEACH_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+    catch (_) { return []; }
+  }
+  function storeTeachers(list) {
+    try { localStorage.setItem(TEACH_KEY, JSON.stringify(list)); return true; }
+    catch (e) { tState('مساحة التخزين اتملّت — احذف بروفايل قديم أو استخدم صورة أصغر.', 'err'); return false; }
+  }
+  function renderTeachers(selId) {
+    const s = $('tsel'); if (!s) return;
+    const list = loadTeachers();
+    s.innerHTML = '';
+    const o0 = document.createElement('option'); o0.value = ''; o0.textContent = '— مدرس جديد —'; s.appendChild(o0);
+    list.forEach(p => {
+      const o = document.createElement('option'); o.value = p.id;
+      o.textContent = (p.d && p.d.t ? p.d.t : '(بدون اسم)') + (p.d && p.d.p ? ' · ' + p.d.p : '');
+      s.appendChild(o);
+    });
+    s.value = selId || '';
+    teachId = s.value || null;
+    const tl = $('tlist');
+    if (tl) {
+      tl.innerHTML = '';
+      list.forEach(p => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.dataset.id = p.id;
+        b.textContent = (p.d && p.d.t ? p.d.t : '(بدون اسم)');
+        if (p.id === teachId) b.className = 'on';
+        b.addEventListener('click', () => { $('tsel').value = p.id; applyProfile(p.d); renderTeachers(p.id); });
+        tl.appendChild(b);
+      });
+    }
+    tState(list.length
+      ? ('محفوظ: ' + list.length + ' مدرس. اختار واحد والبيانات والعلامات المائية والإعدادات هترجع زي ما كانت.')
+      : 'لسه مفيش مدرسين محفوظين — ظبط الإعدادات واضغط «حفظ / تحديث البروفايل».');
+  }
+  function snap() {
+    const v = id => { const e = $(id); return e ? e.value : ''; };
+    const c = id => { const e = $(id); return e ? !!e.checked : false; };
+    return {
+      t: v('teacher'), p: v('phone'), b: v('brand'), s: v('series'), bt: v('btitle'), ht: v('hteacher'),
+      btt: !!($('btitle') && $('btitle').dataset.touched === '1'),
+      ton: c('wmtxt_on'), w: v('wm'), o: v('wmop'), z: v('wmsz'), a: v('wmang'), wdx: v('wdx'), wdy: v('wdy'),
+      ion: c('wmimg_on'), isz: v('wisize'), iop: v('wiop'), iang: v('wiang'), irep: v('wirep'), idx: v('widx'), idy: v('widy'),
+      logo: logoDataUrl || '',
+      x: ['nsize','nalign','ndx','ndy','psize','palign','pdx','pdy','ssize','salign','sdx','sdy']
+          .map(id => $(id) ? $(id).value : '')
+    };
+  }
+  function refreshLabels() {
+    [['nsize',''],['psize',''],['ssize',''],['wmsz','%'],['wmop','%'],['wmang','°'],['wdx',''],['wdy',''],
+     ['wisize','%'],['wiop','%'],['wiang','°'],['widx',''],['widy','']].forEach(pair => {
+      const e = $(pair[0]), t = $(pair[0] + 'v'); if (e && t) t.textContent = e.value + pair[1];
+    });
+  }
+  function dataUrlToBytes(d) {
+    const b = atob(d.split(',')[1]); const u = new Uint8Array(b.length);
+    for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
+  }
+  async function pngThumb(bytes) {
+    const blob = new Blob([bytes], { type: 'image/png' });
+    const url = URL.createObjectURL(blob);
+    try {
+      const img = await new Promise((res, rej) => {
+        const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('thumb')); i.src = url;
+      });
+      const max = 700;
+      const k = Math.min(1, max / Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round((img.naturalWidth || img.width) * k));
+      c.height = Math.max(1, Math.round((img.naturalHeight || img.height) * k));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      return c.toDataURL('image/png');
+    } finally { URL.revokeObjectURL(url); }
+  }
+  function applyProfile(d) {
+    if (!d) return;
+    const set = (id, val) => { const e = $(id); if (e && val !== undefined && val !== null && val !== '') e.value = val; };
+    set('teacher', d.t); set('phone', d.p); set('brand', d.b); set('series', d.s); set('hteacher', d.ht);
+    if ($('btitle')) {
+      if (d.bt) $('btitle').value = d.bt;
+      if (d.btt) $('btitle').dataset.touched = '1'; else delete $('btitle').dataset.touched;
+    }
+    if ($('wmtxt_on')) $('wmtxt_on').checked = !!d.ton;
+    if ($('wmimg_on')) $('wmimg_on').checked = !!d.ion;
+    set('wm', d.w); set('wmop', d.o); set('wmsz', d.z); set('wmang', d.a); set('wdx', d.wdx); set('wdy', d.wdy);
+    set('wisize', d.isz); set('wiop', d.iop); set('wiang', d.iang); set('wirep', d.irep); set('widx', d.idx); set('widy', d.idy);
+    if (Array.isArray(d.x)) ['nsize','nalign','ndx','ndy','psize','palign','pdx','pdy','ssize','salign','sdx','sdy']
+      .forEach((id, i) => { if ($(id) && d.x[i] !== undefined && d.x[i] !== '') $(id).value = d.x[i]; });
+    logoBytes = d.logo ? dataUrlToBytes(d.logo) : null;
+    logoDataUrl = d.logo || null;
+    refreshLabels(); syncWm(); syncWmImg(); syncGo(); save(); queuePreview();
+    tState('رجع بروفايل «' + (d.t || 'بدون اسم') + '» — البيانات والعلامات المائية والإعدادات زي ما كانت.', 'ok');
+  }
+  function wireProfiles() {
+    const sv = $('tsave');
+    if (sv) sv.addEventListener('click', () => {
+      const d = snap();
+      if (!String(d.t || '').trim()) { tState('اكتب اسم المدرس الأول (خانة «اسم المدرس») وبعدها اضغط حفظ.', 'err'); return; }
+      const list = loadTeachers();
+      if (teachId && list.some(p => p.id === teachId)) {
+        const p = list.find(x => x.id === teachId);
+        p.d = d; p.name = d.t;
+        if (storeTeachers(list)) { renderTeachers(teachId); tState('اتحدّث بروفايل «' + d.t + '» بالإعدادات الحالية.', 'ok'); }
+      } else {
+        const nid = 't' + Date.now().toString(36);
+        list.push({ id: nid, name: d.t, d: d });
+        if (storeTeachers(list)) { renderTeachers(nid); tState('اتحفظ بروفايل «' + d.t + '». المرة الجاية اختاره من القايمة وكل حاجة هترجع لوحدها.', 'ok'); }
+      }
+    });
+    const sl = $('tsel');
+    if (sl) sl.addEventListener('change', () => {
+      teachId = sl.value || null;
+      if (!teachId) { tState('مدرس جديد — املأ البيانات والإعدادات وبعدها احفظ.'); return; }
+      const p = loadTeachers().find(x => x.id === teachId);
+      if (p) applyProfile(p.d);
+    });
+    const dl = $('tdel');
+    if (dl) dl.addEventListener('click', () => {
+      if (!teachId) { tState('اختار بروفايل محفوظ الأول عشان تحذفه.', 'err'); return; }
+      const list = loadTeachers();
+      const p = list.find(x => x.id === teachId);
+      if (!p) { renderTeachers(''); return; }
+      const nm = p.name || (p.d && p.d.t) || 'بدون اسم';
+      if (!confirm('تحذف بروفايل «' + nm + '»؟')) return;
+      storeTeachers(list.filter(x => x.id !== teachId));
+      renderTeachers('');
+      tState('اتحذف بروفايل «' + nm + '».', 'ok');
+    });
+  }
   async function dbGet(id) {
     const d = await db();
     return new Promise((res, rej) => {
@@ -998,7 +1147,7 @@ progress{width:100%;height:10px;margin-top:10px}
 
   /* ---------- init ---------- */
   (async () => {
-    restore(); syncWm(); syncWmImg();
+    restore(); syncWm(); syncWmImg(); refreshLabels(); renderTeachers(); wireProfiles();
     items = CFG.templates.map((t, i) => ({ id: 'net-' + t.id, tid: t.id, file: t.file, label: t.label, tpl: t, sha256: t.sha256,
       source: 'net', state: 'idle', order: i, pages: null, exact: true }));
     renderFiles();
