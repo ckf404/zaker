@@ -1408,26 +1408,27 @@ function __bootAdded(){
     hint.style.cssText = 'font:600 11px/1.5 Cairo,Tahoma,sans-serif;color:#6b7280;padding:2px 6px 8px;text-align:center';
     pbody.insertBefore(hint, pbody.firstChild);
     var sX = 0, sY = 0, sT = 0, act = false;
-    pbody.addEventListener('touchstart', function (e) {
+    panel.addEventListener('touchstart', function (e) {
       if (e.touches.length !== 1) { act = false; return; }
+      if (e.target.closest && e.target.closest('#pvHead')) { act = false; return; }
       var t = e.touches[0]; sX = t.clientX; sY = t.clientY; sT = Date.now(); act = true;
     }, { passive: true });
-    pbody.addEventListener('touchend', function (e) {
+    panel.addEventListener('touchend', function (e) {
       if (!act) return; act = false;
       var t = e.changedTouches[0]; if (!t) return;
       var dx = t.clientX - sX, dy = t.clientY - sY;
-      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      if (Math.abs(dx) < 25 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
       if (Date.now() - sT > 900) return;
       turn(dx < 0 ? 1 : -1);
     }, { passive: true });
     var mDown = false, mX = 0, mY = 0;
-    pbody.addEventListener('mousedown', function (e) { if (e.button !== 0) return; mDown = true; mX = e.clientX; mY = e.clientY; });
+    panel.addEventListener('mousedown', function (e) { if (e.button !== 0) return; if (e.target.closest && e.target.closest('#pvHead')) return; mDown = true; mX = e.clientX; mY = e.clientY; });
     window.addEventListener('mouseup', function (e) {
       if (!mDown) return; mDown = false;
       var dx = e.clientX - mX, dy = e.clientY - mY;
-      if (Math.abs(dx) < 45 || Math.abs(dx) < Math.abs(dy) * 1.4) return;
+      if (Math.abs(dx) < 25 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
       var el = document.elementFromPoint(e.clientX, e.clientY);
-      if (!el || !pbody.contains(el)) return;
+      if (!el || !panel.contains(el)) return;
       turn(dx < 0 ? 1 : -1);
     });
   }
