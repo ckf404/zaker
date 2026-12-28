@@ -1,22 +1,33 @@
 {
-  "name": "ذاكر — تجهيز الملازم",
-  "short_name": "ذاكر تجهيز",
-  "description": "مكتبة الملازم الجاهزة وصفحة العملاء: تجهيز ملفات العملاء بالعلامة المائية وتنزيلها.",
+  "name": "ذاكر — ملازمك جاهزة",
+  "short_name": "ذاكر",
+  "description": "ملازم جاهزة بعلامتك المائية — التاريخ واللغة العربية وغيرها.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./library.html?utm_source=pwa",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f3fa",
-  "theme_color": "#0f3d3e",
+  "background_color": "#f6f7fb",
+  "theme_color": "#101a35",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ],
-  "shortcuts": [
-    { "name": "مكتبة الملازم", "url": "./library.html" },
-    { "name": "العملاء", "url": "./customers.html" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
