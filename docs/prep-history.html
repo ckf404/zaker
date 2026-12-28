@@ -612,7 +612,7 @@ progress{width:100%;height:10px;margin-top:10px}
     const ok = items.filter(i => i.state === 'ok').length, err = items.filter(i => i.state === 'error').length, ld = items.filter(i => i.state === 'loading').length;
     $('retryall').hidden = err === 0;
     if (ld) setStore('بحمّل الملازم… (' + ok + '/' + items.filter(i => i.source === 'net').length + ')');
-    else if (err) setStore('محمّل ' + ok + ' ملزمة · ' + err + ' فشلوا — جرّب «إعادة محاولة».', 'err');
+    else if (err) { const names = items.filter(i => i.state === 'error').map(i => i.label).join('، '); setStore('محمّل ' + ok + ' ملزمة · ' + err + ' فشلوا (' + names + ') — جرّب «إعادة محاولة».', 'err'); }
     else setStore('كل الملازم جاهزة (' + ok + ') — مختار ' + items.filter(i => selected.has(i.id)).length + '.', 'ok');
     const lp = $('loadprog'); lp.hidden = !ld; lp.max = Math.max(1, items.filter(i => i.source === 'net').length); lp.value = ok + err;
   }
