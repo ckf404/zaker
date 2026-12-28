@@ -1,40 +1,22 @@
-/* ذاكر — service worker لموقع التجهيز (library.html / customer.html)
-   بيخدم صفحات التجهيز وملفاتها بس، وأي حاجة تانية (صفحات تانية، PDF، v2) بتمرّ على الشبكة زي ما هي.
-   - التنقل: من الشبكة الأول، ولو مفيش نت نرجّع آخر نسخة محفوظة.
-   - ملفات الصفحات (قايمة محددة): من الكاش فورًا مع تحديث في الخلفية.
+/* ذاكر — service worker
+   - التنقل (الصفحات): من الشبكة الأول، ولو مفيش نت نرجّع آخر نسخة محفوظة.
+   - الأيقونات والمانيفست: من الكاش فورًا.
+   - PDF وأي ملف تاني: بيمر على الشبكة زي ما هو (الملازم بتتخزن في IndexedDB).
 */
-var CACHE = 'zaker-prep-1';
-var PAGES = ['./library.html', './customer.html', './customers.html'];
-var DATA = [
-  './library/index.json',
-  './content/index.json',
-  './library/phy-details.json'
-];
-var ASSETS = [
-  './assets/dash.css',
-  './assets/store.js',
-  './assets/pack.js',
-  './assets/pdf.js',
-  './assets/stamp.js',
-  './assets/customer.js',
-  './assets/customers.js',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
-];
+var CACHE = 'zaker-v3';
+var PAGES = ['./', './index.html', './prep-history.html', './prep-ar.html', './library.html', './customer.html', './customers.html'];
+var STATIC = ['./manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
+              './assets/dash.css', './assets/store.js', './assets/pack.js', './assets/pdf.js', './assets/stamp.js',
+              './assets/customer.js', './assets/customers.js'];
 
-function rel(p) {
-  return new URL(p, self.registration.scope).pathname;
-}
-
+function rel(p) { return new URL(p, self.registration.scope).pathname; }
 var PAGE_PATHS = PAGES.map(rel);
-var ASSET_PATHS = ASSETS.map(rel);
-var DATA_PATHS = DATA.map(rel);
+var STATIC_PATHS = STATIC.map(rel);
 
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(function (c) {
-    return Promise.all(PAGES.concat(ASSETS, DATA).map(function (u) {
+    return Promise.all(PAGES.concat(STATIC).map(function (u) {
       return c.add(new Request(u, { cache: 'reload' })).catch(function () {});
     }));
   }));
@@ -42,58 +24,39 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
-    return Promise.all(keys.map(function (k) { return k === CACHE ? null : caches.delete(k); }));
+    return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
-  if (req.method !== 'GET') { return; }
+  if (req.method !== 'GET') return;
   var url = new URL(req.url);
-  if (url.origin !== location.origin) { return; }
-  if (url.pathname.indexOf('/v2/') === 0) { return; }   /* موقع البيع له الـservice worker بتاعه */
-
+  if (url.origin !== self.location.origin) return;
   var path = url.pathname;
-  var isPage = PAGE_PATHS.indexOf(path) >= 0 || (req.mode === 'navigate' && /^\/(library|customer|customers)\.html$/.test(path));
 
-  if (isPage) {
+  if (req.mode === 'navigate' || PAGE_PATHS.indexOf(path) >= 0) {
     e.respondWith(
       fetch(req).then(function (res) {
         var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(path, copy); });
+        caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
         return res;
       }).catch(function () {
-        return caches.match(path).then(function (r) {
-          return r || caches.match('./library.html');
+        return caches.match(req).then(function (hit) {
+          return hit || caches.match(rel('./index.html')) || Response.error();
         });
       })
     );
     return;
   }
 
-  if (DATA_PATHS.indexOf(path) >= 0) {
-    e.respondWith(
-      fetch(req).then(function (res) {
+  if (STATIC_PATHS.indexOf(path) >= 0) {
+    e.respondWith(caches.match(req).then(function (hit) {
+      return hit || fetch(req).then(function (res) {
         var copy = res.clone();
-        caches.open(CACHE).then(function (c) { c.put(path, copy); });
+        caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
         return res;
-      }).catch(function () { return caches.match(path); })
-    );
-    return;
-  }
-
-  if (ASSET_PATHS.indexOf(path) >= 0) {
-    e.respondWith(
-      caches.match(path).then(function (hit) {
-        var net = fetch(req).then(function (res) {
-          if (res && res.status === 200) {
-            var copy = res.clone();
-            caches.open(CACHE).then(function (c) { c.put(path, copy); });
-          }
-          return res;
-        }).catch(function () { return hit; });
-        return hit || net;
-      })
-    );
+      });
+    }));
   }
 });
