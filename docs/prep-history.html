@@ -648,7 +648,8 @@ progress{width:100%;height:10px;margin-top:10px}
       setStore('بحفظ الملازم على جهازك (أول مرة بس)… ' + fin + '/' + netAll.length + ' · ' + fmtSize(bytesAll) + ' · عدّى ' + fmtDur(el2) + (eta ? ' · باقي ~' + fmtDur(eta) : ' · بنقيس السرعة…'));
     }
     else if (err) { const names = items.filter(i => i.state === 'error').map(i => i.label).join('، '); setStore('محمّل ' + ok + ' ملزمة · ' + err + ' فشلوا (' + names + ') — جرّب «إعادة محاولة».', 'err'); }
-    else setStore('كل الملازم على جهازك (' + ok + ' · ' + fmtSize(bytesAll) + ') — بتفتح فورًا من غير نت · مختار ' + items.filter(i => selected.has(i.id)).length + '.', 'ok');
+    else if (!ok) setStore('مفيش ملازم محمّلة — علّم على اللي هتجهّزها، هتنزّل مرة واحدة وتفضل محفوظة على جهازك.', '');
+    else setStore('محفوظ على جهازك (' + ok + ' من ' + netAll.length + ' · ' + fmtSize(bytesAll) + ') — مختار ' + items.filter(i => selected.has(i.id)).length + '.', 'ok');
     const lp = $('loadprog'); lp.hidden = !ld; lp.max = Math.max(1, items.filter(i => i.source === 'net').length); lp.value = ok + err;
   }
 
