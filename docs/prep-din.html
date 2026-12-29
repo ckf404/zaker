@@ -657,7 +657,6 @@ progress{width:100%;height:10px;margin-top:10px}
     b.addEventListener('click', () => {
       stage = b.dataset.stage;
       try { localStorage.setItem('prep-din-stage', stage); } catch (_) {}
-      selected.clear();
       renderFiles(); refreshPv(); syncGo();
       const first = items.find(i => i.source === 'net' && (i.stage || 'pri') === stage && i.state === 'ok');
       if (first) { $('pvfile').value = 'net-' + first.tid; autoTitle(); queuePreview(); }
@@ -671,7 +670,8 @@ progress{width:100%;height:10px;margin-top:10px}
     document.querySelectorAll('#stages .stage').forEach(b => {
       const k = b.dataset.stage;
       const n = items.filter(i => i.source === 'net' && (i.stage || 'pri') === k).length;
-      b.textContent = (STAGE_NAMES[k] || k) + (n ? ' (' + n + ')' : '');
+      const selN = items.filter(i => selected.has(i.id) && (i.stage || 'pri') === k).length;
+      b.textContent = (STAGE_NAMES[k] || k) + (n ? ' (' + n + ')' : '') + (selN ? ' · مختار ' + selN : '');
       b.classList.toggle('on', k === stage);
     });
     const ss = $('stage-state');
@@ -1333,6 +1333,73 @@ progress{width:100%;height:10px;margin-top:10px}
   }
 
   /* ---------- init ---------- */
+
+  /* ---------- selection basket: keeps picks across stage tabs ---------- */
+  const GRADE_NAME = { p1:'أولى ابتدائي', p2:'تانية ابتدائي', p3:'تالتة ابتدائي', p4:'رابعة ابتدائي',
+    p5:'خامسة ابتدائي', p6:'سادسة ابتدائي', s1:'أولى إعدادي', s2:'تانية إعدادي', s3:'تالتة إعدادي', sec:'تانية بكالوريا' };
+  function gradeOf(it) {
+    const m = String(it && it.tid || '').match(/^(p[1-6]|s[123]|sec)/);
+    return m ? (GRADE_NAME[m[1]] || m[1]) : '';
+  }
+  function stageNameOf(it) {
+    try { if (typeof STAGE_NAMES !== 'undefined' && STAGE_NAMES) return STAGE_NAMES[it.stage || 'sec'] || ''; } catch (_) {}
+    return '';
+  }
+  function fmtSz(b) { try { if (typeof fmtSize === 'function' && b) return fmtSize(b); } catch (_) {} return ''; }
+  let basketEl = null;
+  function buildBasket() {
+    const box = document.createElement('div');
+    box.className = 'card'; box.id = 'basket';
+    box.innerHTML = '<h2>سلة المختارات <span id="bcount" style="color:#b42318"></span></h2>' +
+      '<p class="status" id="bempty">لسه مفيش ملفات مختارة. علّم على أي ملف من أي مرحلة — الاختيار بيفضل محفوظ لما تنقل بين التبويبات.</p>' +
+      '<div id="blist"></div>' +
+      '<button id="bgo" disabled>تحميل المختار</button>';
+    const files = $('files');
+    if (files && files.parentNode) files.parentNode.insertBefore(box, files.nextSibling);
+    else (document.querySelector('main') || document.body).appendChild(box);
+    basketEl = box;
+    $('bgo').addEventListener('click', () => {
+      const g = $('go'); if (!g) return;
+      g.click();
+      if (!g.disabled) setTimeout(() => { try { g.scrollIntoView({ block: 'center' }); } catch (_) {} }, 50);
+    });
+    return box;
+  }
+  function renderBasket() {
+    if (!basketEl) buildBasket();
+    const list = items.filter(i => selected.has(i.id));
+    const cnt = $('bcount'); if (cnt) cnt.textContent = list.length ? '— ' + list.length + ' ملف' : '';
+    const emp = $('bempty'); if (emp) emp.hidden = list.length > 0;
+    const bgo = $('bgo');
+    if (bgo) {
+      bgo.disabled = $('go').disabled;
+      bgo.textContent = list.length ? 'تحميل المختار (' + list.length + ')' : 'تحميل المختار';
+    }
+    const box = $('blist'); if (!box) return;
+    box.innerHTML = '';
+    for (const it of list) {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid #e2e6ee;border-radius:10px;margin-bottom:6px;background:#fff';
+      const meta = document.createElement('div');
+      meta.style.cssText = 'flex:1;min-width:0';
+      const bits = [gradeOf(it), stageNameOf(it)].filter(Boolean).join(' · ');
+      const extra = it.state === 'ok' ? [it.pages ? it.pages + ' صفحة' : '', fmtSz(it.size)].filter(Boolean).join(' · ') : (it.state === 'loading' ? 'بيتحمّل…' : '');
+      meta.innerHTML = '<b style="display:block;font-size:13.5px">' + String(it.label || '').replace(/[<>&]/g, '') + '</b>' +
+        '<small style="color:#64748b;font-size:12px">' + [bits, extra].filter(Boolean).join(' · ') + '</small>';
+      const x = document.createElement('button');
+      x.type = 'button'; x.textContent = 'شيل';
+      x.style.cssText = 'background:#fff;border:1px solid #f0c2c2;color:#b42318;border-radius:8px;padding:6px 10px;font:700 12px Cairo,Tahoma,sans-serif;cursor:pointer';
+      x.addEventListener('click', () => {
+        selected.delete(it.id);
+        renderFiles(); try { refreshPv(); } catch (_) {} syncGo();
+      });
+      row.append(meta, x);
+      box.appendChild(row);
+    }
+  }
+  const _renderFiles0 = renderFiles;
+  renderFiles = function () { const r = _renderFiles0.apply(this, arguments); try { renderBasket(); } catch (_) {} return r; };
+
   (async () => {
     restore(); syncWm(); syncWmImg(); refreshLabels(); renderTeachers(); wireProfiles();
     items = CFG.templates.map((t, i) => ({ id: 'net-' + t.id, tid: t.id, file: t.file, label: t.label, stage: t.stage || 'sec',
