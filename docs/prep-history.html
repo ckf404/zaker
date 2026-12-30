@@ -255,6 +255,8 @@ progress{width:100%;height:10px;margin-top:10px}
   const safeName = s => (s||'').replace(/[<>:"/\\|?*]/g,' ').replace(/\s+/g,' ').trim() || 'مدرس';
   const isLtr = s => /^[\s\p{P}\d]*[A-Za-z]/.test(s);
   const fmtSize = b => b > 1048576 ? (b/1048576).toFixed(1)+' ميجا' : Math.max(1,Math.round(b/1024))+' كيلو';
+  const hexRgb = h => { const s = String(h||'').replace('#',''); const n = s.length === 3 ? s.split('').map(c=>c+c).join('') : s;
+    return PDFLib.rgb(parseInt(n.substr(0,2),16)/255, parseInt(n.substr(2,2),16)/255, parseInt(n.substr(4,2),16)/255); };
 
   let fontsReady = null;
   function ensureFonts() {
@@ -485,6 +487,13 @@ progress{width:100%;height:10px;margin-top:10px}
       const a = adj('s') || {};
       const bx = sc(slot.s), bh = bx[3] - bx[1], inset = bh * 0.07;
       const box2 = [bx[0], bx[1] + inset, bx[2], bx[3] - inset];
+      const bgc = bgOf(tpl, 's');
+      if (bgc) {
+        try {
+          pg.drawRectangle({ x: bx[0], y: bx[1], width: Math.max(0, bx[2] - bx[0]), height: Math.max(0, bh),
+            color: hexRgb(bgc), borderWidth: 0 });
+        } catch (_) {}
+      }
       drawMark(pg, emb.hd, box2, 1000, a);
     }
     for (const k of ['cn','cp','h','f','p']) {
@@ -572,7 +581,7 @@ progress{width:100%;height:10px;margin-top:10px}
       hLines = [l1, l2].filter(Boolean);
     }
     if (hLines.length && tpl.fonts.s) {
-      const st = Object.assign({}, tpl.fonts.s, { bg: bgOf(tpl, 's') });
+      const st = Object.assign({}, tpl.fonts.s, { bg: null });
       const key = 'hd|' + hLines.join('|') + '|' + JSON.stringify(st);
       const mk = cached(key, () => makeBlock(hLines, st));
       const img = mk.jpeg ? await doc.embedJpg(mk.png) : await doc.embedPng(mk.png);
@@ -792,6 +801,12 @@ progress{width:100%;height:10px;margin-top:10px}
   function syncGo() {
     const n = items.filter(f => selected.has(f.id) && f.state === 'ok').length;
     $('go').disabled = !(n && $('teacher').value.trim() && $('phone').value.trim());
+    const bg = $('bgo');
+    if (bg) {
+      const cnt = items.filter(i => selected.has(i.id)).length;
+      bg.disabled = $('go').disabled;
+      bg.textContent = cnt ? 'تحميل المختار (' + cnt + ')' : 'تحميل المختار';
+    }
   }
   function syncWm() {
     $('wmopv').textContent = $('wmop').value + '%';
@@ -1041,7 +1056,7 @@ progress{width:100%;height:10px;margin-top:10px}
         const row = document.createElement('div'); row.className = 'result';
         const info = document.createElement('div');
         info.innerHTML = '<b>' + r.name.replace(/[<>&]/g,'') + '</b><br><small>' + r.pages + ' صفحة · ' + fmtSize(r.data.length) + '</small>';
-        const a = document.createElement('a'); a.href = url; a.download = r.name; a.textContent = 'تنزيل PDF';
+        const a = document.createElement('a'); a.href = url; a.download = r.name; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'تنزيل PDF';
         row.append(info, a);
         $('results').append(row);
       } catch (e) {
