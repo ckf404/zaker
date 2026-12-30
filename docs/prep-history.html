@@ -165,7 +165,7 @@ document.getElementById('go2').addEventListener('click', function(){
   function clean(s) { return (s || '').replace(/\s+/g, ' ').trim(); }
   function digits(s) { return (s || '').replace(/[^\d+]/g, ''); }
   function isLtr(s) { return !/[\u0600-\u06FF]/.test(s || ''); }
-  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[+d]; }); }
+  function ar(n) { return String(n); }   /* أرقام لاتينية: ٥ و٠ بيتلخبطوا في الحجم الصغير */
 
   /* ---------- ملفات كل صف/ترم ---------- */
   function itemsFor(grade, term) {
@@ -185,7 +185,7 @@ document.getElementById('go2').addEventListener('click', function(){
         var miss = list.length - ready;
         html += '<section class="gcard" data-grade="' + g[0] + '" data-term="' + term + '">' +
           '<div class="ghead"><h3>' + g[1] + '</h3>' +
-          '<span class="gcount">' + ar(ready) + (ready === 1 ? ' ملف' : ' ملفات') + '</span>' +
+          '<span class="gcount">' + (ready ? ar(ready) + (ready === 1 ? ' ملف' : ' ملفات') : 'مفيش ملفات') + '</span>' +
           (miss ? '<span class="gmiss">' + ar(miss) + ' مستني</span>' : '') +
           (ready ? '<button type="button" class="mini" data-all="' + g[0] + '-' + term + '">تحديد الكل</button>' : '') +
           '</div><ul class="files">';
