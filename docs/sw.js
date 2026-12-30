@@ -3,7 +3,7 @@
    - الأيقونات والمانيفست: من الكاش فورًا.
    - PDF وأي ملف تاني: بيمر على الشبكة زي ما هو (الملازم بتتخزن في IndexedDB).
 */
-var CACHE = 'zaker-v4';
+var CACHE = 'zaker-v5';
 var PAGES = ['./', './index.html', './prep-history.html', './prep-ar.html', './library.html', './customer.html', './customers.html'];
 var STATIC = ['./manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png',
               './assets/dash.css', './assets/store.js', './assets/pack.js', './assets/pdf.js', './assets/stamp.js',
