@@ -244,12 +244,29 @@
 
   var DET = {}, SAMP = {};
   Promise.all([
-    fetch('library/index.json', { cache: 'no-cache' })
-      .then(function (r) { return r.json(); }).catch(function () { return null; }),
+    Promise.all([
+      fetch('library/index.json', { cache: 'no-cache' })
+        .then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('library/fr-index.json', { cache: 'no-cache' })
+        .then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (both) {
+      var a = both[0] || { booklets: [] }, b = both[1] || { booklets: [] };
+      return { booklets: (a.booklets || []).concat(b.booklets || []) };
+    }),
     fetch('library/phy-details.json', { cache: 'no-cache' })
       .then(function (r) { return r.json(); }).catch(function () { return null; }),
-    fetch('library/samples.json', { cache: 'no-cache' })
-      .then(function (r) { return r.json(); }).catch(function () { return null; })
+    Promise.all([
+      fetch('library/samples.json', { cache: 'no-cache' })
+        .then(function (r) { return r.json(); }).catch(function () { return null; }),
+      fetch('library/fr-samples.json', { cache: 'no-cache' })
+        .then(function (r) { return r.json(); }).catch(function () { return null; })
+    ]).then(function (both) {
+      var out = { samples: {} };
+      both.forEach(function (x) {
+        if (x && x.samples) { Object.keys(x.samples).forEach(function (k) { out.samples[k] = x.samples[k]; }); }
+      });
+      return out;
+    })
   ]).then(function (res) {
     var d = res[0], dd = res[1];
     SAMP = (res[2] && res[2].samples) || {};
