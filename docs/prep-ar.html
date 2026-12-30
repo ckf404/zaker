@@ -715,6 +715,12 @@ progress{width:100%;height:10px;margin-top:10px}
   function syncGo() {
     const n = items.filter(f => selected.has(f.id) && f.state === 'ok').length;
     $('go').disabled = !(n && $('teacher').value.trim() && $('phone').value.trim());
+    const bg = $('bgo');
+    if (bg) {
+      const cnt = items.filter(i => selected.has(i.id)).length;
+      bg.disabled = $('go').disabled;
+      bg.textContent = cnt ? 'تحميل المختار (' + cnt + ')' : 'تحميل المختار';
+    }
   }
   function syncWm() {
     $('wmopv').textContent = $('wmop').value + '%';
@@ -962,7 +968,7 @@ progress{width:100%;height:10px;margin-top:10px}
         const row = document.createElement('div'); row.className = 'result';
         const info = document.createElement('div');
         info.innerHTML = '<b>' + r.name.replace(/[<>&]/g,'') + '</b><br><small>' + r.pages + ' صفحة · ' + fmtSize(r.data.length) + '</small>';
-        const a = document.createElement('a'); a.href = url; a.download = r.name; a.textContent = 'تنزيل PDF';
+        const a = document.createElement('a'); a.href = url; a.download = r.name; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'تنزيل PDF';
         row.append(info, a);
         $('results').append(row);
       } catch (e) {
