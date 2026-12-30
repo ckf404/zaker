@@ -1767,6 +1767,106 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
     </style>
   </div>
 </div>
+
+<style id="zsteps-css">
+:root{--zgreen:#0d6b58;--zgreen-soft:#f4f7f5;--zline:#e3e8e5}
+#zsteps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 14px}
+#zsteps li{flex:1;text-align:center;font-size:11px;padding:8px 2px;border-radius:9px;background:var(--zgreen-soft);color:#8a9691;font-weight:500}
+#zsteps li.on{background:var(--zgreen);color:#fff}
+#zsteps li.done{background:#dcebe5;color:var(--zgreen)}
+.zback{display:block;width:100%;font:inherit;font-weight:500;padding:11px;border:1px solid var(--zline);border-radius:11px;background:#fff;color:var(--zgreen);margin-top:10px;cursor:pointer}
+.znext{display:block;width:100%;font:inherit;font-weight:700;padding:12px;border:0;border-radius:11px;background:var(--zgreen);color:#fff;margin-top:10px;cursor:pointer}
+/* خطوة ١: المرحلة بس */
+body[data-zstep="1"] #files,body[data-zstep="1"] #basket,body[data-zstep="1"] #retryall,body[data-zstep="1"] #netbanner,
+body[data-zstep="1"] .card:not(:first-of-type),body[data-zstep="1"] #files-hint{display:none!important}
+/* خطوة ٢: الصفوف بس */
+body[data-zstep="2"] #stages,body[data-zstep="2"] #stage-state,
+body[data-zstep="2"] #basket,body[data-zstep="2"] #retryall,body[data-zstep="2"] #netbanner,
+body[data-zstep="2"] .card:not(:first-of-type),body[data-zstep="2"] #files-hint{display:none!important}
+body[data-zstep="2"] .gsec .fitem{display:none!important}
+body[data-zstep="2"] .gsec[open] .fitem{display:none!important}
+body[data-zstep="2"] .gsec summary i{display:inline}
+/* خطوة ٣: ملفات الصف المختار */
+body[data-zstep="3"] #stages,body[data-zstep="3"] #basket,body[data-zstep="3"] #retryall,
+body[data-zstep="3"] .card:not(:first-of-type),body[data-zstep="3"] #files-hint{display:none!important}
+body[data-zstep="3"] .gsec{display:none!important}
+body[data-zstep="3"] .gsec.zsel{display:block!important}
+body[data-zstep="3"] .gsec.zsel summary{pointer-events:none}
+/* خطوة ٤: البيانات والتجهيز */
+body[data-zstep="3"] #zback2,body[data-zstep="4"] #zback2,body[data-zstep="4"] #znext{display:none!important}
+body[data-zstep="4"] #stages,body[data-zstep="4"] #files,body[data-zstep="4"] #retryall,body[data-zstep="4"] #files-hint{display:none!important}
+</style>
+<script id="zsteps-js">
+(function(){
+  var KEY='zaker_hist_step';
+  function bar(){
+    if(document.getElementById('zsteps')) return;
+    var host=document.querySelector('#stages');
+    if(!host||!host.parentNode) return;
+    var ol=document.createElement('ol'); ol.id='zsteps';
+    ol.innerHTML='<li data-n="1">١ المرحلة</li><li data-n="2">٢ الصف</li><li data-n="3">٣ الملفات</li><li data-n="4">٤ التجهيز</li>';
+    host.parentNode.insertBefore(ol, host);
+  }
+  function setStep(n){
+    n=Number(n)||1;
+    document.body.setAttribute('data-zstep', String(n));
+    document.querySelectorAll('#zsteps li').forEach(function(li){
+      var k=Number(li.getAttribute('data-n'));
+      li.className = k===n ? 'on' : (k<n ? 'done' : '');
+    });
+    try{ localStorage.setItem(KEY,String(n)); }catch(e){}
+    if(n===3) ensureNext();
+    if(n===2) ensureBack2();
+  }
+  function ensureNext(){
+    if(document.getElementById('znext')) return;
+    var sel=document.querySelector('.gsec.zsel');
+    if(!sel) return;
+    var b=document.createElement('button'); b.id='znext'; b.className='znext'; b.type='button';
+    b.textContent='كمّل — بيانات المدرس';
+    b.addEventListener('click',function(){ setStep(4); });
+    sel.parentNode.insertBefore(b, sel.nextSibling);
+    var bk=document.createElement('button'); bk.id='zback3'; bk.className='zback'; bk.type='button';
+    bk.textContent='رجوع للصفوف';
+    bk.addEventListener('click',function(){ setStep(2); });
+    sel.parentNode.insertBefore(bk, b.nextSibling);
+  }
+  function ensureBack2(){
+    if(document.getElementById('zback2')) return;
+    var host=document.getElementById('files');
+    if(!host) return;
+    var bk=document.createElement('button'); bk.id='zback2'; bk.className='zback'; bk.type='button';
+    bk.textContent='رجوع للمراحل';
+    bk.addEventListener('click',function(){ setStep(1); });
+    host.parentNode.insertBefore(bk, host.nextSibling);
+  }
+  document.addEventListener('click',function(ev){
+    var t=ev.target;
+    if(t.closest && t.closest('#stages .stage')){ setTimeout(function(){ setStep(2); },60); return; }
+    var sm=t.closest && t.closest('.gsec summary');
+    if(sm){
+      var d=sm.parentNode;
+      document.querySelectorAll('.gsec').forEach(function(x){ if(x!==d) x.classList.remove('zsel'); });
+      d.classList.add('zsel'); d.setAttribute('open','');
+      setTimeout(function(){ setStep(3); },40);
+    }
+  }, true);
+  function boot(){
+    bar(); ensureBack2();
+    var saved=1;
+    try{ saved=Number(localStorage.getItem(KEY))||1; }catch(e){}
+    var qp=(location.search.match(/[?&]zstep=(\d)/)||[])[1];
+    if(qp){ saved=Number(qp);
+      if(saved>=3){ var g=document.querySelector('.gsec'); if(g){ g.classList.add('zsel'); g.setAttribute('open',''); } }
+    }
+    setStep(saved>=1&&saved<=4?saved:1);
+    var obs=new MutationObserver(function(){ bar(); });
+    obs.observe(document.body,{childList:true,subtree:false});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(boot,400); });
+  else setTimeout(boot,400);
+})();
+</script>
 </body>
 </html>
 
