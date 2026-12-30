@@ -249,11 +249,12 @@
     var meta = h('div', 'meta');
     if (b.pages) { meta.appendChild(h('span', 'pages', b.pages + ' صفحة')); }
     if (b.note) { meta.appendChild(h('span', 'note', b.note)); }
-    meta.appendChild(b.price
-      ? priceNode(b.price, 'price')
-      : (b.inBundle ? h('span', 'price inbundle', 'ضمن الباكدج')
-                    : (b.priceSoon ? h('span', 'price soon', 'السعر قريبًا')
-                                   : h('span', 'price ask', 'اسأل عن السعر'))));
+    /* قاعدة فارس: مفيش «اسأل عن السعر» ولا «السعر قريبًا» — الكارت من غير سطر سعر */
+    if (b.price) {
+      meta.appendChild(priceNode(b.price, 'price'));
+    } else if (b.inBundle) {
+      meta.appendChild(h('span', 'price inbundle', 'ضمن الباكدج'));
+    }
     body.appendChild(meta);
     el.appendChild(body);
 
@@ -352,7 +353,7 @@
   function priceText(it) {
     if (it.price) { return money(pz(it.price)); }
     if (it.inBundle) { return 'ضمن الباكدج'; }
-    return it.priceSoon ? 'السعر قريبًا' : 'اسأل عن السعر';
+    return '';
   }
 
   /* ---------- العروض: أرخص سعر ممكن للسلة ---------- */
@@ -553,7 +554,7 @@
         pw.appendChild(h('span', 'cart-price new', money(dp)));
         row.appendChild(pw);
       } else {
-        row.appendChild(h('span', 'cart-price' + (it.price ? '' : ' ask'), priceText(it)));
+        if (it.price) { row.appendChild(h('span', 'cart-price', priceText(it))); }
       }
       var x = h('button', 'cart-del', '×');
       x.type = 'button';
