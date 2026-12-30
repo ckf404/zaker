@@ -247,7 +247,7 @@
     Promise.all([
       fetch('library/index.json', { cache: 'no-cache' })
         .then(function (r) { return r.json(); }).catch(function () { return null; }),
-      fetch('library/fr-index.json', { cache: 'no-cache' })
+      fetch('library/fr-index-v2.json', { cache: 'no-cache' })
         .then(function (r) { return r.json(); }).catch(function () { return null; })
     ]).then(function (both) {
       var a = both[0] || { booklets: [] }, b = both[1] || { booklets: [] };
