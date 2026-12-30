@@ -253,6 +253,7 @@ label{font-size:12px!important;color:#5c6b65!important;font-weight:500}
       <div><label for="widy">إزاحة رأسية <span class="val" id="widyv">0</span></label><input type="range" id="widy" min="-350" max="350" value="0"></div>
     </div>
   </div>
+</div>
 
 <div class="card">
   <h2>٤. معاينة</h2>
@@ -582,7 +583,7 @@ label{font-size:12px!important;color:#5c6b65!important;font-weight:500}
   }
   /* ---------- values ---------- */
   function readVals() {
-    const name = withPrefix(clean($('teacher').value), CFG.prefix);
+    const name = clean($('teacher').value);
     const phone = digits(clean($('phone').value));
     const series = clean($('series').value);
     const header = {
@@ -724,7 +725,7 @@ label{font-size:12px!important;color:#5c6b65!important;font-weight:500}
   /* ---------- state ---------- */
   const BASE = CFG.base;
   const STAGE_NAMES = CFG.stages || { sec: 'المرحلة الثانوية', prep: 'المرحلة الإعدادية', pri: 'المرحلة الابتدائية' };
-  let stage = (function(){ try { return localStorage.getItem('prep-history-stage') || 'sec'; } catch(_) { return 'sec'; } })();
+  let stage = 'all';
   let items = [], selected = new Set(), logoBytes = null, logoDataUrl = null, teachId = null, previewUrl = null, pvTimer = null, lastResults = [];
   let pvBuilding = false, pvAgain = false, loadT0 = 0;
   const byId = id => items.find(x => x.id === id);
@@ -749,7 +750,7 @@ label{font-size:12px!important;color:#5c6b65!important;font-weight:500}
   function renderFiles() {
     const box = $('files');
     box.innerHTML = '';
-    const scoped = items.filter(i => i.source === 'disk' || (i.stage || 'sec') === stage);
+    const scoped = items.filter(i => i.source === 'disk' || stage === 'all' || (i.stage || 'sec') === stage);
     const order = scoped.slice().sort((a,b) => (a.order||0)-(b.order||0));
     document.querySelectorAll('#stages .stage').forEach(b => {
       const k = b.dataset.stage;
@@ -770,7 +771,7 @@ label{font-size:12px!important;color:#5c6b65!important;font-weight:500}
       if (!groups.has(g)) groups.set(g, []);
       groups.get(g).push(it);
     }
-    if (stage === 'sec' && !groups.has('sec-1')) {
+    if ((stage === 'sec' || stage === 'all') && !groups.has('sec-1')) {
       const det0 = document.createElement('details'); det0.className = 'gsec'; det0.open = groups.size === 0;
       const sum0 = document.createElement('summary');
       sum0.innerHTML = '<b>' + GROUP_NAMES['sec-1'] + '</b><i>لسه مفيش ملفات</i>';
@@ -1828,134 +1829,294 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   </div>
 </div>
 
-<style id="zsteps-css">
-:root{--zgreen:#0d6b58;--zgreen-soft:#f4f7f5;--zline:#e3e8e5}
-#zsteps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 14px}
-#zsteps li{flex:1;text-align:center;font-size:11px;padding:8px 2px;border-radius:9px;background:var(--zgreen-soft);color:#8a9691;font-weight:500}
-#zsteps li.on{background:var(--zgreen);color:#fff}
-#zsteps li.done{background:#dcebe5;color:var(--zgreen)}
-.zback{display:block;width:100%;font:inherit;font-weight:500;padding:11px;border:1px solid var(--zline);border-radius:11px;background:#fff;color:var(--zgreen);margin-top:10px;cursor:pointer}
-.znext{display:block;width:100%;font:inherit;font-weight:700;padding:12px;border:0;border-radius:11px;background:var(--zgreen);color:#fff;margin-top:10px;cursor:pointer}
-/* خطوة ١: المرحلة بس */
-body[data-zstep="1"] #files,body[data-zstep="1"] #basket,body[data-zstep="1"] #retryall,body[data-zstep="1"] #netbanner,
-body[data-zstep="1"] .card:not(:first-of-type),body[data-zstep="1"] #files-hint{display:none!important}
-/* خطوة ٢: الصفوف بس */
-body[data-zstep="2"] #stages,body[data-zstep="2"] #stage-state,
-body[data-zstep="2"] #basket,body[data-zstep="2"] #retryall,body[data-zstep="2"] #netbanner,
-body[data-zstep="2"] .card:not(:first-of-type),body[data-zstep="2"] #files-hint{display:none!important}
-body[data-zstep="2"] .gsec .fitem{display:none!important}
-body[data-zstep="2"] .gsec[open] .fitem{display:none!important}
-body[data-zstep="2"] .gsec summary i{display:inline}
-/* خطوة ٣: ملفات الصف المختار */
-body[data-zstep="3"] #stages,body[data-zstep="3"] #basket,body[data-zstep="3"] #retryall,
-body[data-zstep="3"] .card:not(:first-of-type),body[data-zstep="3"] #files-hint{display:none!important}
-body[data-zstep="3"] .gsec{display:none!important}
-body[data-zstep="3"] .gsec.zsel{display:block!important}
-body[data-zstep="3"] .gsec.zsel summary{pointer-events:none}
-
-/* خطوة ٤: البيانات والتجهيز */
-body[data-zstep="1"] #zback2,body[data-zstep="3"] #zback2,body[data-zstep="4"] #zback2,body[data-zstep="4"] #znext{display:none!important}
-body[data-zstep="4"] #stages,body[data-zstep="4"] #files,body[data-zstep="4"] #retryall,body[data-zstep="4"] #files-hint{display:none!important}
-.ctl-h{white-space:normal!important;overflow-wrap:anywhere;word-break:break-word}
-.ctl{overflow-wrap:anywhere}
+<style id="z3css">
+:root{--zg:#20a184;--zsoft:#f2faf7;--zline:#e6efeb;--zink:#14261f}
+body{background:linear-gradient(180deg,#f7fbf9,#eef6f2 340px,#f7fbf9)!important;padding-bottom:92px!important}
+header{background:linear-gradient(135deg,#2bb392,#178f74)!important;border-radius:0 0 26px 26px!important;box-shadow:0 10px 26px rgba(23,143,116,.20)!important}
+header h1{font-size:20px!important;margin:0 0 4px!important}
+header p{font-size:12px!important;opacity:.94;margin:0}
+.card{border:0!important;border-radius:20px!important;box-shadow:0 6px 20px rgba(20,60,45,.07)!important;background:#fff!important}
+.card h2{font-size:16px!important;color:#12352b!important}
+#zsteps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 14px}
+#zsteps li{flex:1;text-align:center;font-size:11.5px;font-weight:700;padding:11px 4px;border-radius:14px;background:#fff;color:#8fa6a0;border:1px solid var(--zline)}
+#zsteps li.on{background:linear-gradient(135deg,#2bb392,#178f74);color:#fff;border-color:transparent;box-shadow:0 6px 16px rgba(23,143,116,.25)}
+#zsteps li.done{background:#e7f6f0;color:#178f74;border-color:#cdeade}
+#zsteps li{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s}
+#zsteps li:active{transform:scale(.96)}
+input[type=range]{accent-color:#20a184!important}
+input[type=checkbox]{accent-color:#20a184!important;width:20px!important;height:20px!important}
+#zhint{font:600 11.5px/1.4 Cairo,Tahoma,sans-serif;color:#8aa39b;margin:-6px 2px 12px;text-align:center}
+#stages,#stage-state{display:none!important}
+body[data-zstep="1"] [data-zone="2"],body[data-zstep="1"] [data-zone="3"]{display:none!important}
+body[data-zstep="2"] [data-zone="1"],body[data-zstep="2"] [data-zone="3"]{display:none!important}
+body[data-zstep="3"] [data-zone="1"],body[data-zstep="3"] [data-zone="2"]{display:none!important}
+details.gsec{background:#fff;border:1px solid var(--zline);border-radius:16px;margin:10px 0;overflow:hidden}
+details.gsec[open]{box-shadow:0 4px 14px rgba(20,60,45,.06)}
+details.gsec>summary{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:12px 14px;cursor:pointer;font-size:14px;color:#12352b;list-style:none}
+details.gsec>summary::-webkit-details-marker{display:none}
+details.gsec>summary b{font-weight:800;font-size:14px;line-height:1.3}
+details.gsec>summary i{font-style:normal;font-size:11.5px;color:#6f8b83;background:#f1f8f5;border-radius:999px;padding:4px 9px;white-space:nowrap;justify-self:end}
+.zallbtn{grid-column:1/-1;justify-self:start;font:700 11.5px/1 Cairo,Tahoma,sans-serif;border:1px solid #cdeade;background:#eef9f4;color:#17806a;border-radius:999px;padding:7px 12px;cursor:pointer}
+.ztitle{display:flex;align-items:center;gap:8px;margin:20px 0 6px;font:800 13px/1 Cairo,Tahoma,sans-serif;color:#2c6f5d}
+.ztitle:after{content:'';flex:1;height:1px;background:linear-gradient(270deg,#d8ece4,transparent)}
+.ztitle.pri{color:#c07a1f}
+.ztitle.prep{color:#3a6fb0}
+.ztitle.sec{color:#7b52c4}
+.fitem{border-bottom:1px solid #f3f7f5!important;padding:11px 4px!important}
+#zsticky{position:fixed;inset:auto 0 0 0;display:flex;align-items:center;gap:10px;padding:10px 12px 14px;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--zline);z-index:999}
+#zsticky .cnt{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 12.5px/1.2 Cairo,Tahoma,sans-serif;color:#3f5b52}
+#zsticky .cnt b{color:#178f74;font-size:16px}
+#zsticky button{flex:0 0 auto;white-space:nowrap;font:800 13px/1 Cairo,Tahoma,sans-serif;border:0;border-radius:14px;padding:14px 16px;background:linear-gradient(135deg,#2bb392,#178f74);color:#fff;box-shadow:0 8px 18px rgba(23,143,116,.28)}
+#zsticky button[disabled]{background:#dde9e5;color:#93a8a1;box-shadow:none}
+.znext,.zback{display:block;width:100%;font:800 14px/1 Cairo,Tahoma,sans-serif;padding:14px;border-radius:14px;margin-top:12px;cursor:pointer}
+.znext{background:linear-gradient(135deg,#2bb392,#178f74)!important;color:#fff!important;border:0!important;box-shadow:0 8px 18px rgba(23,143,116,.22)}
+.zback{background:#fff!important;color:#178f74!important;border:1px solid var(--zline)!important}
 </style>
-<script id="zsteps-js">
+<script id="z3js">
 (function(){
-  var KEY='zaker_hist_step';
-  function bar(){
-    if(document.getElementById('zsteps')) return;
-    var host=document.querySelector('#stages');
-    if(!host||!host.parentNode) return;
-    var ol=document.createElement('ol'); ol.id='zsteps';
-    ol.innerHTML='<li data-n="1">١ المرحلة</li><li data-n="2">٢ الصف</li><li data-n="3">٣ الملفات</li><li data-n="4">٤ التجهيز</li>';
-    host.parentNode.insertBefore(ol, host);
-  }
-  function setStep(n){
-    n=Number(n)||1;
-    document.body.setAttribute('data-zstep', String(n));
-    document.querySelectorAll('#zsteps li').forEach(function(li){
-      var k=Number(li.getAttribute('data-n'));
-      li.className = k===n ? 'on' : (k<n ? 'done' : '');
+  var KEY='zaker_hist_step3';
+  var STEPS=['١ الاختيار','٢ البيانات','٣ التسليم'];
+  function $(s,r){ return (r||document).querySelector(s); }
+  function $$(s,r){ return [].slice.call((r||document).querySelectorAll(s)); }
+
+  function tag(){
+    var mainEl=$('main'); if(!mainEl) return;
+    var cards=$$('main .card').filter(function(c){ return c.id!=='basket'; });
+    var zones=['1','2','2','3','3'];
+    var names=['١. اختار الملازم','٢. بيانات المدرس','العلامة المائية (اختياري)','معاينة','٣. التسليم'];
+    cards.forEach(function(c,i){
+      if(i<zones.length){
+        if(c.dataset.zone!==zones[i]) c.dataset.zone=zones[i];
+        var h=c.querySelector('h2');
+        if(h&&h.textContent.trim()!==names[i]) h.textContent=names[i];
+      } else if(!c.dataset.zone){ c.dataset.zone='3'; }
     });
-    try{ localStorage.setItem(KEY,String(n)); }catch(e){}
-    if(n===3) ensureNext();
-    if(n===2) ensureBack2();
+    var b=$('#basket');
+    if(b){
+      if(b.dataset.zone!=='3') b.dataset.zone='3';
+      var first3=null;
+      for(var k=0;k<cards.length;k++){ if(cards[k].dataset.zone==='3'){ first3=cards[k]; break; } }
+      if(b.nextElementSibling!==first3) mainEl.insertBefore(b,first3||null);
+    }
   }
-  function ensureNext(){
-    if(document.getElementById('znext')) return;
-    var sel=document.querySelector('.gsec.zsel');
-    if(!sel) return;
-    var b=document.createElement('button'); b.id='znext'; b.className='znext'; b.type='button';
-    b.textContent='كمّل — بيانات المدرس';
-    b.addEventListener('click',function(){ setStep(4); });
-    sel.parentNode.insertBefore(b, sel.nextSibling);
-    var bk=document.createElement('button'); bk.id='zback3'; bk.className='zback'; bk.type='button';
-    bk.textContent='رجوع للصفوف';
-    bk.addEventListener('click',function(){ setStep(2); });
-    sel.parentNode.insertBefore(bk, b.nextSibling);
-  }
-  function ensureBack2(){
-    if(document.getElementById('zback2')) return;
-    var host=document.getElementById('files');
+
+  function bar(){
+    if($('#zsteps')) return;
+    var host=$('main');
     if(!host) return;
-    var bk=document.createElement('button'); bk.id='zback2'; bk.className='zback'; bk.type='button';
-    bk.textContent='رجوع للمراحل';
-    bk.addEventListener('click',function(){ setStep(1); });
-    host.parentNode.insertBefore(bk, host.nextSibling);
+    var ol=document.createElement('ol'); ol.id='zsteps';
+    STEPS.forEach(function(t,i){
+      var li=document.createElement('li'); li.dataset.n=String(i+1); li.textContent=t;
+      li.addEventListener('click',function(){ setStep(i+1); });
+      ol.appendChild(li);
+    });
+    host.insertBefore(ol, host.firstChild);
+    var hp=document.createElement('p'); hp.id='zhint'; hp.textContent='دوس على أي خطوة فوق تنقلك عليها في أي وقت';
+    host.insertBefore(hp, ol.nextSibling);
   }
-  document.addEventListener('click',function(ev){
+
+  var NAMES={'رابعة ابتدائي':'p4','خامسة ابتدائي':'p5','سادسة ابتدائي':'p6','أولى إعدادي':'s1','تانية إعدادي':'s2','تالتة إعدادي':'s3','تانية بكالوريا — الترم الأول':'sec-1','تانية بكالوريا — الترم الثاني':'sec-2'};
+  var ORDER=['p4','p5','p6','s1','s2','s3','sec-1','sec-2'];
+  var STAGE={'p4':'pri','p5':'pri','p6':'pri','s1':'prep','s2':'prep','s3':'prep','sec-1':'sec','sec-2':'sec'};
+  var SLABEL={pri:'المرحلة الابتدائية',prep:'المرحلة الإعدادية',sec:'المرحلة الثانوية'};
+
+  function decorate(){
+    var host=$('#files'); if(!host) return;
+    var ds=$$('details.gsec',host);
+    if(!ds.length) return;
+    $$('.ztitle',host).forEach(function(t){ t.remove(); });
+    var rows=ds.map(function(d){
+      var b=d.querySelector('summary b'); var nm=b?b.textContent.trim():'';
+      var key=NAMES[nm]||'';
+      return {d:d,key:key,idx:key?ORDER.indexOf(key):99};
+    });
+    rows.sort(function(a,b){ return a.idx-b.idx; });
+    var last=null;
+    rows.forEach(function(o){
+      var st=STAGE[o.key]||'';
+      if(st!==last){
+        last=st;
+        var t=document.createElement('div'); t.className='ztitle '+st; t.textContent=SLABEL[st]||'';
+        host.appendChild(t);
+      }
+      host.appendChild(o.d);
+      var s=o.d.querySelector('summary');
+      var hasBoxes=!!o.d.querySelector('input[type=checkbox]');
+      if(s&&hasBoxes&&!s.querySelector('.zallbtn')){
+        var b=document.createElement('button'); b.type='button'; b.className='zallbtn'; b.textContent='تحديد الكل';
+        b.addEventListener('click',function(ev){
+          ev.preventDefault(); ev.stopPropagation();
+          var boxes=$$('input[type=checkbox]:not(:disabled)',o.d);
+          var allOn=boxes.length>0&&boxes.every(function(c){ return c.checked; });
+          boxes.forEach(function(c){ if(c.checked===allOn) c.click(); });
+          setTimeout(update,80);
+        });
+        s.appendChild(b);
+      }
+      if(!o.d.querySelector('input[type=checkbox]:checked')) o.d.open=false;
+      o.d.dataset.zdeco='1';
+    });
+    tag(); update();
+  }
+
+  function sticky(n){
+    var el=$('#zsticky');
+    if(n!==1){ if(el) el.remove(); return; }
+    if(!el){
+      el=document.createElement('div'); el.id='zsticky';
+      el.innerHTML='<span class="cnt" id="zcnt"></span><button type="button" id="znextb">التالي ←</button>';
+      document.body.appendChild(el);
+      $('#znextb').addEventListener('click',function(){ setStep(2); });
+    }
+    update();
+  }
+
+  function update(){
+    var el=$('#zcnt'); if(!el) return;
+    var n=$$('#files input[type=checkbox]:checked').length;
+    el.innerHTML = n ? ('مختار <b>'+n+'</b> ملف') : 'مفيش ملف مختار لسه';
+    var b=$('#znextb'); if(b) b.disabled = (n===0);
+  }
+
+  function ensureNav(){
+    if(!$('#znext2')){
+      var z2=$$('[data-zone="2"]'); var last=z2[z2.length-1];
+      if(last){
+        var b1=document.createElement('button'); b1.className='znext'; b1.id='znext2'; b1.type='button'; b1.textContent='التالي — التسليم';
+        b1.addEventListener('click',function(){ setStep(3); });
+        var b2=document.createElement('button'); b2.className='zback'; b2.id='zback2'; b2.type='button'; b2.textContent='رجوع للاختيار';
+        b2.addEventListener('click',function(){ setStep(1); });
+        last.appendChild(b1); last.appendChild(b2);
+      }
+    }
+    if(!$('#zback3')){
+      var z3=$$('[data-zone="3"]');
+      if(z3.length){
+        var b3=document.createElement('button'); b3.className='zback'; b3.id='zback3'; b3.type='button'; b3.textContent='رجوع لبيانات المدرس';
+        b3.addEventListener('click',function(){ setStep(2); });
+        z3[0].parentNode.insertBefore(b3,z3[0]);
+      }
+    }
+  }
+
+  function setStep(n){
+    n=Math.min(3,Math.max(1,Number(n)||1));
+    tag(); bar(); ensureNav();
+    document.body.setAttribute('data-zstep',String(n));
+    $$('#zsteps li').forEach(function(li){ var k=Number(li.dataset.n); li.className = k===n?'on':(k<n?'done':''); });
+    try{ localStorage.setItem(KEY,String(n)); }catch(e){}
+    sticky(n);
+    if(n===1) decorate();
+    try{ window.scrollTo({top:0,behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
+  }
+
+  document.addEventListener('change',function(ev){
     var t=ev.target;
-    if(t.closest && t.closest('#stages .stage')){ setTimeout(function(){ setStep(2); },60); return; }
-    var sm=t.closest && t.closest('.gsec summary');
-    if(sm){
-      var d=sm.parentNode;
-      document.querySelectorAll('.gsec').forEach(function(x){ if(x!==d) x.classList.remove('zsel'); });
-      d.classList.add('zsel'); d.setAttribute('open','');
-      setTimeout(function(){ setStep(3); },40);
-    }
-  }, true);
+    if(t&&t.closest&&t.closest('#files')) setTimeout(update,60);
+  },true);
+
   function boot(){
-    bar(); ensureBack2();
-    var saved=1;
-    try{ saved=Number(localStorage.getItem(KEY))||1; }catch(e){}
+    tag(); bar(); ensureNav();
     var qp=(location.search.match(/[?&]zstep=(\d)/)||[])[1];
-    if(qp){ saved=Number(qp);
-      if(saved>=3){ var g=document.querySelector('.gsec'); if(g){ g.classList.add('zsel'); g.setAttribute('open',''); } }
-    }
-    setStep(saved>=1&&saved<=4?saved:1);
-    var obs=new MutationObserver(function(){ bar(); });
-    obs.observe(document.body,{childList:true,subtree:false});
+    setStep(qp?Number(qp):1);
+    var busy=false;
+    var mo=new MutationObserver(function(){
+      if(busy) return; busy=true;
+      setTimeout(function(){ busy=false; },80);
+      tag();
+      setTimeout(function(){ tag(); decorate(); ensureNav(); update(); },80);
+    });
+    mo.observe(document.body,{childList:true,subtree:true});
   }
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(boot,400); });
-  else setTimeout(boot,400);
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(boot,500); });
+  else setTimeout(boot,500);
 })();
 </script>
-<script>
+
+<style id="z3zoomcss">
+#pvwrap{overflow:auto!important;max-height:66vh;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;border-radius:14px;background:#eef4f1;padding:6px}
+#pvcanvas{display:block;margin:0 auto;max-width:none!important}
+#zzoomui{display:flex;align-items:center;gap:8px;margin:10px 0 8px;justify-content:center}
+#zzoomui button{font:800 15px/1 Cairo,Tahoma,sans-serif;border:1px solid #cdeade;background:#fff;color:#178f74;border-radius:12px;padding:9px 14px;cursor:pointer}
+#zzoomui button:active{transform:scale(.96)}
+#zzoomui span{font:700 12px/1 Cairo,Tahoma,sans-serif;color:#5b746c;min-width:48px;text-align:center}
+</style>
+<script id="z3zoom">
 (function(){
-  function fix(){
-    if (document.body.getAttribute('data-zstep') !== '3') return;
-    var ds = [].slice.call(document.querySelectorAll('details.gsec'));
-    if (!ds.length) return;
-    var withFiles = ds.filter(function(d){ return d.querySelector('input[type=checkbox]'); });
-    if (!withFiles.length) return;
-    if (ds.some(function(d){ return d.classList.contains('zsel') && d.querySelector('input[type=checkbox]'); })) return;
-    ds.forEach(function(d){ d.classList.remove('zsel'); d.open = false; });
-    withFiles[0].classList.add('zsel');
-    withFiles[0].open = true;
+  var z=1, pinch=null;
+  function $(s){ return document.querySelector(s); }
+  function cv(){ return document.getElementById('pvcanvas'); }
+  function fit(){
+    var c=cv(), box=$('#pvwrap');
+    if(!c||!box) return 1;
+    var nw=+c.getAttribute('width')||0;
+    if(!nw) return 1;
+    var avail=(box.clientWidth||0)-12;
+    return avail>0 ? Math.min(1, avail/nw) : 1;
   }
-  function order(){
-    var files = document.getElementById('files');
-    var cta = document.getElementById('znext');
-    var back = document.getElementById('zback2');
-    if (!files || !cta || !files.parentNode) return;
-    if (cta.parentNode === files.parentNode && files.nextElementSibling === cta) return;
-    var after = files;
-    files.parentNode.insertBefore(cta, after.nextSibling);
-    if (back && back.parentNode === files.parentNode) files.parentNode.insertBefore(back, cta.nextSibling);
+  function apply(){
+    var c=cv(); if(!c) return;
+    var nw=+c.getAttribute('width')||0, nh=+c.getAttribute('height')||0;
+    if(!nw) return;
+    var b=fit();
+    c.style.width=Math.round(nw*b*z)+'px';
+    c.style.height=Math.round(nh*b*z)+'px';
+    c.style.maxWidth='none';
+    var l=$('#zzoomv'); if(l) l.textContent=Math.round(z*100)+'%';
   }
-  setTimeout(function(){ fix(); order(); }, 300);
-  setTimeout(function(){ fix(); order(); }, 1000);
-  setTimeout(function(){ fix(); order(); }, 2000);
+  function set(v){ z=Math.max(0.5,Math.min(6,v)); apply(); }
+  function ui(){
+    var wrap=$('#pvwrap');
+    if(!wrap||!wrap.parentNode||$('#zzoomui')) return;
+    var bar=document.createElement('div'); bar.id='zzoomui';
+    bar.innerHTML='<button type="button" data-z="out">−</button><span id="zzoomv">100%</span><button type="button" data-z="in">+</button><button type="button" data-z="reset">ملاءمة</button>';
+    wrap.parentNode.insertBefore(bar,wrap);
+    bar.addEventListener('click',function(e){
+      var b=e.target.closest?e.target.closest('button'):null; if(!b) return;
+      var k=b.getAttribute('data-z');
+      if(k==='in') set(z*1.25);
+      else if(k==='out') set(z/1.25);
+      else { z=1; apply(); }
+    });
+    var wrapEl=wrap;
+    wrapEl.addEventListener('touchstart',function(e){
+      if(e.touches.length===2){
+        var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+        pinch={d:d,z:z};
+      }
+    },{passive:true});
+    wrapEl.addEventListener('touchmove',function(e){
+      if(pinch&&e.touches.length===2){
+        e.preventDefault();
+        var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
+        if(pinch.d>0) set(pinch.z*(d/pinch.d));
+      }
+    },{passive:false});
+    wrapEl.addEventListener('touchend',function(e){ if(e.touches.length<2) pinch=null; },{passive:true});
+    wrapEl.addEventListener('wheel',function(e){
+      if(e.ctrlKey||e.metaKey){ e.preventDefault(); set(z*(e.deltaY<0?1.1:1/1.1)); }
+    },{passive:false});
+  }
+  function watch(){
+    ui();
+    var c=cv();
+    if(c&&!c.dataset.zwatch){
+      c.dataset.zwatch='1';
+      new MutationObserver(function(){ apply(); }).observe(c,{attributes:true,attributeFilter:['width','height']});
+      apply();
+    }
+    var w=$('#pvwrap');
+    if(w&&!w.dataset.zwatch){
+      w.dataset.zwatch='1';
+      new MutationObserver(function(){ if(!w.hasAttribute('hidden')) apply(); }).observe(w,{attributes:true,attributeFilter:['hidden']});
+    }
+  }
+  setInterval(watch,900);
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(t&&t.closest&&t.closest('#pvbtn')) setTimeout(function(){ ui(); apply(); },400);
+  },true);
+  window.addEventListener('resize',apply);
 })();
 </script>
 </body>
