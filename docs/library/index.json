@@ -2640,6 +2640,138 @@
    "file": "library/history/s3-ans-quiz.pdf",
    "bytes": 167693,
    "pages": 23
+  },
+  {
+   "id": "din-t1-1",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الأول الثانوي",
+   "gradeKey": "t1",
+   "part": 1,
+   "kind": "الملزمة الكاملة",
+   "file": "library/din-t1-1.pdf",
+   "bytes": 976569,
+   "pages": 25
+  },
+  {
+   "id": "din-t1-2",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الأول الثانوي",
+   "gradeKey": "t1",
+   "part": 2,
+   "kind": "ملف الإجابات",
+   "file": "library/din-t1-2.pdf",
+   "bytes": 567249,
+   "pages": 7
+  },
+  {
+   "id": "din-t1-3",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الأول الثانوي",
+   "gradeKey": "t1",
+   "part": 3,
+   "kind": "الاختبارات الشاملة",
+   "file": "library/din-t1-3.pdf",
+   "bytes": 384142,
+   "pages": 9
+  },
+  {
+   "id": "din-t1-4",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الأول الثانوي",
+   "gradeKey": "t1",
+   "part": 4,
+   "kind": "النماذج الاسترشادية",
+   "file": "library/din-t1-4.pdf",
+   "bytes": 411219,
+   "pages": 9
+  },
+  {
+   "id": "din-t2-1",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الثاني الثانوي",
+   "gradeKey": "t2",
+   "part": 1,
+   "kind": "الملزمة الكاملة",
+   "file": "library/din-t2-1.pdf",
+   "bytes": 1015028,
+   "pages": 24
+  },
+  {
+   "id": "din-t2-2",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الثاني الثانوي",
+   "gradeKey": "t2",
+   "part": 2,
+   "kind": "ملف الإجابات",
+   "file": "library/din-t2-2.pdf",
+   "bytes": 431075,
+   "pages": 5
+  },
+  {
+   "id": "din-t2-3",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الثاني الثانوي",
+   "gradeKey": "t2",
+   "part": 3,
+   "kind": "الاختبارات الشاملة",
+   "file": "library/din-t2-3.pdf",
+   "bytes": 410754,
+   "pages": 9
+  },
+  {
+   "id": "din-t2-4",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الثاني الثانوي",
+   "gradeKey": "t2",
+   "part": 4,
+   "kind": "النماذج الاسترشادية",
+   "file": "library/din-t2-4.pdf",
+   "bytes": 490292,
+   "pages": 12
+  },
+  {
+   "id": "din-t3-1",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الثالث الثانوي",
+   "gradeKey": "t3",
+   "part": 1,
+   "kind": "الملزمة الكاملة",
+   "file": "library/din-t3-1.pdf",
+   "bytes": 1435497,
+   "pages": 39
+  },
+  {
+   "id": "din-t3-2",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الثالث الثانوي",
+   "gradeKey": "t3",
+   "part": 2,
+   "kind": "ملف الإجابات",
+   "file": "library/din-t3-2.pdf",
+   "bytes": 688411,
+   "pages": 10
+  },
+  {
+   "id": "din-t3-3",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الثالث الثانوي",
+   "gradeKey": "t3",
+   "part": 3,
+   "kind": "الاختبارات الشاملة",
+   "file": "library/din-t3-3.pdf",
+   "bytes": 592721,
+   "pages": 15
+  },
+  {
+   "id": "din-t3-4",
+   "subject": "التربية الدينية الإسلامية",
+   "grade": "الصف الثالث الثانوي",
+   "gradeKey": "t3",
+   "part": 4,
+   "kind": "النماذج الاسترشادية",
+   "file": "library/din-t3-4.pdf",
+   "bytes": 659325,
+   "pages": 16
   }
  ]
 }
