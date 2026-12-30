@@ -1,0 +1,133 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>تجهيز ملازم الدراسات والتاريخ</title>
+<style>
+@font-face{font-family:'ZakerAr';src:url('v2/fonts/plex-700-arabic.woff2') format('woff2');font-weight:700;font-display:swap}
+*{box-sizing:border-box}body{margin:0;font-family:'IBM Plex Sans Arabic',system-ui;background:#fff;color:#12211c;font-size:15px;line-height:1.6}
+.hdr{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #eef1ef}
+.brand{font-weight:700;font-size:18px;color:#0d6b58}.brand small{display:block;font-size:10.5px;color:#8a9691;font-weight:400}
+main{padding:16px;max-width:560px;margin:0 auto}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 18px}
+.steps li{flex:1;text-align:center;font-size:11px;padding:8px 2px;border-radius:9px;background:#f4f7f5;color:#8a9691}
+.steps li.on{background:#0d6b58;color:#fff}
+h1{font-size:20px;margin:0 0 4px}
+p.lead{margin:0 0 16px;color:#7d8a85;font-size:13px}
+.subjblock h3{font-size:12px;color:#8a9691;font-weight:500;margin:14px 0 8px}
+.row{display:flex;justify-content:space-between;align-items:center;width:100%;font:inherit;text-align:right;
+padding:13px 14px;border:1px solid #edf1ef;border-radius:13px;background:#fff;margin-bottom:8px;cursor:pointer}
+.row:hover{border-color:#cfe0d8}.row b{font-size:14.5px}.row span{font-size:11.5px;color:#8a9691}
+.hide{display:none}
+.files{display:flex;flex-direction:column;gap:8px}
+.f{display:flex;gap:10px;align-items:center;border:1px solid #edf1ef;border-radius:12px;padding:11px 12px}
+.f input{width:18px;height:18px;accent-color:#0d6b58}
+.f b{font-size:13.5px;display:block}.f span{font-size:11px;color:#8a9691}
+.inp{width:100%;font:inherit;padding:11px 12px;border:1px solid #e3e8e5;border-radius:11px;margin-bottom:9px}
+.btn{display:block;width:100%;font:inherit;font-weight:700;padding:13px;border:0;border-radius:12px;background:#0d6b58;color:#fff;margin-top:14px;cursor:pointer}
+.btn.ghost{background:#fff;color:#0d6b58;border:1px solid #dfe7e3;font-weight:500}
+.note{font-size:12px;color:#8a9691;margin-top:10px}
+</style></head><body>
+<header class="hdr"><div class="brand">ذاكر<small>تجهيز ملازم الدراسات والتاريخ</small></div><span style="font-size:12px;border:1px solid #e3e8e5;border-radius:999px;padding:6px 12px;color:#0d6b58">واتساب</span></header>
+<main>
+<ol class="steps"><li class="on" id="s1">١ المادة والصف</li><li id="s2">٢ الملفات</li><li id="s3">٣ بيانات المدرس</li><li id="s4">٤ التجهيز</li></ol>
+<section id="p1"><h1>اختار المرحلة والصف</h1><p class="lead">كل صف بملفاته لوحده — اختار صف واحد وكمّل.</p><section class="subjblock"><h3>الدراسات الاجتماعية</h3><button class="row" data-s="الدراسات الاجتماعية" data-g="p4"><b>رابعة ابتدائي</b><span>3 ملفات</span></button><button class="row" data-s="الدراسات الاجتماعية" data-g="p5"><b>خامسة ابتدائي</b><span>3 ملفات</span></button><button class="row" data-s="الدراسات الاجتماعية" data-g="p6"><b>سادسة ابتدائي</b><span>3 ملفات</span></button><button class="row" data-s="الدراسات الاجتماعية" data-g="s1"><b>أولى إعدادي</b><span>3 ملفات</span></button><button class="row" data-s="الدراسات الاجتماعية" data-g="s2"><b>تانية إعدادي</b><span>3 ملفات</span></button><button class="row" data-s="الدراسات الاجتماعية" data-g="s3"><b>تالتة إعدادي</b><span>3 ملفات</span></button></section><section class="subjblock"><h3>التاريخ</h3><button class="row" data-s="التاريخ" data-g="t1"><b>أولى ثانوي</b><span>4 ملفات</span></button><button class="row" data-s="التاريخ" data-g="b2"><b>تانية بكالوريا</b><span>3 ملفات</span></button></section></section>
+<section id="p2" class="hide"><h1 id="gtitle">الملفات</h1><p class="lead">اختار الملفات اللي هتتجهز.</p><div class="files" id="flist"></div>
+<button class="btn ghost" id="back1">رجوع</button><button class="btn" id="next2">كمّل</button></section>
+<section id="p3" class="hide"><h1>بيانات المدرس</h1><p class="lead">الاسم بيتكتب في المربع اليمين والرقم في المربع الشمال، في فوتر كل صفحة وغلاف الملزمة.</p>
+<input class="inp" id="tname" placeholder="اسم المدرس — مثال: أ/ محمد أحمد">
+<input class="inp" id="tphone" placeholder="رقم المدرس — 01xxxxxxxxx">
+<button class="btn ghost" id="back2">رجوع</button><button class="btn" id="next3">كمّل</button></section>
+<section id="p4" class="hide"><h1>جاهز للتجهيز</h1><p class="lead" id="summary"></p>
+<button class="btn" id="go">جهّز ونزّل</button><button class="btn ghost" id="back3">رجوع</button>
+<p class="note" id="status"></p></section>
+</main>
+<script src="assets/vendor/pdf-lib.min.js"></script>
+<script>
+var FILES = {"الدراسات الاجتماعية|p4": [{"id": "soc-p4-1", "label": "سؤال وجواب", "file": "library/soc-p4-1.pdf"}, {"id": "soc-p4-2", "label": "٣٠ اختبار شامل", "file": "library/soc-p4-2.pdf"}, {"id": "soc-p4-3", "label": "نموذج الإجابة", "file": "library/soc-p4-3.pdf"}], "الدراسات الاجتماعية|p5": [{"id": "soc-p5-1", "label": "سؤال وجواب", "file": "library/soc-p5-1.pdf"}, {"id": "soc-p5-2", "label": "٣٠ اختبار شامل", "file": "library/soc-p5-2.pdf"}, {"id": "soc-p5-3", "label": "نموذج الإجابة", "file": "library/soc-p5-3.pdf"}], "الدراسات الاجتماعية|p6": [{"id": "soc-p6-1", "label": "سؤال وجواب", "file": "library/soc-p6-1.pdf"}, {"id": "soc-p6-2", "label": "٣٠ اختبار شامل", "file": "library/soc-p6-2.pdf"}, {"id": "soc-p6-3", "label": "نموذج الإجابة", "file": "library/soc-p6-3.pdf"}], "الدراسات الاجتماعية|s1": [{"id": "soc-s1-1", "label": "سؤال وجواب", "file": "library/soc-s1-1.pdf"}, {"id": "soc-s1-2", "label": "٣٠ اختبار شامل", "file": "library/soc-s1-2.pdf"}, {"id": "soc-s1-3", "label": "نموذج الإجابة", "file": "library/soc-s1-3.pdf"}], "الدراسات الاجتماعية|s2": [{"id": "soc-s2-1", "label": "سؤال وجواب", "file": "library/soc-s2-1.pdf"}, {"id": "soc-s2-2", "label": "٣٠ اختبار شامل", "file": "library/soc-s2-2.pdf"}, {"id": "soc-s2-3", "label": "نموذج الإجابة", "file": "library/soc-s2-3.pdf"}], "الدراسات الاجتماعية|s3": [{"id": "soc-s3-1", "label": "سؤال وجواب", "file": "library/soc-s3-1.pdf"}, {"id": "soc-s3-2", "label": "٣٠ اختبار شامل", "file": "library/soc-s3-2.pdf"}, {"id": "soc-s3-3", "label": "نموذج الإجابة", "file": "library/soc-s3-3.pdf"}], "التاريخ|t1": [{"id": "hist-t1-1", "label": "سؤال وجواب", "file": "library/hist-t1-1.pdf"}, {"id": "hist-t1-2", "label": "ملخصات وخرائط", "file": "library/hist-t1-2.pdf"}, {"id": "hist-t1-3", "label": "نموذج الإجابة", "file": "library/hist-t1-3.pdf"}, {"id": "hist-t1-4", "label": "نموذج الإجابة", "file": "library/hist-t1-4.pdf"}], "التاريخ|b2": [{"id": "hist-b2-1", "label": "خرائط ذهنية", "file": "library/hist-b2-1.pdf"}, {"id": "hist-b2-2", "label": "مراجعة نهائية", "file": "library/hist-b2-2.pdf"}, {"id": "hist-b2-3", "label": "نموذج الإجابة", "file": "library/hist-b2-3.pdf"}]};
+var state = {subj:'', grade:'', picked:[], name:'', phone:''};
+function el(id){return document.getElementById(id)}
+function show(n){[1,2,3,4].forEach(function(i){el('p'+i).classList.toggle('hide', i!==n); el('s'+i).classList.toggle('on', i<=n);})}
+
+/* خانات الفوتر في كل صفحات الباكدج: يمين = الاسم، شمال = الرقم (A4 595.28x841.89) */
+var BOX = {name:[324.6, 796.5, 564.1, 822.0], phone:[31.2, 796.5, 270.7, 822.0]};
+var PAGE_H = 841.89;
+
+function textPng(txt, w, h, color){
+  var scale = 4;
+  var c = document.createElement('canvas');
+  c.width = Math.round(w*scale); c.height = Math.round(h*scale);
+  var g = c.getContext('2d');
+  g.clearRect(0,0,c.width,c.height);
+  var size = Math.round(h*scale*0.62);
+  g.font = '700 '+size+'px ZakerAr, "IBM Plex Sans Arabic", system-ui';
+  g.textAlign='center'; g.textBaseline='middle'; g.fillStyle = color || '#1b2a24';
+  g.fillText(txt, c.width/2, c.height/2, c.width*0.94);
+  return c.toDataURL('image/png');
+}
+
+async function stamp(pdfBytes, name, phone){
+  var PDFLib = window.PDFLib;
+  var doc = await PDFLib.PDFDocument.load(pdfBytes, {ignoreEncryption:true});
+  var pages = doc.getPages();
+  var imgs = {};
+  if (name)  imgs.name  = await doc.embedPng(textPng(name,  BOX.name[2]-BOX.name[0],  BOX.name[3]-BOX.name[1]));
+  if (phone) imgs.phone = await doc.embedPng(textPng(phone, BOX.phone[2]-BOX.phone[0], BOX.phone[3]-BOX.phone[1]));
+  pages.forEach(function(p){
+    var H = p.getHeight(), W = p.getWidth();
+    var sx = W / 595.2756, sy = H / PAGE_H;
+    [['name', BOX.name], ['phone', BOX.phone]].forEach(function(pair){
+      var img = imgs[pair[0]]; if (!img) return;
+      var b = pair[1];
+      var x = b[0]*sx, w = (b[2]-b[0])*sx;
+      var yTop = b[1]*sy, hh = (b[3]-b[1])*sy;
+      p.drawImage(img, {x:x, y:H-yTop-hh, width:w, height:hh});
+    });
+  });
+  return await doc.save();
+}
+
+document.querySelectorAll('.row').forEach(function(b){b.addEventListener('click',function(){
+  state.subj=b.dataset.s; state.grade=b.dataset.g;
+  var list=FILES[state.subj+'|'+state.grade]||[];
+  el('gtitle').textContent = b.querySelector('b').textContent + ' — ' + list.length + ' ملف';
+  var box=el('flist'); box.innerHTML='';
+  list.forEach(function(f,i){
+    var d=document.createElement('label'); d.className='f';
+    d.innerHTML='<input type="checkbox" checked data-i="'+i+'"><div><b>'+f.label+'</b><span>'+f.file+'</span></div>';
+    box.appendChild(d);
+  });
+  show(2);
+})});
+el('back1').onclick=function(){show(1)};
+el('back2').onclick=function(){show(2)};
+el('back3').onclick=function(){show(3)};
+el('next2').onclick=function(){
+  var all=FILES[state.subj+'|'+state.grade]||[];
+  var cks=[].slice.call(document.querySelectorAll('#flist input'));
+  state.picked=cks.filter(function(c){return c.checked}).map(function(c){return all[+c.dataset.i]});
+  show(3);
+};
+el('next3').onclick=function(){
+  state.name=el('tname').value.trim(); state.phone=el('tphone').value.trim();
+  el('summary').textContent = state.picked.length+' ملف — '+(state.name||'من غير اسم')+(state.phone?' / '+state.phone:'');
+  show(4);
+};
+el('go').onclick=async function(){
+  if(!state.picked.length){ el('status').textContent='مفيش ملفات مختارة.'; return; }
+  el('go').disabled=true;
+  for(var i=0;i<state.picked.length;i++){
+    var f=state.picked[i];
+    el('status').textContent='بيتجهّز '+f.label+' ('+(i+1)+'/'+state.picked.length+')…';
+    try{
+      var res=await fetch(f.file);
+      var buf=await res.arrayBuffer();
+      var out=await stamp(buf, state.name, state.phone);
+      var blob=new Blob([out],{type:'application/pdf'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download=f.file.split('/').pop();
+      document.body.appendChild(a); a.click(); a.remove();
+    }catch(e){ el('status').textContent='مشكلة في '+f.label+': '+e.message; }
+  }
+  el('status').textContent='خلص — '+(state.name||'من غير اسم');
+  el('go').disabled=false;
+};
+</script></body></html>
