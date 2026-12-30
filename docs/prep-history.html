@@ -70,6 +70,64 @@ progress{width:100%;height:10px;margin-top:10px}
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#101a35">
+
+<style id="ztheme-css">
+@font-face{font-family:'ZakerAr';src:url('v2/fonts/plex-400-arabic.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'ZakerAr';src:url('v2/fonts/plex-700-arabic.woff2') format('woff2');font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{background:#eef2f1!important;color:#12211c!important;font-family:'ZakerAr','IBM Plex Sans Arabic',system-ui,sans-serif!important;font-size:14.5px;line-height:1.65}
+header{background:linear-gradient(135deg,#0d6b58,#0a5546)!important;color:#fff!important;padding:20px 18px 22px!important;border-radius:0 0 22px 22px;margin:0 0 14px!important;box-shadow:0 6px 20px rgba(13,107,88,.16)}
+header h1{margin:0 0 4px!important;font-size:19px!important;font-weight:700!important;color:#fff!important;letter-spacing:-.2px}
+header p{margin:0!important;font-size:11.5px!important;color:rgba(255,255,255,.82)!important;line-height:1.6}
+main,.wrap{max-width:600px;margin:0 auto;padding:0 14px 40px!important}
+.card{background:#fff!important;border:1px solid #e6ecea!important;border-radius:16px!important;padding:14px!important;margin:0 0 12px!important;box-shadow:0 1px 2px rgba(18,33,28,.04)!important}
+.card h2{font-size:15px!important;font-weight:700!important;color:#12211c!important;margin:0 0 10px!important}
+.status{font-size:12px!important;color:#7d8a85!important}
+/* المراحل */
+.stages{gap:9px!important;margin:12px 0 6px!important}
+.stages .stage{flex:1 1 100%!important;min-width:0!important;padding:14px 16px!important;border-radius:13px!important;
+ border:1px solid #e6ecea!important;background:#fff!important;color:#12211c!important;font:700 14.5px/1.4 'ZakerAr',sans-serif!important;
+ text-align:right;display:flex;justify-content:space-between;align-items:center}
+.stages .stage.on{background:#0d6b58!important;color:#fff!important;border-color:#0d6b58!important;box-shadow:0 6px 16px rgba(13,107,88,.22)}
+/* مجموعات الصفوف */
+.gsec{border:1px solid #e6ecea!important;border-radius:13px!important;margin:0 0 9px!important;background:#fff!important;overflow:hidden}
+.gsec summary{padding:13px 14px!important;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.gsec summary::-webkit-details-marker{display:none}
+.gsec summary b{font-size:14px!important;font-weight:700!important;color:#12211c!important}
+.gsec summary i{font-style:normal!important;font-size:11.5px!important;color:#7d8a85!important;background:#f4f7f5;border-radius:999px;padding:3px 10px}
+.gsec[open] summary{border-bottom:1px solid #eef2f0}
+/* الملفات */
+.fitem{display:flex!important;align-items:center;gap:11px!important;padding:12px 14px!important;border:0!important;border-bottom:1px solid #f1f5f3!important;margin:0!important;background:#fff!important}
+.fitem:last-child{border-bottom:0!important}
+.fitem input[type=checkbox]{width:20px!important;height:20px!important;accent-color:#0d6b58!important;flex:none}
+.fitem .fmeta b{font-size:13.5px!important;font-weight:700!important;display:block}
+.fitem .fmeta small{font-size:11px!important;color:#8a9691!important}
+/* أزرار */
+button,.ghost{font-family:'ZakerAr',sans-serif!important}
+button:not(.stage):not(.zback):not(.znext){border-radius:12px!important;font-weight:700!important}
+#go,#bgo,.znext{background:#0d6b58!important;color:#fff!important;border:0!important;padding:14px!important;font-size:15px!important;width:100%;box-shadow:0 6px 16px rgba(13,107,88,.2)}
+#go:disabled,#bgo:disabled{background:#dfe7e3!important;color:#9aa8a2!important;box-shadow:none}
+.ghost{background:#fff!important;color:#0d6b58!important;border:1px solid #dfe7e3!important;padding:11px!important;font-size:13px!important}
+/* حقول */
+input:not([type=checkbox]):not([type=file]),select,textarea{width:100%;font-family:'ZakerAr',sans-serif!important;font-size:13.5px!important;
+ padding:11px 12px!important;border:1px solid #e0e8e5!important;border-radius:11px!important;background:#fff!important;color:#12211c!important}
+label{font-size:12px!important;color:#5c6b65!important;font-weight:500}
+.ctl{border:0!important;padding:0!important;background:transparent!important}
+.ctl-h{font-size:12px!important;color:#7d8a85!important;margin-bottom:8px}
+.row{display:flex!important;align-items:flex-end;gap:10px!important;margin-bottom:10px!important}
+.row>div{flex:1 1 auto;min-width:0}
+.row button,.row .ghost{flex:0 0 auto;width:auto!important;padding:11px 16px!important}
+.row{flex-wrap:wrap}
+.row>div:first-child{flex:1 1 100%}
+.row select{flex:1 1 auto;width:100%!important}
+/* السلة */
+#basket .fitem{border-bottom:1px solid #f1f5f3!important}
+/* الخطوات */
+#zsteps{margin:0 0 14px}
+#zsteps li{font-size:11.5px;padding:10px 4px;border-radius:10px;font-weight:700}
+#zsteps{gap:5px!important}
+.card{box-shadow:0 2px 6px rgba(18,33,28,.05)!important}
+</style>
 </head>
 <body>
 <a id="backhome" href="/zaker/" style="display:inline-flex;align-items:center;gap:6px;margin:12px 12px 0;background:#fff;color:#1b2440;border:1px solid #d7dee8;border-radius:999px;padding:8px 14px;font:700 13px/1 Cairo,Tahoma,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(16,26,53,.10)">→ الرئيسية</a>
@@ -713,7 +771,7 @@ progress{width:100%;height:10px;margin-top:10px}
       groups.get(g).push(it);
     }
     if (stage === 'sec' && !groups.has('sec-1')) {
-      const det0 = document.createElement('details'); det0.className = 'gsec'; det0.open = true;
+      const det0 = document.createElement('details'); det0.className = 'gsec'; det0.open = groups.size === 0;
       const sum0 = document.createElement('summary');
       sum0.innerHTML = '<b>' + GROUP_NAMES['sec-1'] + '</b><i>لسه مفيش ملفات</i>';
       const p0 = document.createElement('p');
@@ -723,9 +781,11 @@ progress{width:100%;height:10px;margin-top:10px}
       det0.append(sum0, p0);
       box.append(det0);
     }
+    let openedOne = false;
     for (const [g, list] of groups) {
       const det = document.createElement('details'); det.className = 'gsec';
       if (list.some(i => selected.has(i.id))) det.open = true;
+      else if (!openedOne && list.length) { det.open = true; openedOne = true; }
       const sum = document.createElement('summary');
       const selN = list.filter(i => selected.has(i.id)).length;
       sum.innerHTML = '<b>' + (GROUP_NAMES[g] || g) + '</b><i>' + (selN ? 'مختار ' + selN + ' من ' + list.length : list.length + ' ملفات') + '</i>';
@@ -1792,9 +1852,12 @@ body[data-zstep="3"] .card:not(:first-of-type),body[data-zstep="3"] #files-hint{
 body[data-zstep="3"] .gsec{display:none!important}
 body[data-zstep="3"] .gsec.zsel{display:block!important}
 body[data-zstep="3"] .gsec.zsel summary{pointer-events:none}
+
 /* خطوة ٤: البيانات والتجهيز */
-body[data-zstep="3"] #zback2,body[data-zstep="4"] #zback2,body[data-zstep="4"] #znext{display:none!important}
+body[data-zstep="1"] #zback2,body[data-zstep="3"] #zback2,body[data-zstep="4"] #zback2,body[data-zstep="4"] #znext{display:none!important}
 body[data-zstep="4"] #stages,body[data-zstep="4"] #files,body[data-zstep="4"] #retryall,body[data-zstep="4"] #files-hint{display:none!important}
+.ctl-h{white-space:normal!important;overflow-wrap:anywhere;word-break:break-word}
+.ctl{overflow-wrap:anywhere}
 </style>
 <script id="zsteps-js">
 (function(){
@@ -1865,6 +1928,34 @@ body[data-zstep="4"] #stages,body[data-zstep="4"] #files,body[data-zstep="4"] #r
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(boot,400); });
   else setTimeout(boot,400);
+})();
+</script>
+<script>
+(function(){
+  function fix(){
+    if (document.body.getAttribute('data-zstep') !== '3') return;
+    var ds = [].slice.call(document.querySelectorAll('details.gsec'));
+    if (!ds.length) return;
+    var withFiles = ds.filter(function(d){ return d.querySelector('input[type=checkbox]'); });
+    if (!withFiles.length) return;
+    if (ds.some(function(d){ return d.classList.contains('zsel') && d.querySelector('input[type=checkbox]'); })) return;
+    ds.forEach(function(d){ d.classList.remove('zsel'); d.open = false; });
+    withFiles[0].classList.add('zsel');
+    withFiles[0].open = true;
+  }
+  function order(){
+    var files = document.getElementById('files');
+    var cta = document.getElementById('znext');
+    var back = document.getElementById('zback2');
+    if (!files || !cta || !files.parentNode) return;
+    if (cta.parentNode === files.parentNode && files.nextElementSibling === cta) return;
+    var after = files;
+    files.parentNode.insertBefore(cta, after.nextSibling);
+    if (back && back.parentNode === files.parentNode) files.parentNode.insertBefore(back, cta.nextSibling);
+  }
+  setTimeout(function(){ fix(); order(); }, 300);
+  setTimeout(function(){ fix(); order(); }, 1000);
+  setTimeout(function(){ fix(); order(); }, 2000);
 })();
 </script>
 </body>
