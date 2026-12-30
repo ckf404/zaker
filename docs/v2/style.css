@@ -16,6 +16,8 @@ body[data-s="ar"]{--acc:#a9542f;--acc-soft:#f4e9e1;--art:url("art/ar.svg")}
 body[data-s="sci"]{--acc:#0f6b52;--acc-soft:#e3efe9;--art:url("art/sci.svg")}
 body[data-s="din"]{--acc:#2b4f8a;--acc-soft:#e6ebf5;--art:url("art/din.svg")}
 body[data-s="phy"]{--acc:#3a4680;--acc-soft:#e7e8f4;--art:url("art/phy.svg")}
+body[data-s="soc"]{--acc:#7a3f6d;--acc-soft:#f2e8f0;--art:url("art/soc.svg")}
+body[data-s="hist"]{--acc:#8a5a1e;--acc-soft:#f5ece0;--art:url("art/hist.svg")}
 
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
