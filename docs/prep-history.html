@@ -781,7 +781,9 @@ label{font-size:12px!important;color:#5c6b65!important;font-weight:500}
       const sum = document.createElement('summary');
       const selN = list.filter(i => selected.has(i.id)).length;
       const availN = list.filter(i => i.state !== 'missing').length;
-      sum.innerHTML = '<b>' + (GROUP_NAMES[g] || g) + '</b><i>' + (selN ? 'مختار ' + selN + ' من ' + availN : availN + ' ملفات') + '</i>';
+      const missN = list.filter(i => i.state === 'missing').length;
+      const cntTxt = (selN ? 'مختار ' + selN + ' من ' + availN : availN + ' ملفات') + (missN ? ' · ' + missN + ' مستني' : '');
+      sum.innerHTML = '<b>' + (GROUP_NAMES[g] || g) + '</b><i>' + cntTxt + '</i>';
       det.append(sum);
       for (const it of list) {
       const row = document.createElement('div'); row.className = 'fitem';
