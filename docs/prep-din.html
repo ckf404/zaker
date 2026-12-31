@@ -246,6 +246,16 @@ progress{width:100%;height:10px;margin-top:10px}
 (() => {
   const CFG = JSON.parse(document.getElementById('booklets').textContent);
   const TPL = CFG.templates, GEN = CFG.generic;
+  /* كل قالب بيورث افتراضات القالب العام — عشان مفيش قالب يبقى ناقص fonts/slot/wmFont */
+  (function normalize(){
+    const g = GEN || {};
+    TPL.forEach(t => {
+      t.fonts = Object.assign({}, g.fonts || {}, t.fonts || {});
+      t.bg = Object.assign({}, g.bg || {}, t.bg || {});
+      t.slot = Object.assign({}, g.slot || {}, t.slot || {});
+      t.wmFont = Object.assign({}, g.wmFont || { family: 'Tajawal', weight: 700, color: '#ffffff' }, t.wmFont || {});
+    });
+  })();
   const $ = id => document.getElementById(id);
   const PAGE_W = 594.96, PAGE_H = 841.92;
 
@@ -501,7 +511,7 @@ progress{width:100%;height:10px;margin-top:10px}
       drawMark(pg, emb.hd, box2, 1000, a);
     }
     for (const k of ['cn','cp','h','f','p']) {
-      if (slot[k] && emb[k] && tpl.fonts[k]) {
+      if (slot[k] && emb[k] && tpl.fonts && tpl.fonts[k]) {
         const a = adj(k) || {};
         if (k === 'f' || k === 'p') a.noHCap = true;
         drawMark(pg, emb[k], sc(slot[k]), a.size || tpl.fonts[k].size, a);
@@ -559,7 +569,7 @@ progress{width:100%;height:10px;margin-top:10px}
 
   async function makeEmb(doc, tpl, vals) {
     const emb = {};
-    for (const k of Object.keys(tpl.fonts)) {
+    for (const k of Object.keys(tpl.fonts || {})) {
       if (k === 's' && !vals.series) continue;
       const st = tpl.fonts[k];
       const value = (k === 'p' || k === 'cp') ? vals.phone : (k === 's' ? vals.series : vals.name);
@@ -584,7 +594,7 @@ progress{width:100%;height:10px;margin-top:10px}
       const l2 = [hd.title, (tpl.headerTeacher === false ? '' : hd.teacher)].filter(Boolean).join(' — ');
       hLines = [l1, l2].filter(Boolean);
     }
-    if (hLines.length && tpl.fonts.s) {
+    if (hLines.length && tpl.fonts && tpl.fonts.s) {
       const st = Object.assign({}, tpl.fonts.s, { bg: bgOf(tpl, 's') });
       const key = 'hd|' + hLines.join('|') + '|' + JSON.stringify(st);
       const mk = cached(key, () => makeBlock(hLines, st));
@@ -595,8 +605,9 @@ progress{width:100%;height:10px;margin-top:10px}
     if (vals.wm.text && vals.wm.text.on) {
       const t = vals.wm.text.text;
       const key = 'wt|' + t;
-      const base = cached(key, () => makeMark(t, { family: tpl.wmFont.family, weight: tpl.wmFont.weight,
-        color: tpl.wmFont.color, px: 240, dir: isLtr(t) ? 'ltr' : 'rtl' }));
+      const wf = tpl.wmFont || GEN.wmFont || { family: 'Tajawal', weight: 700, color: '#ffffff' };
+      const base = cached(key, () => makeMark(t, { family: wf.family, weight: wf.weight,
+        color: wf.color, px: 240, dir: isLtr(t) ? 'ltr' : 'rtl' }));
       const al = await withAlpha(base.png, vals.wm.text.opacity);
       emb.wtext = await doc.embedPng(al.png);
       emb.wtext.w = base.w; emb.wtext.h = base.h;
