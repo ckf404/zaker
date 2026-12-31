@@ -534,7 +534,7 @@ progress{width:100%;height:10px;margin-top:10px}
   }
   /* ---------- values ---------- */
   function readVals() {
-    const name = withPrefix(clean($('teacher').value), CFG.prefix);
+    const name = withPrefix(clean($('teacher').value), 'أ/ ');
     const phone = digits(clean($('phone').value));
     const series = clean($('series').value);
     const header = {
