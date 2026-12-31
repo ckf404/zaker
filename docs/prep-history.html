@@ -67,6 +67,14 @@ button{font:inherit}
 .sticky .btn{margin-inline-start:auto;padding:13px 22px}
 .prog{width:100%;height:8px;margin-top:10px}
 .status{font-size:13px;color:var(--ink-2);margin-top:8px;line-height:1.7}
+.pvbar{display:flex;align-items:center;gap:8px;margin:10px 0;flex-wrap:wrap}
+#pvwrap{overflow:auto;background:#eef4f1;border:1px solid var(--line);border-radius:14px;padding:8px;text-align:center;max-height:70vh}
+#pvwrap[hidden]{display:none}
+#pvcanvas{display:block;margin:0 auto;background:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(20,33,61,.12)}
+.wmrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.wmrow{grid-template-columns:1fr}}
+input[type=range]{width:100%}
+select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:15px;background:#fff;color:var(--ink)}
 .rrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line);font-size:14px}
 .rrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 #results:empty{display:none}
@@ -89,6 +97,51 @@ button{font:inherit}
 
   <div id="panel1" class="panel"><div class="grid"></div></div>
   <div id="panel2" class="panel" hidden><div class="grid"></div></div>
+
+
+  <section class="card" id="wmcard">
+    <h2>العلامة المائية</h2>
+    <p class="hint">علامة مائية باسمك أو بصورة/لوجو، بتتطبع على كل صفحة. سيبها مقفولة لو مش عايزها.</p>
+    <div class="wmrow">
+      <div>
+        <label class="lbl"><input type="checkbox" id="wmtxt_on"> علامة مائية نص</label>
+        <input type="text" id="wm" placeholder="مثال: مستر محمد عبده" autocomplete="off">
+        <div style="margin-top:10px"><label class="lbl" for="wmsz">الحجم <span id="wmszv">55%</span></label><input type="range" id="wmsz" min="15" max="100" value="55"></div>
+        <div><label class="lbl" for="wmop">الشفافية <span id="wmopv">12%</span></label><input type="range" id="wmop" min="3" max="70" value="12"></div>
+        <div><label class="lbl" for="wmang">الميل <span id="wmangv">-30°</span></label><input type="range" id="wmang" min="-90" max="90" value="-30"></div>
+        <div><label class="lbl" for="wmmode">التوزيع</label><select id="wmmode"><option value="single">واحدة في نص الصفحة</option><option value="tile">متكررة على الصفحة</option></select></div>
+        <div><label class="lbl" for="wdx">مكانها أفقي <span id="wdxv">0</span></label><input type="range" id="wdx" min="-250" max="250" value="0"></div>
+        <div><label class="lbl" for="wdy">مكانها رأسي <span id="wdyv">0</span></label><input type="range" id="wdy" min="-350" max="350" value="0"></div>
+      </div>
+      <div>
+        <label class="lbl"><input type="checkbox" id="wmimg_on"> علامة مائية صورة (لوجو)</label>
+        <input type="file" id="wmimg" accept="image/*">
+        <div style="margin-top:10px"><label class="lbl" for="wisize">الحجم <span id="wisizev">40%</span></label><input type="range" id="wisize" min="10" max="90" value="40"></div>
+        <div><label class="lbl" for="wiop">الشفافية <span id="wiopv">12%</span></label><input type="range" id="wiop" min="3" max="70" value="12"></div>
+        <div><label class="lbl" for="wiang">الميل <span id="wiangv">-30°</span></label><input type="range" id="wiang" min="-90" max="90" value="-30"></div>
+        <div><label class="lbl" for="wirep">التكرار في الصفحة</label><select id="wirep"><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="pvcard">
+    <h2>المعاينة</h2>
+    <p class="hint">شوف الصفحة بعد الختم قبل ما تنزّل — بنفس اللي هيطلع في الملف.</p>
+    <div class="fields">
+      <div><label class="lbl" for="pvfile">الملف</label><select id="pvfile"></select></div>
+      <div><label class="lbl" for="pvpage">الصفحة</label><input type="number" id="pvpage" min="1" value="1"></div>
+    </div>
+    <div class="pvbar">
+      <button type="button" class="mini" id="pvout">−</button>
+      <button type="button" class="mini" id="pvin">+</button>
+      <button type="button" class="mini" id="pvfit">ملاءمة</button>
+      <button type="button" class="mini" id="pvgo">تحديث المعاينة</button>
+      <span class="status" id="pvzoom" style="margin:0">100%</span>
+    </div>
+    <div id="pvwrap" hidden><canvas id="pvcanvas"></canvas></div>
+    <p class="status" id="pvstate">اختار ملف واكتب اسمك، وبعدها اضغط «تحديث المعاينة».</p>
+    <p class="status"><a id="pvopen" href="#" target="_blank" rel="noopener">لو المعاينة مش ظاهرة، افتحها في تاب جديد</a></p>
+  </section>
 
   <section class="card" id="tcard">
     <h2>بياناتك</h2>
@@ -313,13 +366,61 @@ document.getElementById('go2').addEventListener('click', function(){
     if (F.p && v.phone) emb.p = await embedImg(doc, makeMark(v.phone, { family: F.p.family, weight: F.p.weight, px: 200, color: F.p.color, dir: 'ltr' }));
     var hl = headerLines(v);
     if (hl.length && F.s) emb.hd = await embedImg(doc, makeBlock(hl, { family: F.s.family, weight: F.s.weight, px: 200, color: F.s.color, dir: 'rtl' }));
+    if (v.wm && v.wm.text && v.wm.text.on && v.wm.text.text) {
+      var wt = makeMark(v.wm.text.text, { family: 'Hacen', weight: 400, px: 240, color: '#203e91', dir: isLtr(v.wm.text.text) ? 'ltr' : 'rtl' });
+      var al = await withAlpha(wt.png, v.wm.text.opacity);
+      var img = await doc.embedPng(al.png); img.w = wt.w; img.h = wt.h; emb.wtext = img;
+    }
+    if (v.wm && v.wm.img && v.wm.img.on && logoBytes) {
+      try {
+        var ali = await withAlpha(logoBytes, v.wm.img.opacity);
+        var im2 = await doc.embedPng(ali.png); im2.w = ali.w; im2.h = ali.h; emb.wlogo = im2;
+      } catch (e) { emb.wlogo = null; }
+    }
     return emb;
   }
 
-  function stampPage(pg, slot, emb, tpl) {
+  function drawWatermark(page, emb, wm) {
+    var W = page.getWidth(), H = page.getHeight();
+    function place(img, targetW, cx, cy, angle) {
+      var iw = img.w || img.width, ih = img.h || img.height;
+      var th = angle * Math.PI / 180;
+      var sc = targetW / iw, w = iw * sc, h = ih * sc;
+      page.drawImage(img, {
+        x: cx - (w / 2) * Math.cos(th) + (h / 2) * Math.sin(th),
+        y: cy - (w / 2) * Math.sin(th) - (h / 2) * Math.cos(th),
+        width: w, height: h, rotate: PDFLib.degrees(angle)
+      });
+    }
+    if (wm.img && wm.img.on && emb.wlogo) {
+      var n = wm.img.repeat || 1, step = H / (n + 1);
+      for (var i = 1; i <= n; i++) place(emb.wlogo, W * wm.img.size / 100, W / 2 + (wm.img.dx || 0), step * i + (wm.img.dy || 0), wm.img.angle);
+    }
+    if (wm.text && wm.text.on && emb.wtext) {
+      var tw = W * wm.text.size / 100;
+      if (wm.text.mode === 'tile') {
+        var iw2 = emb.wtext.w || 1, ih2 = emb.wtext.h || 1;
+        var gap = wm.text.gap || 1.4;
+        var tw2 = Math.max(28, Math.min(tw, W / 2));
+        var th2 = tw2 * ih2 / iw2;
+        var cols = Math.max(2, Math.min(6, Math.round(W / Math.max(40, tw2 * gap))));
+        var rows = Math.max(3, Math.min(9, Math.round(H / Math.max(40, th2 * gap))));
+        var stepX = W / cols, stepY = H / rows;
+        for (var r = 0; r < rows; r++) {
+          var off = (r % 2) ? stepX / 2 : 0;
+          for (var c = 0; c < cols; c++) place(emb.wtext, tw2, stepX * (c + 0.5) + off, stepY * (r + 0.5), wm.text.angle);
+        }
+      } else {
+        place(emb.wtext, tw, W / 2 + (wm.text.dx || 0), H / 2 + (wm.text.dy || 0), wm.text.angle);
+      }
+    }
+  }
+
+  function stampPage(pg, slot, emb, tpl, wm) {
     var w = pg.getWidth(), h = pg.getHeight();
     var sx = w / PAGE_W, sy = h / PAGE_H;
     var sc = function (b) { return [b[0] * sx, h - b[3] * sy, b[2] * sx, h - b[1] * sy]; };
+    if (wm) drawWatermark(pg, emb, wm);
     if (!slot) return;
     if (slot.s && emb.hd && tpl.fonts && tpl.fonts.s) {
       var bx = sc(slot.s), bh = bx[3] - bx[1], inset = bh * 0.07;
@@ -348,7 +449,7 @@ document.getElementById('go2').addEventListener('click', function(){
     var emb = await makeEmb(doc, tpl, v);
     var pages = doc.getPages();
     for (var i = 0; i < pages.length; i++) {
-      stampPage(pages[i], tpl.slot, emb, tpl);
+      stampPage(pages[i], tpl.slot, emb, tpl, v.wm);
       if (onPage) onPage(i + 1, pages.length);
     }
     var out = await doc.save();
@@ -370,16 +471,185 @@ document.getElementById('go2').addEventListener('click', function(){
     return (g + ' - ' + item.fileLabel + '.pdf').replace(/[\\/:*?"<>|]/g, '-');
   }
 
-  /* ---------- تشغيل ---------- */
-  async function run() {
-    var v = {
+
+  /* ---------- العلامة المائية ---------- */
+  var logoBytes = null;
+  function num(id, d) { var e = $(id); return e ? (+e.value || 0) : d; }
+  function readWm() {
+    var tOn = $('wmtxt_on') ? $('wmtxt_on').checked : false;
+    var iOn = $('wmimg_on') ? $('wmimg_on').checked : false;
+    var t = clean($('wm') ? $('wm').value : '');
+    return {
+      text: { on: tOn && !!t, text: t, size: num('wmsz', 55), opacity: num('wmop', 12) / 100,
+              angle: num('wmang', -30), mode: ($('wmmode') ? $('wmmode').value : 'single'),
+              gap: 1.4, dx: num('wdx', 0), dy: num('wdy', 0) },
+      img: { on: iOn && !!logoBytes, size: num('wisize', 40), opacity: num('wiop', 12) / 100,
+             angle: num('wiang', -30), repeat: Math.max(1, Math.min(3, num('wirep', 1) || 1)),
+             dx: 0, dy: 0 }
+    };
+  }
+  function withAlpha(src, alpha) {
+    var a = Math.max(0.01, Math.min(1, +alpha || 1));
+    var isUrl = typeof src === 'string';
+    var url = isUrl ? src : URL.createObjectURL(new Blob([src], { type: 'image/png' }));
+    return new Promise(function (res, rej) {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+          var c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h);
+          var ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          var d = ctx.getImageData(0, 0, c.width, c.height), px = d.data;
+          for (var i = 3; i < px.length; i += 4) px[i] = Math.round(px[i] * a);
+          ctx.putImageData(d, 0, 0);
+          res({ png: c.toDataURL('image/png'), w: c.width, h: c.height });
+        } catch (e) { rej(e); } finally { if (!isUrl) URL.revokeObjectURL(url); }
+      };
+      img.onerror = function () { rej(new Error('الصورة مش مقروءة')); };
+      img.src = url;
+    });
+  }
+  async function toPngBytes(file) {
+    var url = URL.createObjectURL(file);
+    try {
+      var img = await new Promise(function (res, rej) {
+        var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { rej(new Error('الصورة مش مقروءة')); }; i.src = url;
+      });
+      var c = document.createElement('canvas');
+      c.width = img.naturalWidth || img.width; c.height = img.naturalHeight || img.height;
+      c.getContext('2d').drawImage(img, 0, 0);
+      var dataUrl = c.toDataURL('image/png');
+      var bin = atob(dataUrl.split(',')[1]);
+      var u8 = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return u8;
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  /* ---------- المعاينة ---------- */
+  var pdfjsLoading = null, pvScale = 1, pvBase = 1, pvBytes = null, pvPinch = null, pvBusy = false;
+  function loadPdfJs() {
+    if (window.pdfjsLib) return Promise.resolve();
+    if (pdfjsLoading) return pdfjsLoading;
+    var urls = ['https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js',
+                'https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'];
+    pdfjsLoading = new Promise(function (res, rej) {
+      var i = 0;
+      function next() {
+        if (i >= urls.length) { pdfjsLoading = null; rej(new Error('مكتبة العرض مش متاحة')); return; }
+        var src = urls[i++];
+        var sc = document.createElement('script');
+        sc.src = src;
+        sc.onload = function () {
+          if (window.pdfjsLib) {
+            try { pdfjsLib.GlobalWorkerOptions.workerSrc = src.replace('pdf.min.js', 'pdf.worker.min.js'); } catch (_) {}
+            res();
+          } else next();
+        };
+        sc.onerror = next;
+        document.head.appendChild(sc);
+      }
+      next();
+    });
+    return pdfjsLoading;
+  }
+  function pvItem() {
+    var id = $('pvfile') ? $('pvfile').value : '';
+    return TPL.filter(function (t) { return t.id === id; })[0] || null;
+  }
+  function fillPvList() {
+    var sel2 = $('pvfile');
+    if (!sel2) return;
+    var cur = sel2.value;
+    var html = '';
+    TPL.forEach(function (t) {
+      if (!t.file || t.missing) return;
+      var g = (GRADES.filter(function (x) { return x[0] === t.grade; })[0] || [])[1] || t.grade;
+      html += '<option value="' + t.id + '">' + g + ' — ' + t.fileLabel + '</option>';
+    });
+    sel2.innerHTML = html;
+    if (cur) sel2.value = cur;
+  }
+  async function renderPreview(bytes, pageNo) {
+    await loadPdfJs();
+    var pdf = await pdfjsLib.getDocument({ data: new Uint8Array(bytes), disableFontFace: true, useSystemFonts: false,
+      isEvalSupported: false, cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/', cMapPacked: true,
+      standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/' }).promise;
+    var pg = await pdf.getPage(pageNo || 1);
+    var wrap = $('pvwrap');
+    var cw = Math.max(240, (wrap.clientWidth || 320) - 8);
+    var vp0 = pg.getViewport({ scale: 1 });
+    pvBase = cw / vp0.width;
+    var vp = pg.getViewport({ scale: pvBase * pvScale });
+    var cv = $('pvcanvas');
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.max(1, Math.floor(vp.width * dpr));
+    cv.height = Math.max(1, Math.floor(vp.height * dpr));
+    cv.style.width = Math.round(vp.width) + 'px';
+    cv.style.height = Math.round(vp.height) + 'px';
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    await pg.render({ canvasContext: ctx, viewport: vp, background: '#ffffff' }).promise;
+    $('pvwrap').hidden = false;
+    if ($('pvzoom')) $('pvzoom').textContent = Math.round(pvScale * 100) + '%';
+  }
+  async function buildPreviewPage() {
+    var it = pvItem();
+    if (!it) { $('pvstate').textContent = 'اختار ملف للمعاينة.'; return; }
+    var v = currentVals();
+    if (pvBusy) return;
+    pvBusy = true;
+    $('pvstate').textContent = 'بنجهّز المعاينة…';
+    try {
+      var buf = await fetch(it.file, { cache: 'force-cache' }).then(function (r) { if (!r.ok) throw new Error('تحميل فشل'); return r.arrayBuffer(); });
+      var doc = await PDFLib.PDFDocument.load(buf, { ignoreEncryption: true });
+      var tpl = Object.assign({}, GEN, it, {
+        fonts: Object.assign({}, GEN.fonts, it.fonts || {}),
+        bg: Object.assign({}, GEN.bg, it.bg || {}),
+        slot: Object.assign({}, GEN.slot, it.slot || {})
+      });
+      var n = doc.getPageCount();
+      var idx = Math.min(Math.max(1, parseInt($('pvpage').value || '1', 10)) - 1, n - 1);
+      var sub = await PDFLib.PDFDocument.create();
+      var copied = await sub.copyPages(doc, [idx]);
+      var page = copied[0];
+      sub.addPage(page);
+      var emb = await makeEmb(sub, tpl, v);
+      stampPage(page, tpl.slot, emb, tpl, v.wm);
+      var out = await sub.save();
+      pvBytes = out;
+      var url = URL.createObjectURL(new Blob([out], { type: 'application/pdf' }));
+      $('pvopen').href = url;
+      await renderPreview(out, 1);
+      $('pvstate').textContent = 'دي صفحة ' + (idx + 1) + ' من ' + n + ' بعد الختم — نفس اللي هيتنزّل.';
+    } catch (e) {
+      $('pvwrap').hidden = true;
+      $('pvstate').textContent = 'المعاينة وقفت: ' + (e && e.message ? e.message : e);
+    } finally { pvBusy = false; }
+  }
+  function currentVals() {
+    return {
       name: clean($('teacher').value),
       phone: digits(clean($('phone').value)),
       brand: clean($('brand').value),
       series: clean($('series').value),
       title: clean($('btitle').value),
-      teacher: clean($('hteacher').value)
+      teacher: clean($('hteacher').value),
+      wm: readWm()
     };
+  }
+  function setZoom(z) {
+    pvScale = Math.max(0.5, Math.min(4, z));
+    if (pvBytes) renderPreview(pvBytes, 1).catch(function () {});
+    else if ($('pvzoom')) $('pvzoom').textContent = Math.round(pvScale * 100) + '%';
+  }
+
+  /* ---------- تشغيل ---------- */
+  async function run() {
+    var v = currentVals();
     var err = null;
     if (!/\p{L}/u.test(v.name)) err = 'اكتب اسم المدرس الأول.';
     else if (!/^\+?\d{7,15}$/.test(v.phone)) err = 'اكتب رقم تليفون صح (٧ لـ ١٥ رقم).';
@@ -490,6 +760,51 @@ document.getElementById('go2').addEventListener('click', function(){
 
   render();
   showTerm((location.search.match(/[?&]t=([12])/) || [])[1] || '1');
+  fillPvList();
+  (function () {
+    var q = (location.search.match(/[?&]pv=([\w-]+)/) || [])[1];
+    if (q && $('pvfile')) {
+      $('pvfile').value = q;
+      setTimeout(function () { if ($('pvfile').value === q) buildPreviewPage(); }, 400);
+    }
+  })();
+  if ($('wmimg')) {
+    $('wmimg').addEventListener('change', async function () {
+      var f = this.files && this.files[0];
+      if (!f) { logoBytes = null; return; }
+      try { logoBytes = await toPngBytes(f); if ($('wmimg_on')) $('wmimg_on').checked = true; }
+      catch (e) { logoBytes = null; $('pvstate').textContent = 'الصورة مش مقروءة.'; }
+    });
+  }
+  ['wmsz','wmop','wmang','wdx','wdy','wisize','wiop','wiang'].forEach(function (id) {
+    var el = $(id);
+    if (el) el.addEventListener('input', function () {
+      var lab = $(id + 'v');
+      if (lab) lab.textContent = el.value + (id === 'wmang' || id === 'wiang' ? '°' : '%');
+    });
+  });
+  if ($('pvgo')) $('pvgo').addEventListener('click', buildPreviewPage);
+  if ($('pvin')) $('pvin').addEventListener('click', function () { setZoom(pvScale * 1.25); });
+  if ($('pvout')) $('pvout').addEventListener('click', function () { setZoom(pvScale / 1.25); });
+  if ($('pvfit')) $('pvfit').addEventListener('click', function () { setZoom(1); });
+  if ($('pvpage')) $('pvpage').addEventListener('change', buildPreviewPage);
+  if ($('pvfile')) $('pvfile').addEventListener('change', buildPreviewPage);
+  if ($('pvwrap')) {
+    $('pvwrap').addEventListener('touchstart', function (e) {
+      if (e.touches.length === 2) {
+        var dx = e.touches[0].clientX - e.touches[1].clientX, dy = e.touches[0].clientY - e.touches[1].clientY;
+        pvPinch = { d: Math.sqrt(dx * dx + dy * dy), z: pvScale };
+      }
+    }, { passive: true });
+    $('pvwrap').addEventListener('touchmove', function (e) {
+      if (pvPinch && e.touches.length === 2) {
+        var dx = e.touches[0].clientX - e.touches[1].clientX, dy = e.touches[0].clientY - e.touches[1].clientY;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (pvPinch.d > 0) setZoom(pvPinch.z * (d / pvPinch.d));
+      }
+    }, { passive: true });
+    $('pvwrap').addEventListener('touchend', function (e) { if (e.touches.length < 2) pvPinch = null; }, { passive: true });
+  }
   $('go').addEventListener('click', run);
   $('zipbtn').addEventListener('click', zipAll);
   $('tcard').addEventListener('click', function () {});
