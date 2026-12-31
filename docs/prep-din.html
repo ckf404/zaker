@@ -186,6 +186,10 @@ progress{width:100%;height:10px;margin-top:10px}
     <div class="ctl-h"><label><input type="checkbox" id="wmimg_on"> علامة مائية صورة (JPG/PNG — بتتحول PNG تلقائي)</label></div>
     <input type="file" id="wmimg" accept="image/*">
     <p class="status" id="wmwarn" hidden></p>
+    <div class="row" style="margin-top:10px">
+      <div><label style="display:flex;align-items:center;gap:8px"><input type="checkbox" id="wmcut"> تفريغ خلفية الصورة (بيشيل الأبيض/الفاتح ويخلّي الباقي زي ما هو)</label></div>
+      <div><label for="wmcutv">قوة التفريغ <span class="val" id="wmcutvv">60%</span></label><input type="range" id="wmcutv" min="0" max="100" value="60"></div>
+    </div>
     <div class="row">
       <div><label for="wisize">الحجم <span class="val" id="wisizev">40%</span></label><input type="range" id="wisize" min="10" max="90" value="40"></div>
       <div><label for="wiop">الشفافية <span class="val" id="wiopv">12%</span></label><input type="range" id="wiop" min="3" max="70" value="12"></div>
@@ -691,7 +695,7 @@ progress{width:100%;height:10px;margin-top:10px}
   const BASE = CFG.base;
   const STAGE_NAMES = CFG.stages || { sec: 'المرحلة الثانوية', prep: 'المرحلة الإعدادية', pri: 'المرحلة الابتدائية' };
   let stage = (function(){ try { return localStorage.getItem('prep-din-stage') || 'pri'; } catch(_) { return 'pri'; } })();
-  let items = [], selected = new Set(), logoBytes = null, logoDataUrl = null, teachId = null, previewUrl = null, pvTimer = null, lastResults = [];
+  let items = [], selected = new Set(), logoBytes = null, logoDataUrl = null, teachId = null, previewUrl = null, pvTimer = null, lastResults = [], logoRaw = null, logoSig = '';
   let pvBuilding = false, pvAgain = false, loadT0 = 0;
   const byId = id => items.find(x => x.id === id);
 
@@ -1149,15 +1153,23 @@ progress{width:100%;height:10px;margin-top:10px}
       return new Uint8Array(await blob.arrayBuffer());
     } finally { URL.revokeObjectURL(url); }
   }
-  $('wmimg').addEventListener('change', async ev => {
+    $('wmimg').addEventListener('change', async ev => {
     const f = ev.target.files[0];
-    logoBytes = null; logoDataUrl = null; wmWarn('');
+    logoRaw = null; logoBytes = null; logoDataUrl = null; logoSig = ''; wmWarn('');
     if (f) {
-      try { logoBytes = await toPngBytes(f); logoDataUrl = await pngThumb(logoBytes).catch(() => null); }
-      catch (e) { logoBytes = null; wmWarn('الصورة دي مش قابلة للقراءة (' + (e && e.message || e) + ') — المعاينة هتشتغل من غير علامة مائية.'); }
+      try {
+        logoRaw = await toPngBytes(f);
+        logoDataUrl = await pngThumb(logoRaw).catch(() => null);
+        await refreshLogo();
+      } catch (e) {
+        logoRaw = null; logoBytes = null;
+        wmWarn('الصورة دي مش قابلة للقراءة (' + (e && e.message || e) + ') — المعاينة هتشتغل من غير علامة مائية.');
+      }
     }
-    queuePreview();
+    save(); queuePreview();
   });
+  { const e = $('wmcut'); if (e) e.addEventListener('change', () => { save(); refreshLogo().then(() => queuePreview()); }); }
+  { const e = $('wmcutv'); if (e) e.addEventListener('input', () => { const v = $('wmcutvv'); if (v) v.textContent = e.value + '%'; save(); refreshLogo().then(() => queuePreview()); }); }
   ['brand','hteacher'].forEach(id => { const e = $(id); if (e) e.addEventListener('input', () => { save(); queuePreview(); }); });
   { const bt = $('btitle'); if (bt) { bt.addEventListener('input', () => { bt.dataset.touched = '1'; save(); queuePreview(); }); } }
   { const pv = $('pvfile'); if (pv) pv.addEventListener('change', () => { autoTitle(); save(); queuePreview(); }); }
@@ -1205,37 +1217,108 @@ progress{width:100%;height:10px;margin-top:10px}
     document.body.append(a); a.click(); a.remove();
   });
 
-  function save() {
-    try { localStorage.setItem('prep-din-settings', JSON.stringify({
-      t: $('teacher').value, p: $('phone').value, s: $('series').value, w: $('wm').value,
-      o: $('wmop').value, z: $('wmsz').value, a: $('wmang').value,
-      b: $('brand') ? $('brand').value : '', bt: $('btitle') ? $('btitle').value : '', ht: $('hteacher') ? $('hteacher').value : '',
-      btt: $('btitle') && $('btitle').dataset.touched === '1',
-      ton: $('wmtxt_on') ? $('wmtxt_on').checked : false, ion: $('wmimg_on') ? $('wmimg_on').checked : false,
-      isz: $('wisize') ? $('wisize').value : 40, iop: $('wiop') ? $('wiop').value : 12,
-      iang: $('wiang') ? $('wiang').value : -30, irep: $('wirep') ? $('wirep').value : 1,
-      idx: $('widx') ? $('widx').value : 0, idy: $('widy') ? $('widy').value : 0,
-      x: ['nsize','nalign','ndx','ndy','psize','palign','pdx','pdy','ssize','salign','sdx','sdy','wdx','wdy']
-          .map(id => $(id) ? $(id).value : '') })); } catch (_) {}
+    function save() {
+    try { const d = snap(); delete d.logo; localStorage.setItem(SETTINGS_KEY, JSON.stringify(d)); } catch (_) {}
   }
-  function restore() {
+    function restore() {
     try {
-      const j = JSON.parse(localStorage.getItem('prep-din-settings') || '{}');
-      if (j.t) $('teacher').value = j.t; if (j.p) $('phone').value = j.p;
-      if (j.s) $('series').value = j.s; if (j.w) $('wm').value = j.w;
-      if (j.o) $('wmop').value = j.o; if (j.z) $('wmsz').value = j.z; if (j.a) $('wmang').value = j.a;
-      if (j.b) $('brand').value = j.b; if (j.bt) { $('btitle').value = j.bt; if (j.btt) $('btitle').dataset.touched = '1'; }
-      if (j.ht) $('hteacher').value = j.ht;
-      if (j.ton && $('wmtxt_on')) $('wmtxt_on').checked = true;
-      if (j.ion && $('wmimg_on')) $('wmimg_on').checked = true;
-      if (j.isz) $('wisize').value = j.isz; if (j.iop) $('wiop').value = j.iop;
-      if (j.iang) $('wiang').value = j.iang; if (j.irep) $('wirep').value = j.irep;
-      if (j.idx) $('widx').value = j.idx; if (j.idy) $('widy').value = j.idy;
-      if (Array.isArray(j.x)) ['nsize','nalign','ndx','ndy','psize','palign','pdx','pdy','ssize','salign','sdx','sdy','wdx','wdy']
-        .forEach((id, i) => { if ($(id) && j.x[i] !== '') $(id).value = j.x[i]; });
+      const j = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+      blankSettings();
+      applySettings(j);
     } catch (_) {}
   }
+
+  /* ---------- كل الإعدادات: خريطة واحدة للحفظ والرجوع ---------- */
+  const SETTINGS_MAP = [
+    ['t','teacher'],['p','phone'],['b','brand'],['s','series'],['bt','btitle'],['ht','hteacher'],
+    ['w','wm'],['o','wmop'],['z','wmsz'],['a','wmang'],['mm','wmmode'],['mg','wmgap'],
+    ['wdx','wdx'],['wdy','wdy'],
+    ['isz','wisize'],['iop','wiop'],['iang','wiang'],['irep','wirep'],['idx','widx'],['idy','widy'],
+    ['cutv','wmcutv']
+  ];
+  const SETTINGS_FLAGS = [['ton','wmtxt_on'],['ion','wmimg_on'],['cut','wmcut']];
+  const ADJ_IDS_ALL = ['nsize','nalign','ndx','ndy','psize','palign','pdx','pdy','ssize','salign','sdx','sdy'];
+  const SETTINGS_DEFAULTS = {
+    teacher:'', phone:'', brand:'', series:'', btitle:'', hteacher:'', wm:'',
+    wmop:'12', wmsz:'55', wmang:'-30', wmmode:'single', wmgap:'14', wdx:'0', wdy:'0',
+    wisize:'40', wiop:'12', wiang:'-30', wirep:'1', widx:'0', widy:'0', wmcutv:'60',
+    nsize:'20', nalign:'center', ndx:'0', ndy:'0', psize:'22', palign:'center', pdx:'0', pdy:'0',
+    ssize:'7.5', salign:'center', sdx:'0', sdy:'0'
+  };
+  /* بيرجّع كل خانة لقيمتها الأصلية — عشان مفيش إعداد قديم يفضل متعلّق من عميل تاني */
+  function blankSettings() {
+    Object.keys(SETTINGS_DEFAULTS).forEach(id => { const e = $(id); if (e) e.value = SETTINGS_DEFAULTS[id]; });
+    SETTINGS_FLAGS.forEach(p => { const e = $(p[1]); if (e) e.checked = false; });
+    if ($('btitle')) delete $('btitle').dataset.touched;
+    logoRaw = null; logoBytes = null; logoDataUrl = null; logoSig = '';
+  }
+  function applySettings(j) {
+    if (!j) return;
+    SETTINGS_MAP.forEach(p => {
+      const v = j[p[0]];
+      if (v === undefined || v === null) return;
+      const e = $(p[1]); if (e) e.value = String(v);
+    });
+    SETTINGS_FLAGS.forEach(p => {
+      if (j[p[0]] === undefined || j[p[0]] === null) return;
+      const e = $(p[1]); if (e) e.checked = !!j[p[0]];
+    });
+    if (Array.isArray(j.x)) ADJ_IDS_ALL.forEach((id, i) => {
+      if (j.x[i] === undefined || j.x[i] === null) return;
+      const e = $(id); if (e) e.value = j.x[i];
+    });
+    if ($('btitle')) { if (j.btt) $('btitle').dataset.touched = '1'; else delete $('btitle').dataset.touched; }
+  }
+
+  /* ---------- تفريغ خلفية صورة العلامة المائية ---------- */
+  async function cutBackdrop(bytes, strength) {
+    const st = Math.max(0, Math.min(100, +strength || 0));
+    if (!st || !bytes) return bytes;
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+    try {
+      const img = await new Promise((res, rej) => {
+        const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('الصورة مش مقروءة')); i.src = url;
+      });
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, img.naturalWidth || img.width);
+      c.height = Math.max(1, img.naturalHeight || img.height);
+      const ctx = c.getContext('2d');
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      const d = ctx.getImageData(0, 0, c.width, c.height), px = d.data;
+      /* لون الخلفية = متوسط الأركان الأربعة */
+      let r = 0, g = 0, b = 0, n = 0;
+      [[0,0],[c.width-1,0],[0,c.height-1],[c.width-1,c.height-1]].forEach(pt => {
+        const i = (pt[1] * c.width + pt[0]) * 4;
+        if (px[i+3] > 8) { r += px[i]; g += px[i+1]; b += px[i+2]; n++; }
+      });
+      if (!n) return bytes;
+      r /= n; g /= n; b /= n;
+      const tol = 10 + st * 2.2;
+      const soft = Math.max(10, tol * 0.35);
+      for (let i = 0; i < px.length; i += 4) {
+        if (!px[i+3]) continue;
+        const dr = px[i]-r, dg = px[i+1]-g, db = px[i+2]-b;
+        const dist = Math.sqrt(dr*dr + dg*dg + db*db);
+        if (dist <= tol) px[i+3] = 0;
+        else if (dist < tol + soft) px[i+3] = Math.round(px[i+3] * (dist - tol) / soft);
+      }
+      ctx.putImageData(d, 0, 0);
+      const blob = await new Promise(res2 => c.toBlob(res2, 'image/png'));
+      return blob ? new Uint8Array(await blob.arrayBuffer()) : bytes;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  async function refreshLogo() {
+    if (!logoRaw) { logoBytes = null; logoSig = ''; return; }
+    const on = $('wmcut') ? $('wmcut').checked : false;
+    const st = on ? (+($('wmcutv') ? $('wmcutv').value : 60) || 0) : 0;
+    const sig = logoRaw.length + ':' + st;
+    if (sig === logoSig && logoBytes) return;
+    try { logoBytes = await cutBackdrop(logoRaw, st); logoSig = sig; }
+    catch (_) { logoBytes = logoRaw; logoSig = sig; }
+  }
+
   /* ---------- teacher profiles (full snapshot) ---------- */
+  const SETTINGS_KEY = 'prep-din-settings';
   const TEACH_KEY = 'prep-din-teachers';
   function tState(msg, kind) {
     const el = $('tstate'); if (!el) return;
@@ -1278,22 +1361,23 @@ progress{width:100%;height:10px;margin-top:10px}
       ? ('محفوظ: ' + list.length + ' مدرس. اختار واحد والبيانات والعلامات المائية والإعدادات هترجع زي ما كانت.')
       : 'لسه مفيش مدرسين محفوظين — ظبط الإعدادات واضغط «حفظ / تحديث البروفايل».');
   }
-  function snap() {
+    function snap() {
     const v = id => { const e = $(id); return e ? e.value : ''; };
     const c = id => { const e = $(id); return e ? !!e.checked : false; };
     return {
       t: v('teacher'), p: v('phone'), b: v('brand'), s: v('series'), bt: v('btitle'), ht: v('hteacher'),
       btt: !!($('btitle') && $('btitle').dataset.touched === '1'),
-      ton: c('wmtxt_on'), w: v('wm'), o: v('wmop'), z: v('wmsz'), a: v('wmang'), wdx: v('wdx'), wdy: v('wdy'),
-      ion: c('wmimg_on'), isz: v('wisize'), iop: v('wiop'), iang: v('wiang'), irep: v('wirep'), idx: v('widx'), idy: v('widy'),
+      ton: c('wmtxt_on'), w: v('wm'), o: v('wmop'), z: v('wmsz'), a: v('wmang'),
+      mm: v('wmmode'), mg: v('wmgap'), wdx: v('wdx'), wdy: v('wdy'),
+      ion: c('wmimg_on'), isz: v('wisize'), iop: v('wiop'), iang: v('wiang'), irep: v('wirep'),
+      idx: v('widx'), idy: v('widy'), cut: c('wmcut'), cutv: v('wmcutv'),
       logo: logoDataUrl || '',
-      x: ['nsize','nalign','ndx','ndy','psize','palign','pdx','pdy','ssize','salign','sdx','sdy']
-          .map(id => $(id) ? $(id).value : '')
+      x: ADJ_IDS_ALL.map(id => $(id) ? $(id).value : '')
     };
   }
   function refreshLabels() {
     [['nsize',''],['psize',''],['ssize',''],['wmsz','%'],['wmop','%'],['wmang','°'],['wdx',''],['wdy',''],
-     ['wisize','%'],['wiop','%'],['wiang','°'],['widx',''],['widy','']].forEach(pair => {
+     ['wisize','%'],['wiop','%'],['wiang','°'],['widx',''],['widy',''],['wmcutv','%']].forEach(pair => {
       const e = $(pair[0]), t = $(pair[0] + 'v'); if (e && t) t.textContent = e.value + pair[1];
     });
   }
@@ -1318,23 +1402,16 @@ progress{width:100%;height:10px;margin-top:10px}
       return c.toDataURL('image/png');
     } finally { URL.revokeObjectURL(url); }
   }
-  function applyProfile(d) {
+    function applyProfile(d) {
     if (!d) return;
-    const set = (id, val) => { const e = $(id); if (e && val !== undefined && val !== null && val !== '') e.value = val; };
-    set('teacher', d.t); set('phone', d.p); set('brand', d.b); set('series', d.s); set('hteacher', d.ht);
-    if ($('btitle')) {
-      if (d.bt) $('btitle').value = d.bt;
-      if (d.btt) $('btitle').dataset.touched = '1'; else delete $('btitle').dataset.touched;
-    }
-    if ($('wmtxt_on')) $('wmtxt_on').checked = !!d.ton;
-    if ($('wmimg_on')) $('wmimg_on').checked = !!d.ion;
-    set('wm', d.w); set('wmop', d.o); set('wmsz', d.z); set('wmang', d.a); set('wdx', d.wdx); set('wdy', d.wdy);
-    set('wisize', d.isz); set('wiop', d.iop); set('wiang', d.iang); set('wirep', d.irep); set('widx', d.idx); set('widy', d.idy);
-    if (Array.isArray(d.x)) ['nsize','nalign','ndx','ndy','psize','palign','pdx','pdy','ssize','salign','sdx','sdy']
-      .forEach((id, i) => { if ($(id) && d.x[i] !== undefined && d.x[i] !== '') $(id).value = d.x[i]; });
-    logoBytes = d.logo ? dataUrlToBytes(d.logo) : null;
+    blankSettings();
+    applySettings(d);
     logoDataUrl = d.logo || null;
-    refreshLabels(); syncWm(); syncWmImg(); syncGo(); save(); queuePreview();
+    logoRaw = d.logo ? dataUrlToBytes(d.logo) : null;
+    logoBytes = logoRaw;
+    logoSig = '';
+    refreshLabels(); syncWm(); syncWmImg(); syncGo(); save();
+    refreshLogo().then(() => queuePreview());
     tState('رجع بروفايل «' + (d.t || 'بدون اسم') + '» — البيانات والعلامات المائية والإعدادات زي ما كانت.', 'ok');
   }
   function wireProfiles() {
