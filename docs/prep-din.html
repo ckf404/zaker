@@ -495,7 +495,9 @@ progress{width:100%;height:10px;margin-top:10px}
     if (wm) drawWatermark(pg, emb, wm);
     if (!slot) return;
     if (tpl.fbox && slot.f) {
-      const fb = tpl.fbox, b = fb.rect, r = fb.r || 8;
+      const fb = tpl.fbox;
+      const b = (idx === 0) ? fb.rect : [47.8, 795, 547.3, 835];   /* داخلي: الهامش السفلي */
+      const r = fb.r || 8;
       const path = 'M ' + (b[0]+r) + ' ' + b[1] + ' H ' + (b[2]-r) + ' Q ' + b[2] + ' ' + b[1] + ' ' + b[2] + ' ' + (b[1]+r)
         + ' V ' + (b[3]-r) + ' Q ' + b[2] + ' ' + b[3] + ' ' + (b[2]-r) + ' ' + b[3]
         + ' H ' + (b[0]+r) + ' Q ' + b[0] + ' ' + b[3] + ' ' + b[0] + ' ' + (b[3]-r)
@@ -504,6 +506,10 @@ progress{width:100%;height:10px;margin-top:10px}
       const _cl = PDFLib.rgb(parseInt(_hx.slice(0,2),16)/255, parseInt(_hx.slice(2,4),16)/255, parseInt(_hx.slice(4,6),16)/255);
       pg.drawSvgPath(path, { x: 0, y: h, color: _cl, borderWidth: 0 });
       if (fb.divider) pg.drawLine({ start: { x: fb.divider, y: b[1]+7 }, end: { x: fb.divider, y: b[3]-7 }, thickness: 0.9, color: PDFLib.rgb(0.55, 0.62, 0.80) });
+      if (idx > 0 && emb.numFont) {   /* رقم الصفحة أبيض جوه الشريط */
+        const t = String(idx), w = emb.numFont.widthOfTextAtSize(t, 9);
+        pg.drawText(t, { x: 342 - w/2, y: b[1] + 17, size: 9, font: emb.numFont, color: PDFLib.rgb(1,1,1) });
+      }
     }
     if (slot.s && emb.hd && tpl.fonts.s) {
       const a = adj('s') || {};
@@ -513,6 +519,12 @@ progress{width:100%;height:10px;margin-top:10px}
     }
     for (const k of ['cn','cp','h','f','p']) {
       if ((k === 'cn' || k === 'cp') && idx !== 0) continue;
+      /* الفوتر: على الغلاف جوه الشريط (أبيض)، وفي الصفحات الداخلية في الهامش السفلي (كحلي) */
+      if ((k === 'f' || k === 'p') && idx !== 0) {
+        const box = (k === 'f') ? sc([300, 799, 544, 831]) : sc([50, 799, 294, 831]);
+        drawMark(pg, emb[k], box, tpl.fonts[k].size || 18, { noHCap: true });
+        continue;
+      }
       if (slot[k] && emb[k] && tpl.fonts && tpl.fonts[k]) {
         const a = adj(k) || {};
         if (k === 'f' || k === 'p') a.noHCap = true;
@@ -522,7 +534,7 @@ progress{width:100%;height:10px;margin-top:10px}
   }
   /* ---------- values ---------- */
   function readVals() {
-    const name = clean($('teacher').value);
+    const name = withPrefix(clean($('teacher').value), CFG.prefix);
     const phone = digits(clean($('phone').value));
     const series = clean($('series').value);
     const header = {
@@ -585,15 +597,28 @@ progress{width:100%;height:10px;margin-top:10px}
       img.w = mk.w; img.h = mk.h; img.px = mk.px; img.pad = mk.pad; img.ink = mk.ink;
       emb[k] = img;
     }
+    /* نسخة كحلي من الاسم/الرقم للفوتر السفلي (بدون خلفية) */
+    for (const k of ['f','p']) {
+      if (!emb[k]) continue;
+      const value = (k === 'p') ? vals.phone : vals.name;
+      if (!value) continue;
+      const st2 = Object.assign({}, tpl.fonts[k], { color: '#16265c', bg: null,
+        dir: (k === 'p') ? 'ltr' : (isLtr(value) ? 'ltr' : 'rtl') });
+      const mk2 = cached('mk2|' + k + '|' + value + '|' + JSON.stringify(st2), () => makeMark(value, st2));
+      const im2 = mk2.jpeg ? await doc.embedJpg(mk2.png) : await doc.embedPng(mk2.png);
+      im2.w = mk2.w; im2.h = mk2.h; im2.px = mk2.px; im2.pad = mk2.pad; im2.ink = mk2.ink;
+      emb[k + '_navy'] = im2;
+    }
+    try { emb.numFont = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold); } catch (e) {}
     const hd = vals.header || {};
     let hLines;
     if (tpl.headerSingle) {
-      const right = hd.series || hd.teacher || hd.brand || '';
+      const right = hd.series || hd.brand || '';
       const one = [right, hd.title].filter(Boolean).join(' — ');
       hLines = one ? [one] : [];
     } else {
       const l1 = [hd.brand, hd.series].filter(Boolean).join(' · ');
-      const l2 = [hd.title, (tpl.headerTeacher === false ? '' : hd.teacher)].filter(Boolean).join(' — ');
+      const l2 = [hd.title].filter(Boolean).join(' — ');   /* الهيدر: عنوان/صف بس */
       hLines = [l1, l2].filter(Boolean);
     }
     if (hLines.length && tpl.fonts && tpl.fonts.s) {

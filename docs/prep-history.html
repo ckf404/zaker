@@ -355,7 +355,7 @@ document.getElementById('go2').addEventListener('click', function(){
 
   function headerLines(v) {
     var l1 = [v.brand, v.series].filter(Boolean).join(' · ');
-    var l2 = [v.title, v.teacher].filter(Boolean).join(' — ');
+    var l2 = [v.title].filter(Boolean).join(' — ');   /* الهيدر: عنوان/صف بس، مفيش اسم مدرس */
     return [l1, l2].filter(Boolean);
   }
 
@@ -632,7 +632,7 @@ document.getElementById('go2').addEventListener('click', function(){
   }
   function currentVals() {
     return {
-      name: clean($('teacher').value),
+      name: (function(){ var s = clean($('teacher').value); return /^(أ|ا|إ)\s*[\/.]/.test(s) || /^(مستر|مس\s|د\s*\/|د\.|مهندس|أستاذ|طبيب|م\.)/.test(s) ? s : 'أ/ ' + s; })(),
       phone: digits(clean($('phone').value)),
       brand: clean($('brand').value),
       series: clean($('series').value),
