@@ -253,6 +253,7 @@ progress{width:100%;height:10px;margin-top:10px}
       t.fonts = Object.assign({}, g.fonts || {}, t.fonts || {});
       t.bg = Object.assign({}, g.bg || {}, t.bg || {});
       t.slot = Object.assign({}, g.slot || {}, t.slot || {});
+      delete t.slot.s;   /* الملفات فيها هيدر مطبوع — شريط إضافي فوقه بيعمل تراكب */
       t.wmFont = Object.assign({}, g.wmFont || { family: 'Tajawal', weight: 700, color: '#ffffff' }, t.wmFont || {});
     });
   })();
@@ -487,7 +488,7 @@ progress{width:100%;height:10px;margin-top:10px}
     }
   }
 
-  function stampPage(pg, slot, emb, tpl, wm) {
+  function stampPage(pg, slot, emb, tpl, wm, idx) {
     const w = pg.getWidth(), h = pg.getHeight();
     const sx = w / PAGE_W, sy = h / PAGE_H;
     const sc = b => [b[0]*sx, h - b[3]*sy, b[2]*sx, h - b[1]*sy];
@@ -511,6 +512,7 @@ progress{width:100%;height:10px;margin-top:10px}
       drawMark(pg, emb.hd, box2, 1000, a);
     }
     for (const k of ['cn','cp','h','f','p']) {
+      if ((k === 'cn' || k === 'cp') && idx !== 0) continue;
       if (slot[k] && emb[k] && tpl.fonts && tpl.fonts[k]) {
         const a = adj(k) || {};
         if (k === 'f' || k === 'p') a.noHCap = true;
@@ -520,7 +522,7 @@ progress{width:100%;height:10px;margin-top:10px}
   }
   /* ---------- values ---------- */
   function readVals() {
-    const name = withPrefix(clean($('teacher').value), CFG.prefix);
+    const name = clean($('teacher').value);
     const phone = digits(clean($('phone').value));
     const series = clean($('series').value);
     const header = {
@@ -987,7 +989,7 @@ progress{width:100%;height:10px;margin-top:10px}
       const sub = await PDFLib.PDFDocument.create();
       const [pg] = await sub.copyPages(doc, [idx]);
       const emb = await makeEmb(sub, tpl, v);
-      stampPage(pg, slotOf(tpl, idx), emb, tpl, v.wm);
+      stampPage(pg, slotOf(tpl, idx), emb, tpl, v.wm, idx);
       sub.addPage(pg);
       const out = await sub.save();
       const url = URL.createObjectURL(new Blob([out], { type: 'application/pdf' }));
@@ -1012,7 +1014,7 @@ progress{width:100%;height:10px;margin-top:10px}
     const emb = await makeEmb(doc, tpl, v);
     const pages = doc.getPages();
     for (let i = 0; i < pages.length; i++) {
-      stampPage(pages[i], slotOf(tpl, i), emb, tpl, v.wm);
+      stampPage(pages[i], slotOf(tpl, i), emb, tpl, v.wm, i);
       if (onPage) onPage(i + 1, pages.length);
       if (i % 8 === 0) await new Promise(r => setTimeout(r, 0));
     }
