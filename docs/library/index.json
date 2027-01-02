@@ -1642,8 +1642,8 @@
    "gradeKey": "p1",
    "part": 1,
    "kind": "الملزمة الكاملة",
-   "file": "library/din-p1-1.pdf",
-   "bytes": 1209006,
+   "file": "library/din-p1-1-v2.pdf",
+   "bytes": 2010128,
    "pages": 30
   },
   {
@@ -1653,8 +1653,8 @@
    "gradeKey": "p1",
    "part": 2,
    "kind": "ملف الإجابات",
-   "file": "library/din-p1-2.pdf",
-   "bytes": 1000284,
+   "file": "library/din-p1-2-v2.pdf",
+   "bytes": 1895457,
    "pages": 24
   },
   {
@@ -1664,8 +1664,8 @@
    "gradeKey": "p2",
    "part": 1,
    "kind": "الملزمة الكاملة",
-   "file": "library/din-p2-1.pdf",
-   "bytes": 1260376,
+   "file": "library/din-p2-1-v2.pdf",
+   "bytes": 2007973,
    "pages": 31
   },
   {
@@ -1675,8 +1675,8 @@
    "gradeKey": "p2",
    "part": 2,
    "kind": "ملف الإجابات",
-   "file": "library/din-p2-2.pdf",
-   "bytes": 1070286,
+   "file": "library/din-p2-2-v2.pdf",
+   "bytes": 1917239,
    "pages": 28
   },
   {
@@ -1686,8 +1686,8 @@
    "gradeKey": "p3",
    "part": 1,
    "kind": "الملزمة الكاملة",
-   "file": "library/din-p3-1.pdf",
-   "bytes": 1101604,
+   "file": "library/din-p3-1-v2.pdf",
+   "bytes": 1739667,
    "pages": 26
   },
   {
@@ -1697,8 +1697,8 @@
    "gradeKey": "p3",
    "part": 2,
    "kind": "ملف الإجابات",
-   "file": "library/din-p3-2.pdf",
-   "bytes": 956396,
+   "file": "library/din-p3-2-v2.pdf",
+   "bytes": 1682734,
    "pages": 25
   },
   {
@@ -1719,8 +1719,8 @@
    "gradeKey": "p4",
    "part": 1,
    "kind": "الملزمة الكاملة",
-   "file": "library/din-p4-1.pdf",
-   "bytes": 1461339,
+   "file": "library/din-p4-1-v2.pdf",
+   "bytes": 2584948,
    "pages": 30
   },
   {
@@ -1753,8 +1753,8 @@
    "gradeKey": "p4",
    "part": 2,
    "kind": "ملف الإجابات",
-   "file": "library/din-p4-2.pdf",
-   "bytes": 948375,
+   "file": "library/din-p4-2-v2.pdf",
+   "bytes": 1877304,
    "pages": 21
   },
   {
@@ -1811,8 +1811,8 @@
    "gradeKey": "p5",
    "part": 1,
    "kind": "الملزمة الكاملة",
-   "file": "library/din-p5-1.pdf",
-   "bytes": 1477071,
+   "file": "library/din-p5-1-v2.pdf",
+   "bytes": 2626150,
    "pages": 30
   },
   {
@@ -1845,8 +1845,8 @@
    "gradeKey": "p5",
    "part": 2,
    "kind": "ملف الإجابات",
-   "file": "library/din-p5-2.pdf",
-   "bytes": 928414,
+   "file": "library/din-p5-2-v2.pdf",
+   "bytes": 1873043,
    "pages": 20
   },
   {
@@ -1902,8 +1902,8 @@
    "gradeKey": "p6",
    "part": 1,
    "kind": "الملزمة الكاملة",
-   "file": "library/din-p6-1.pdf",
-   "bytes": 1458194,
+   "file": "library/din-p6-1-v2.pdf",
+   "bytes": 2505116,
    "pages": 31
   },
   {
@@ -1936,8 +1936,8 @@
    "gradeKey": "p6",
    "part": 2,
    "kind": "ملف الإجابات",
-   "file": "library/din-p6-2.pdf",
-   "bytes": 918996,
+   "file": "library/din-p6-2-v2.pdf",
+   "bytes": 1770269,
    "pages": 20
   },
   {
@@ -1993,8 +1993,8 @@
    "gradeKey": "s1",
    "part": 1,
    "kind": "الملزمة الكاملة",
-   "file": "library/din-s1-1.pdf",
-   "bytes": 1562805,
+   "file": "library/din-s1-1-v2.pdf",
+   "bytes": 2814793,
    "pages": 35
   },
   {
@@ -2027,8 +2027,8 @@
    "gradeKey": "s1",
    "part": 2,
    "kind": "ملف الإجابات",
-   "file": "library/din-s1-2.pdf",
-   "bytes": 1007409,
+   "file": "library/din-s1-2-v2.pdf",
+   "bytes": 2055278,
    "pages": 23
   },
   {
@@ -2085,8 +2085,8 @@
    "gradeKey": "s2",
    "part": 1,
    "kind": "الملزمة الكاملة",
-   "file": "library/din-s2-1.pdf",
-   "bytes": 1479800,
+   "file": "library/din-s2-1-v2.pdf",
+   "bytes": 2757258,
    "pages": 32
   },
   {
@@ -2120,8 +2120,8 @@
    "gradeKey": "s2",
    "part": 2,
    "kind": "ملف الإجابات",
-   "file": "library/din-s2-2.pdf",
-   "bytes": 953152,
+   "file": "library/din-s2-2-v2.pdf",
+   "bytes": 2023328,
    "pages": 21
   },
   {
@@ -2178,8 +2178,8 @@
    "gradeKey": "s3",
    "part": 1,
    "kind": "الملزمة الكاملة",
-   "file": "library/din-s3-1.pdf",
-   "bytes": 1679740,
+   "file": "library/din-s3-1-v2.pdf",
+   "bytes": 2851299,
    "pages": 41
   },
   {
@@ -2212,8 +2212,8 @@
    "gradeKey": "s3",
    "part": 2,
    "kind": "ملف الإجابات",
-   "file": "library/din-s3-2.pdf",
-   "bytes": 959975,
+   "file": "library/din-s3-2-v2.pdf",
+   "bytes": 1944420,
    "pages": 25
   },
   {
@@ -2648,8 +2648,8 @@
    "gradeKey": "t1",
    "part": 1,
    "kind": "الملزمة الكاملة",
-   "file": "library/din-t1-1.pdf",
-   "bytes": 976569,
+   "file": "library/din-t1-1-v2.pdf",
+   "bytes": 2159723,
    "pages": 25
   },
   {
@@ -2659,9 +2659,9 @@
    "gradeKey": "t1",
    "part": 2,
    "kind": "ملف الإجابات",
-   "file": "library/din-t1-2.pdf",
-   "bytes": 567249,
-   "pages": 7
+   "file": "library/din-t1-2-v2.pdf",
+   "bytes": 1796653,
+   "pages": 8
   },
   {
    "id": "din-t1-3",
@@ -2670,9 +2670,9 @@
    "gradeKey": "t1",
    "part": 3,
    "kind": "الاختبارات الشاملة",
-   "file": "library/din-t1-3.pdf",
-   "bytes": 384142,
-   "pages": 9
+   "file": "library/din-t1-3-v2.pdf",
+   "bytes": 1605999,
+   "pages": 10
   },
   {
    "id": "din-t1-4",
@@ -2681,9 +2681,9 @@
    "gradeKey": "t1",
    "part": 4,
    "kind": "النماذج الاسترشادية",
-   "file": "library/din-t1-4.pdf",
-   "bytes": 411219,
-   "pages": 9
+   "file": "library/din-t1-4-v2.pdf",
+   "bytes": 1612328,
+   "pages": 10
   },
   {
    "id": "din-t2-1",
@@ -2692,8 +2692,8 @@
    "gradeKey": "t2",
    "part": 1,
    "kind": "الملزمة الكاملة",
-   "file": "library/din-t2-1.pdf",
-   "bytes": 1015028,
+   "file": "library/din-t2-1-v2.pdf",
+   "bytes": 2149563,
    "pages": 24
   },
   {
@@ -2703,9 +2703,9 @@
    "gradeKey": "t2",
    "part": 2,
    "kind": "ملف الإجابات",
-   "file": "library/din-t2-2.pdf",
-   "bytes": 431075,
-   "pages": 5
+   "file": "library/din-t2-2-v2.pdf",
+   "bytes": 1627234,
+   "pages": 6
   },
   {
    "id": "din-t2-3",
@@ -2714,9 +2714,9 @@
    "gradeKey": "t2",
    "part": 3,
    "kind": "الاختبارات الشاملة",
-   "file": "library/din-t2-3.pdf",
-   "bytes": 410754,
-   "pages": 9
+   "file": "library/din-t2-3-v2.pdf",
+   "bytes": 1578153,
+   "pages": 10
   },
   {
    "id": "din-t2-4",
@@ -2725,9 +2725,9 @@
    "gradeKey": "t2",
    "part": 4,
    "kind": "النماذج الاسترشادية",
-   "file": "library/din-t2-4.pdf",
-   "bytes": 490292,
-   "pages": 12
+   "file": "library/din-t2-4-v2.pdf",
+   "bytes": 1622739,
+   "pages": 13
   },
   {
    "id": "din-t3-1",
@@ -2736,8 +2736,8 @@
    "gradeKey": "t3",
    "part": 1,
    "kind": "الملزمة الكاملة",
-   "file": "library/din-t3-1.pdf",
-   "bytes": 1435497,
+   "file": "library/din-t3-1-v2.pdf",
+   "bytes": 2601072,
    "pages": 39
   },
   {
@@ -2747,9 +2747,9 @@
    "gradeKey": "t3",
    "part": 2,
    "kind": "ملف الإجابات",
-   "file": "library/din-t3-2.pdf",
-   "bytes": 688411,
-   "pages": 10
+   "file": "library/din-t3-2-v2.pdf",
+   "bytes": 1865005,
+   "pages": 11
   },
   {
    "id": "din-t3-3",
@@ -2758,9 +2758,9 @@
    "gradeKey": "t3",
    "part": 3,
    "kind": "الاختبارات الشاملة",
-   "file": "library/din-t3-3.pdf",
-   "bytes": 592721,
-   "pages": 15
+   "file": "library/din-t3-3-v2.pdf",
+   "bytes": 1724257,
+   "pages": 16
   },
   {
    "id": "din-t3-4",
@@ -2769,9 +2769,9 @@
    "gradeKey": "t3",
    "part": 4,
    "kind": "النماذج الاسترشادية",
-   "file": "library/din-t3-4.pdf",
-   "bytes": 659325,
-   "pages": 16
+   "file": "library/din-t3-4-v2.pdf",
+   "bytes": 1745961,
+   "pages": 17
   }
  ]
 }
