@@ -203,6 +203,52 @@ progress{width:100%;height:10px;margin-top:10px}
   </div>
 
 <div class="card">
+  <h2>٣-ب. علامة مائية على الغلاف (مستقلة)</h2>
+  <div class="ctl">
+    <div class="row">
+      <div><label for="cvmode">الغلاف</label>
+        <select id="cvmode">
+          <option value="same">زي باقي الصفحات (زي دلوقتي)</option>
+          <option value="none">من غير علامة مائية على الغلاف</option>
+          <option value="custom">إعدادات خاصة للغلاف</option>
+        </select>
+      </div>
+      <div style="flex:0 0 auto"><button class="ghost" id="cvpv" style="margin-top:22px">معاينة الغلاف</button></div>
+    </div>
+    <p class="status">اسم المدرس ورقمه في خانات الغلاف مش علامة مائية — بيتختموا زي ما هما في كل الحالات.</p>
+  </div>
+  <div class="ctl" id="cvbox" hidden>
+    <div class="ctl-h"><label><input type="checkbox" id="cvtx_on"> علامة مائية نص على الغلاف</label></div>
+    <label for="cvtxt">النص</label>
+    <input type="text" id="cvtxt" placeholder="مثال: نسخة للمراجعة" autocomplete="off">
+    <div class="row">
+      <div><label for="cvtsz">الحجم <span class="val" id="cvtszv">40%</span></label><input type="range" id="cvtsz" min="10" max="100" value="40"></div>
+      <div><label for="cvtop">الشفافية <span class="val" id="cvtopv">10%</span></label><input type="range" id="cvtop" min="3" max="70" value="10"></div>
+      <div><label for="cvtang">الميل <span class="val" id="cvtangv">-20°</span></label><input type="range" id="cvtang" min="-90" max="90" value="-20"></div>
+    </div>
+    <div class="row">
+      <div><label for="cvtmode">شكل العلامة</label><select id="cvtmode"><option value="single">واحدة في نص الغلاف</option><option value="tile">متكررة</option></select></div>
+      <div><label for="cvtgap">التباعد <span class="val" id="cvtgapv">1.4</span></label><input type="range" id="cvtgap" min="10" max="40" value="14"></div>
+      <div><label for="cvtdx">إزاحة أفقية <span class="val" id="cvtdxv">0</span></label><input type="range" id="cvtdx" min="-250" max="250" value="0"></div>
+      <div><label for="cvtdy">إزاحة رأسية <span class="val" id="cvtdyv">0</span></label><input type="range" id="cvtdy" min="-350" max="350" value="0"></div>
+    </div>
+  </div>
+  <div class="ctl" id="cvbox2" hidden>
+    <div class="ctl-h"><label><input type="checkbox" id="cvimg_on"> علامة مائية صورة على الغلاف (نفس الصورة المرفوعة في القسم اللي فوق)</label></div>
+    <div class="row">
+      <div><label for="cvisz">الحجم <span class="val" id="cviszv">30%</span></label><input type="range" id="cvisz" min="10" max="90" value="30"></div>
+      <div><label for="cviop">الشفافية <span class="val" id="cviopv">10%</span></label><input type="range" id="cviop" min="3" max="70" value="10"></div>
+      <div><label for="cviang">الميل <span class="val" id="cviangv">-20°</span></label><input type="range" id="cviang" min="-90" max="90" value="-20"></div>
+      <div><label for="cvirep">التكرار</label><select id="cvirep"><option value="1">١</option><option value="2">٢</option><option value="3">٣</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="cvidx">إزاحة أفقية <span class="val" id="cvidxv">0</span></label><input type="range" id="cvidx" min="-250" max="250" value="0"></div>
+      <div><label for="cvidy">إزاحة رأسية <span class="val" id="cvidyv">0</span></label><input type="range" id="cvidy" min="-350" max="350" value="0"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
   <h2>٤. معاينة</h2>
   <div class="row">
     <div><label for="pvfile">الملزمة</label><select id="pvfile"></select></div>
@@ -454,6 +500,8 @@ progress{width:100%;height:10px;margin-top:10px}
 
   function drawWatermark(page, emb, wm) {
     const W = page.getWidth(), H = page.getHeight();
+    const logoImg = wm._cv ? emb.cvlogo : emb.wlogo;
+    const textImg = wm._cv ? emb.cvtext : emb.wtext;
     const place = (img, targetW, cx, cy, angle, opacity) => {
       const iw = img.w || img.width, ih = img.h || img.height;
       const th = angle * Math.PI / 180;
@@ -464,16 +512,16 @@ progress{width:100%;height:10px;margin-top:10px}
         width: w, height: h, rotate: PDFLib.degrees(angle)
       });
     };
-    if (wm.img && wm.img.on && emb.wlogo) {
+    if (wm.img && wm.img.on && logoImg) {
       const n = wm.img.repeat || 1, step = H / (n + 1);
       for (let i = 1; i <= n; i++) {
-        place(emb.wlogo, W * wm.img.size / 100, W / 2 + (wm.img.dx || 0), step * i + (wm.img.dy || 0), wm.img.angle, wm.img.opacity);
+        place(logoImg, W * wm.img.size / 100, W / 2 + (wm.img.dx || 0), step * i + (wm.img.dy || 0), wm.img.angle, wm.img.opacity);
       }
     }
-    if (wm.text && wm.text.on && emb.wtext) {
+    if (wm.text && wm.text.on && textImg) {
       const tw = W * wm.text.size / 100;
       if (wm.text.mode === 'tile') {
-        const iw = emb.wtext.w || emb.wtext.width || 1, ih = emb.wtext.h || emb.wtext.height || 1;
+        const iw = textImg.w || textImg.width || 1, ih = textImg.h || textImg.height || 1;
         const gap = wm.text.gap || 1.4;
         const tw2 = Math.max(28, Math.min(tw, W / 2));
         const th2 = tw2 * ih / iw;
@@ -483,11 +531,11 @@ progress{width:100%;height:10px;margin-top:10px}
         for (let r = 0; r < rows; r++) {
           const off = (r % 2) ? stepX / 2 : 0;
           for (let c = 0; c < cols; c++) {
-            place(emb.wtext, tw2, stepX * (c + 0.5) + off, stepY * (r + 0.5), wm.text.angle, wm.text.opacity);
+            place(textImg, tw2, stepX * (c + 0.5) + off, stepY * (r + 0.5), wm.text.angle, wm.text.opacity);
           }
         }
       } else {
-        place(emb.wtext, tw, W / 2 + (wm.text.dx || 0), H / 2 + (wm.text.dy || 0), wm.text.angle, wm.text.opacity);
+        place(textImg, tw, W / 2 + (wm.text.dx || 0), H / 2 + (wm.text.dy || 0), wm.text.angle, wm.text.opacity);
       }
     }
   }
@@ -496,7 +544,12 @@ progress{width:100%;height:10px;margin-top:10px}
     const w = pg.getWidth(), h = pg.getHeight();
     const sx = w / PAGE_W, sy = h / PAGE_H;
     const sc = b => [b[0]*sx, h - b[3]*sy, b[2]*sx, h - b[1]*sy];
-    if (wm) drawWatermark(pg, emb, wm);
+    let _wm = wm;
+    if (idx === 0 && wm && wm.cover) {
+      if (wm.cover.mode === 'none') _wm = null;
+      else if (wm.cover.mode === 'custom') _wm = Object.assign({}, wm.cover, { _cv: true });
+    }
+    if (_wm) drawWatermark(pg, emb, _wm);
     if (!slot) slot = {};
     if (tpl.fbox && slot.f && !(idx === 0 && tpl.fbox.rect === null)) {
       const fb = tpl.fbox;
@@ -561,7 +614,21 @@ progress{width:100%;height:10px;margin-top:10px}
              angle: num('wiang', -30), repeat: Math.max(1, Math.min(3, num('wirep', 1) || 1)),
              dx: num('widx', 0), dy: num('widy', 0) }
     };
-    return { name, phone, series, header, wm };
+    const cvMode = $('cvmode') ? $('cvmode').value : 'same';
+    const cvCustom = cvMode === 'custom';
+    const wmCover = {
+      mode: cvMode,
+      text: { on: cvCustom && !!($('cvtx_on') && $('cvtx_on').checked) && !!clean($('cvtxt') ? $('cvtxt').value : ''),
+              text: clean($('cvtxt') ? $('cvtxt').value : ''),
+              size: num('cvtsz', 40), opacity: num('cvtop', 10) / 100, angle: num('cvtang', -20),
+              mode: ($('cvtmode') ? $('cvtmode').value : 'single'), gap: Math.max(1, num('cvtgap', 14) / 10),
+              dx: num('cvtdx', 0), dy: num('cvtdy', 0) },
+      img: { on: cvCustom && !!($('cvimg_on') && $('cvimg_on').checked), size: num('cvisz', 30),
+             opacity: num('cviop', 10) / 100, angle: num('cviang', -20),
+             repeat: Math.max(1, Math.min(3, num('cvirep', 1) || 1)), dx: num('cvidx', 0), dy: num('cvidy', 0) }
+    };
+    wm.cover = wmCover;
+    return { name, phone, series, header, wm, wmCover };
   }
   function validVals(v) {
     if (!/\p{L}/u.test(v.name)) return 'اكتب اسم المدرس.';
@@ -668,6 +735,24 @@ progress{width:100%;height:10px;margin-top:10px}
           wmWarn('الشفافية مش اتطبقت على الصورة دي — قلل الحجم أو استخدم صورة PNG.');
         } catch (e2) { emb.wlogo = null; wmWarn('العلامة المائية بالصورة اتشالت — الصورة مش مقروءة.'); }
       }
+    }
+    if (vals.wmCover && vals.wmCover.text && vals.wmCover.text.on) {
+      const t = vals.wmCover.text.text;
+      if (t) {
+        const wf = tpl.wmFont || GEN.wmFont || { family: 'Tajawal', weight: 700, color: '#ffffff' };
+        const base = cached('cvt|' + t, () => makeMark(t, { family: wf.family, weight: wf.weight,
+          color: wf.color, px: 240, dir: isLtr(t) ? 'ltr' : 'rtl' }));
+        const al = await withAlpha(base.png, vals.wmCover.text.opacity);
+        emb.cvtext = await doc.embedPng(al.png);
+        emb.cvtext.w = base.w; emb.cvtext.h = base.h;
+      }
+    }
+    if (vals.wmCover && vals.wmCover.img && vals.wmCover.img.on && logoBytes) {
+      try {
+        const al = await withAlpha(logoBytes, vals.wmCover.img.opacity);
+        emb.cvlogo = await doc.embedPng(al.png);
+        emb.cvlogo.w = al.w; emb.cvlogo.h = al.h;
+      } catch (e) { emb.cvlogo = null; }
     }
     return emb;
   }
@@ -1205,6 +1290,23 @@ progress{width:100%;height:10px;margin-top:10px}
       const p = $('pick'); if (p) p.click();
     });
   }
+  function syncCv() {
+    const on = ($('cvmode') && $('cvmode').value === 'custom');
+    ['cvbox', 'cvbox2'].forEach(id => { const e = $(id); if (e) e.hidden = !on; });
+  }
+  { const e = $('cvmode'); if (e) e.addEventListener('change', () => { syncCv(); save(); queuePreview(); }); }
+  ['cvtxt','cvtop','cvtsz','cvtang','cvtgap','cvtdx','cvtdy','cvisz','cviop','cviang','cvidx','cvidy'].forEach(id => {
+    const e = $(id); if (e) e.addEventListener('input', () => { save(); queuePreview(); });
+  });
+  ['cvtmode','cvirep'].forEach(id => { const e = $(id); if (e) e.addEventListener('change', () => { save(); queuePreview(); }); });
+  ['cvtx_on','cvimg_on'].forEach(id => { const e = $(id); if (e) e.addEventListener('change', () => { save(); queuePreview(); }); });
+  { const e = $('cvpv'); if (e) e.addEventListener('click', () => {
+      const pg = $('pvpage'); if (pg) pg.value = '1';
+      try { const fab = $('pvFab'); if (fab && $('pvPanel') && $('pvPanel').hidden) fab.click(); } catch (_) {}
+      try { queuePreview(); } catch (_) {}
+      setTimeout(() => { try { buildPreview(); } catch (_) {} }, 250);
+    }); }
+  try { syncCv(); } catch (_) {}
   $('pvfile').addEventListener('change', queuePreview);
   $('pvpage').addEventListener('input', queuePreview);
   $('pvbtn').addEventListener('click', buildPreview);
@@ -1249,16 +1351,20 @@ progress{width:100%;height:10px;margin-top:10px}
     ['w','wm'],['o','wmop'],['z','wmsz'],['a','wmang'],['mm','wmmode'],['mg','wmgap'],
     ['wdx','wdx'],['wdy','wdy'],
     ['isz','wisize'],['iop','wiop'],['iang','wiang'],['irep','wirep'],['idx','widx'],['idy','widy'],
-    ['cutv','wmcutv']
+    ['cutv','wmcutv'],
+    ['cvm','cvmode'],['cvw','cvtxt'],['cvo','cvtop'],['cvz','cvtsz'],['cva','cvtang'],['cvmm','cvtmode'],['cvmg','cvtgap'],
+    ['cvdx','cvtdx'],['cvdy','cvtdy'],['cvisz','cvisz'],['cviop','cviop'],['cviang','cviang'],['cvirep','cvirep'],['cvidx','cvidx'],['cvidy','cvidy']
   ];
-  const SETTINGS_FLAGS = [['ton','wmtxt_on'],['ion','wmimg_on'],['cut','wmcut']];
+  const SETTINGS_FLAGS = [['ton','wmtxt_on'],['ion','wmimg_on'],['cut','wmcut'],['cvton','cvtx_on'],['cvion','cvimg_on']];
   const ADJ_IDS_ALL = ['nsize','nalign','ndx','ndy','psize','palign','pdx','pdy','ssize','salign','sdx','sdy'];
   const SETTINGS_DEFAULTS = {
     teacher:'', phone:'', brand:'', series:'', btitle:'', hteacher:'', wm:'',
     wmop:'12', wmsz:'55', wmang:'-30', wmmode:'single', wmgap:'14', wdx:'0', wdy:'0',
     wisize:'40', wiop:'12', wiang:'-30', wirep:'1', widx:'0', widy:'0', wmcutv:'60',
     nsize:'20', nalign:'center', ndx:'0', ndy:'0', psize:'22', palign:'center', pdx:'0', pdy:'0',
-    ssize:'7.5', salign:'center', sdx:'0', sdy:'0'
+    ssize:'7.5', salign:'center', sdx:'0', sdy:'0',
+    cvmode:'same', cvtxt:'', cvtop:'10', cvtsz:'40', cvtang:'-20', cvtmode:'single', cvtgap:'14',
+    cvtdx:'0', cvtdy:'0', cvisz:'30', cviop:'10', cviang:'-20', cvirep:'1', cvidx:'0', cvidy:'0'
   };
   /* بيرجّع كل خانة لقيمتها الأصلية — عشان مفيش إعداد قديم يفضل متعلّق من عميل تاني */
   function blankSettings() {
@@ -1386,13 +1492,19 @@ progress{width:100%;height:10px;margin-top:10px}
       mm: v('wmmode'), mg: v('wmgap'), wdx: v('wdx'), wdy: v('wdy'),
       ion: c('wmimg_on'), isz: v('wisize'), iop: v('wiop'), iang: v('wiang'), irep: v('wirep'),
       idx: v('widx'), idy: v('widy'), cut: c('wmcut'), cutv: v('wmcutv'),
+      cvm: v('cvmode'), cvw: v('cvtxt'), cvo: v('cvtop'), cvz: v('cvtsz'), cva: v('cvtang'),
+      cvmm: v('cvtmode'), cvmg: v('cvtgap'), cvdx: v('cvtdx'), cvdy: v('cvtdy'),
+      cvton: c('cvtx_on'), cvion: c('cvimg_on'),
+      cvisz: v('cvisz'), cviop: v('cviop'), cviang: v('cviang'), cvirep: v('cvirep'), cvidx: v('cvidx'), cvidy: v('cvidy'),
       logo: logoDataUrl || '',
       x: ADJ_IDS_ALL.map(id => $(id) ? $(id).value : '')
     };
   }
   function refreshLabels() {
     [['nsize',''],['psize',''],['ssize',''],['wmsz','%'],['wmop','%'],['wmang','°'],['wdx',''],['wdy',''],
-     ['wisize','%'],['wiop','%'],['wiang','°'],['widx',''],['widy',''],['wmcutv','%']].forEach(pair => {
+     ['wisize','%'],['wiop','%'],['wiang','°'],['widx',''],['widy',''],['wmcutv','%'],
+     ['cvtsz','%'],['cvtop','%'],['cvtang','°'],['cvtgap',''],['cvtdx',''],['cvtdy',''],
+     ['cvisz','%'],['cviop','%'],['cviang','°'],['cvidx',''],['cvidy','']].forEach(pair => {
       const e = $(pair[0]), t = $(pair[0] + 'v'); if (e && t) t.textContent = e.value + pair[1];
     });
   }
